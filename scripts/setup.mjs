@@ -40,9 +40,8 @@ if (!installed) {
   mode = 'CẬP NHẬT';
   console.log('Đã cài: cập nhật từ GitHub, giữ dữ liệu riêng của máy này.\n');
   const skipSys = args.includes('--skip-system');
-  status = run('scripts/update-from-github.mjs', ['--only-self', ...(skipSys ? ['--skip-system'] : [])]);
-  // Cờ thêm (vd. --with-content, --tracks) cần bộ cài chạy lại với đúng cờ đó.
-  if (status === 0 && args.some((a) => a !== '--skip-system')) status = run('install.mjs', ['--yes', ...args]);
+  // Cờ thêm (vd. --with-content, --tracks) đi sau `--`: bộ cập nhật chạy lại bộ cài MỘT lần với đúng các cờ đó.
+  status = run('scripts/update-from-github.mjs', ['--only-self', ...(skipSys ? ['--skip-system'] : []), '--', ...args]);
 }
 
 const doctorHint = 'xem các dòng FAIL/MISS/DỪNG/LỖI ở trên (doctor gợi ý cách sửa từng dòng)';

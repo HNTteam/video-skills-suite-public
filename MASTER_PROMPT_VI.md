@@ -1,4 +1,4 @@
-# Master Prompt — Dựng video bằng `video-skills-suite` (4.9.0)
+# Master Prompt — Dựng video bằng `video-skills-suite` (4.9.1)
 
 > Dây chuyền 8 công đoạn · 10 hướng edit · hỏi người dùng bằng nút click. Prompt này chỉ giữ **thứ tự, ngưỡng và điểm duyệt**;
 > lệnh chi tiết nằm trong SKILL.md của skill được nêu tên. Phần ghi **(tùy chọn)** chỉ chạy khi máy đã cài và người dùng đồng ý.

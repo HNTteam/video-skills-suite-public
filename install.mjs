@@ -431,7 +431,21 @@ if (skipNpm) {
 
   for (const target of installTargets) {
     console.log(`  -> Installing ${target.label} (${target.dir})...`);
-    const res = spawnCmd('npm', ['--prefix', target.dir, 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
+    // Có package-lock.json mà chưa có node_modules (cài mới) → npm ci: cài đúng bản khoá, không ghi lại file khoá.
+    // Đã có node_modules (cập nhật) → npm install; nếu npm vẫn viết lại file khoá thì trả nguyên bản của kho,
+    // để git status sạch và `git pull` / cap-nhat không bị chặn.
+    const lockFile = path.join(target.dir, 'package-lock.json');
+    const lockBefore = fs.existsSync(lockFile) ? fs.readFileSync(lockFile) : null;
+    const useCi = Boolean(lockBefore) && !fs.existsSync(path.join(target.dir, 'node_modules'));
+    let res = spawnCmd('npm', ['--prefix', target.dir, useCi ? 'ci' : 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
+    if (useCi && res.status !== 0) {
+      console.log(`  (npm ci không khớp file khoá của ${target.label} — chạy npm install)`);
+      res = spawnCmd('npm', ['--prefix', target.dir, 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
+    }
+    if (lockBefore && fs.existsSync(lockFile) && !fs.readFileSync(lockFile).equals(lockBefore)) {
+      fs.writeFileSync(lockFile, lockBefore);
+      console.log(`  (giữ nguyên package-lock.json của ${target.label} như trong kho)`);
+    }
     if (res.status !== 0) {
       console.error(`Failed installing dependencies for ${target.label}`);
       process.exit(res.status ?? 1);

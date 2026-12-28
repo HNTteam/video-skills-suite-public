@@ -19,6 +19,12 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 
 ---
 
+## Có gì mới ở bản 4.9.1 — cập nhật sạch
+
+- `package-lock.json` khớp `package.json`; cài mới dùng `npm ci`, cập nhật giữ nguyên file khoá của kho → sau khi cài hay cập nhật, `git status` sạch, `git pull` / `cap-nhat` không bị chặn. Bản xuất công khai dừng lại nếu file khoá lệch.
+- `setup.cmd --with-content` khi cập nhật chỉ chạy bộ cài bộ Edit một lần.
+- Mẫu Promo dùng địa chỉ ví dụ trung tính.
+
 ## Có gì mới ở bản 4.9.0 — đưa link cho Agent là tự cài, tự cập nhật
 
 - **Một lệnh đầu vào chạy nhiều lần được:** `setup.cmd` / `setup.sh` — chưa cài thì cài, đã cài thì cập nhật (giữ dữ liệu riêng, gộp phần tự học), dòng cuối `KẾT QUẢ: …`. Hướng dẫn cho Agent ở [AGENT-SETUP.md](./AGENT-SETUP.md); `AGENTS.md` / `CLAUDE.md` của kho trỏ vào đó.

@@ -22,7 +22,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const editRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2);
+const argvAll = process.argv.slice(2);
+// Cờ sau `--` chuyển nguyên cho bộ cài của bộ Edit khi chạy lại (setup.mjs dùng để bộ cài chỉ chạy MỘT lần).
+const dd = argvAll.indexOf('--');
+const args = dd === -1 ? argvAll : argvAll.slice(0, dd);
+const editInstallExtra = dd === -1 ? [] : argvAll.slice(dd + 1);
 const argOf = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
 const readJson = (f, d = null) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
 
@@ -223,7 +227,7 @@ const done = [];
 let contentOwn = null; // bộ Content tự cập nhật bằng updater của nó
 if (!onlyContent) {
   const sysFlag = args.includes('--skip-system') ? ['--skip-system'] : [];
-  if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes', ...sysFlag]]); else ok = false;
+  if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes', ...new Set([...sysFlag, ...editInstallExtra])]]); else ok = false;
 }
 if (calledByContent) console.log('\n(Bộ Content gọi sang: chỉ cập nhật bộ Edit, bộ Content do bên gọi tự lo.)');
 else if (onlySelf) { /* npm run update: chỉ bộ Edit */ }
