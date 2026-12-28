@@ -165,7 +165,7 @@ function update(name, dir, capture, merge) {
 const contentRoot = findContent();
 let ok = true;
 const done = [];
-if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes', '--offline']]); else ok = false;
+if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes']]); else ok = false;
 if (!contentRoot) console.log('\nKhông thấy bộ Content nằm cạnh bộ Edit, bỏ qua (chỉ định bằng --content "<thư mục>").');
 else if (update('Bộ Content', contentRoot, () => readContentRules(contentRoot), mergeContent)) done.push([contentRoot, ['--offline']]); else ok = false;
 

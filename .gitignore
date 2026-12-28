@@ -38,3 +38,23 @@ _cap-nhat-sao-luu/
 /studio-library/LESSONS.md
 **/references/lessons.md
 /upstream.lock.json
+# Skill ghim do bộ cài tải từ repo gốc
+/05-video-engines/remotion-best-practices/
+/05-video-engines/remotion-captions/
+/05-video-engines/remotion-create/
+/05-video-engines/remotion-docs/
+/05-video-engines/remotion-elements/
+/05-video-engines/remotion-interactivity/
+/05-video-engines/remotion-license/
+/05-video-engines/remotion-maps/
+/05-video-engines/remotion-markup/
+/05-video-engines/remotion-multimedia/
+/05-video-engines/remotion-render/
+/05-video-engines/remotion-studio/
+/05-video-engines/remotion-upgrade/
+/03-animation-motion/motion/
+/03-animation-motion/motion-animate/
+/03-animation-motion/motion-css-spring/
+/03-animation-motion/motion-docs/
+/03-animation-motion/motion-transition-preview/
+/08-video-analysis-reverse/hypit/
