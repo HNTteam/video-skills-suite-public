@@ -23,7 +23,7 @@ Agent sẽ làm theo [AGENT-SETUP.md](./AGENT-SETUP.md): tìm bản đã cài, c
    winget install --id Git.Git -e
    ```
 
-2. Tải về đường dẫn ngắn (máy không có ổ D thì dùng `C:\Editor`):
+2. Tải về đường dẫn ngắn (máy không có ổ D thì dùng `C:\Editor`). Dấu cách và tiếng Việt đều được, nhưng đường dẫn tới bộ Edit nên dưới khoảng 100 ký tự:
 
    ```powershell
    git clone -c core.longpaths=true https://github.com/HNTteam/content-creator-suite-public.git "D:\Editor\Content Creator"
@@ -41,7 +41,20 @@ Agent sẽ làm theo [AGENT-SETUP.md](./AGENT-SETUP.md): tìm bản đã cài, c
 
 macOS/Linux: tải vào `~/Editor/Content Creator`, rồi chạy `bash setup.sh --with-edit`.
 
-Bộ Edit nằm chỗ khác thì chạy `node install.mjs --video-suite "<đường dẫn bộ Edit>"`. Vị trí hai bộ được ghi ở `~/.editor-suites.json` để Agent không tải bản thứ hai.
+### Bắt đầu từ bộ Edit
+
+Cũng ra kết quả như trên: `--with-content` cài kèm bộ Content bên cạnh, đã có thì cập nhật.
+
+```powershell
+git clone -c core.longpaths=true https://github.com/HNTteam/video-skills-suite-public.git "D:\Editor\video-skills-suite"
+& "D:\Editor\video-skills-suite\setup.cmd" --with-content
+```
+
+macOS/Linux: `bash setup.sh --with-content`.
+
+### Bộ Edit nằm chỗ khác
+
+Chạy `node install.mjs --video-suite "<đường dẫn bộ Edit>"`. Vị trí hai bộ được ghi ở `~/.editor-suites.json` để Agent không tải bản thứ hai.
 
 ## Dùng định hướng kênh của riêng bạn (`private/`)
 
@@ -63,12 +76,13 @@ npm run update
 
 Lệnh này cập nhật bộ Content, cập nhật luôn bộ Edit nếu có, rồi chạy lại bộ cài. Đừng dùng `git pull`: skill cộng đồng tự cập nhật nên git có thể báo trùng thay đổi.
 
+- **Đang đứng ở bộ Edit:** `cap-nhat.cmd` trong đó cập nhật cả hai bộ, còn `npm run update` trong đó chỉ cập nhật bộ Edit.
 - **Giữ nguyên:** `private/`, `ice-workspace/`, cấu hình máy và luật tự học riêng (khối "Bài học bắt buộc").
 - **File bạn tự sửa** được cất vào `_cap-nhat-sao-luu/<thời điểm>/` và in tên ra, vì bản mới sẽ thay chúng.
 - **Lệnh in `DỪNG`** thì chưa có gì thay đổi, kèm các bước cần làm. Gặp khi máy có commit riêng, tải bằng zip, hoặc cài từ kho cũ có lịch sử khác.
 - **Đang ở bản 1.10.x** (chưa có lệnh này): chạy `git stash`, `git pull --ff-only`, rồi `setup.cmd`. Thay đổi cũ vẫn nằm trong `git stash list`.
 
-Skill cộng đồng tự lên bản mới nhất từ link GitHub của tác giả (danh sách ở `README.md`). Tắt: `node install.mjs --no-auto-sync`. Bật lại: `--auto-sync`.
+Skill cộng đồng của bộ Content tự lên bản mới nhất từ link GitHub của tác giả (danh sách ở `README.md`). Tắt: `node install.mjs --no-auto-sync`. Bật lại: `--auto-sync`. Bộ Edit thì ghim phiên bản từng skill: xem bằng `npm run pins` trong bộ Edit; chỉ lấy bản mới nhất, chưa qua rà, khi thêm `--sync` lúc cài.
 
 ## Chuyển dự án sang máy mới
 
@@ -77,8 +91,10 @@ Kho GitHub chỉ có bộ skill, bài học chung và tập mẫu, **không có 
 1. Cài bộ skill trên máy mới như trên.
 2. Chép bằng USB hoặc ổ mạng, vào đúng vị trí tương ứng:
    - Bộ Content: `ice-workspace/` (các tập, góp ý, mẫu chuẩn) và `private/` (định hướng kênh).
-   - Bộ Edit: các thư mục cần dùng trong `projects/`.
-3. Chạy `npm run learn:sync`, rồi `npm run ice -- status <ID>` để kiểm tra.
+   - Bộ Edit: `projects/<mã>/` cần dùng; thêm `studio-library/voices/<tên>` nếu dự án dùng giọng clone, và `studio-library/BRAND_SYSTEM.md` nếu có.
+3. Kiểm tra:
+   - Trong bộ Content: `npm run learn:sync`, rồi `npm run ice -- status <ID>`.
+   - Trong bộ Edit: `npm run project -- check <mã> --fix` (sửa các đường dẫn còn trỏ về máy cũ, giữ bản gốc trong `_cap-nhat-sao-luu/` của dự án).
 
 Khác ổ đĩa hay tên thư mục vẫn dùng được. Máy mới đã có tập riêng thì chép từng thư mục trong `ice-workspace/projects/`, đừng ghi đè tập trùng mã.
 

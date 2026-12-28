@@ -4,7 +4,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 
 export type Offer = { brand: string; occasion: string; product: string; was: number; discount: number; now?: number; code: string; endsInSec: number; cta: string; url: string };
-export const defaultOffer: Offer = { brand: 'STUDIO', occasion: 'FLASH SALE', product: 'Khoá học Edit', was: 1990000, discount: 0.4, code: 'STUDIO40', endsInSec: 6 * 3600, cta: 'ĐĂNG KÝ NGAY', url: 'hct.vn/sale' };
+export const defaultOffer: Offer = { brand: 'STUDIO', occasion: 'FLASH SALE', product: 'Khoá học Edit', was: 1990000, discount: 0.4, code: 'STUDIO40', endsInSec: 6 * 3600, cta: 'ĐĂNG KÝ NGAY', url: 'example.com/sale' };
 
 const SNAP = { damping: 12, mass: 0.7, stiffness: 140 };
 const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
