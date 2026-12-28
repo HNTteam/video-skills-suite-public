@@ -69,7 +69,7 @@ def duo_tests():
     check("bảng vùng đọc được từ gói vieneu", duo.preset_regions().get("Đức Trí") in (None, "Nam"))
     check("câu mẫu miền Bắc không dùng từ miền Nam", not any(w in " ".join(duo.EMO_LINES_BAC.values()).lower().split() for w in ("nha", "nè", "hả", "ủa", "hoài", "vậy")))
     check("mở bằng thán từ → được gối lời", duo.starts_with_interjection("Ơ, hôm qua mình mua rồi à?"))
-    check("không có thán từ → không gối lời", not duo.starts_with_interjection("Bình tĩnh. Hôm qua Cầu cũng hét y như thế."))
+    check("không có thán từ → không gối lời", not duo.starts_with_interjection("Bình tĩnh. Hôm qua Mít cũng hét y như thế."))
     te = duo.tone_errors("Mua đúng cái đỉnh luôn", "mua đùng cái đinh luôn")
     check("bắt sai thanh sắc→huyền và hỏi→ngang", [x["loai"] for x in te] == ["thanh sắc→huyền", "thanh hỏi→ngang"], te)
     check("bắt sai cuối -n/-ng", any(x["loai"] == "cuối -n/-ng" for x in duo.tone_errors("bán hàng", "bán hàn")))

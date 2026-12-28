@@ -1,13 +1,13 @@
 {
- "_ghiChu": "Cặp giọng chính của Cung và Cầu (chủ kênh chọn giữ ngày 2026-12-27). Cặp tham khảo, KHÔNG dùng mặc định: Cầu = trộn Adam bựa 0.5 + Minh Đức 0.5, Cung = Thiền Tâm Đức.",
+ "_ghiChu": "Mẫu hai nhân vật (Mít, Na) dùng giọng có sẵn của VieNeu. Đổi tên, giọng, câu mẫu cảm xúc theo dự án.",
  "vung": "bac",
  "tenRieng": [
-  "Cung",
-  "Cầu"
+  "Na",
+  "Mít"
  ],
  "nghiCau": 0.1,
  "voices": {
-  "cau": {
+  "mit": {
    "preset": "Hải Đăng",
    "mauCamXuc": {
     "vui": "Ôi vui quá, lãi rồi, lãi thật rồi!",
@@ -21,7 +21,7 @@
    "tamNhan": 1.15,
    "nhipNghi": 0.7
   },
-  "cung": {
+  "na": {
    "preset": "Xuân Vĩnh",
    "mauCamXuc": {
     "tỉnh bơ": "Ừ. Thế à. Cũng bình thường thôi.",
@@ -34,7 +34,7 @@
   }
  },
  "thamKhao": {
-  "cau": {
+  "mit": {
    "blend": [
     {
      "name": "Adam bựa",
@@ -48,7 +48,7 @@
    ],
    "mauGiongToiThieu": 0.7
   },
-  "cung": {
+  "na": {
    "preset": "Thiền Tâm Đức"
   }
  }

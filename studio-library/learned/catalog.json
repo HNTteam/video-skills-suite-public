@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "styleId": "ke-chuyen-kien-thuc-16x9",
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-22T04:51:22.608Z",
+      "pacingFile": "studio-library/learned/pacing/ke-chuyen-kien-thuc-16x9--mau-1.pacing.json",
+      "audioProfileFile": "studio-library/learned/audio-profiles/ke-chuyen-kien-thuc-16x9--mau-1.audio.json"
+    },
+    {
+      "styleId": "ke-chuyen-kien-thuc-16x9",
+      "sourceVideo": "mau-2",
+      "learnedAt": "2026-12-22T04:56:41.196Z",
+      "pacingFile": "studio-library/learned/pacing/ke-chuyen-kien-thuc-16x9--mau-2.pacing.json",
+      "audioProfileFile": "studio-library/learned/audio-profiles/ke-chuyen-kien-thuc-16x9--mau-2.audio.json"
+    },
+    {
+      "styleId": "kien-thuc-nen-toi-16x9",
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-22T09:30:33.706Z",
+      "pacingFile": "studio-library/learned/pacing/kien-thuc-nen-toi-16x9--mau-1.pacing.json",
+      "audioProfileFile": "studio-library/learned/audio-profiles/kien-thuc-nen-toi-16x9--mau-1.audio.json"
+    },
+    {
+      "styleId": "hoat-hinh-2d-vui-1x1",
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-24T04:23:06.641Z",
+      "pacingFile": "studio-library/learned/pacing/hoat-hinh-2d-vui-1x1--mau-1.pacing.json",
+      "audioProfileFile": "studio-library/learned/audio-profiles/hoat-hinh-2d-vui-1x1--mau-1.audio.json"
+    },
+    {
+      "styleId": "reel-phan-tich-ky-thuat-9x16",
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-24T08:21:22.503Z",
+      "pacingFile": "studio-library/learned/pacing/reel-phan-tich-ky-thuat-9x16--mau-1.pacing.json",
+      "audioProfileFile": "studio-library/learned/audio-profiles/reel-phan-tich-ky-thuat-9x16--mau-1.audio.json"
+    }
+  ]
+}

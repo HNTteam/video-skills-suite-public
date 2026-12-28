@@ -1,0 +1,16 @@
+{
+  "styleId": "ke-chuyen-kien-thuc-16x9",
+  "sourceVideo": "mau-2",
+  "learnedAt": "2026-12-22T04:56:41.195Z",
+  "hasAudio": true,
+  "codec": "aac",
+  "sampleRate": "44100",
+  "channels": 2,
+  "meanVolumeDb": -22.1,
+  "maxVolumeDb": -3.2,
+  "integratedLufs": -19,
+  "loudnessRangeLu": 2.4,
+  "truePeakDbfs": -3.1,
+  "silenceTotalSec": 0.46,
+  "silenceGaps": 1
+}

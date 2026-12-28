@@ -13,7 +13,7 @@ script.txt — mỗi dòng một câu; "cau: …" chọn giọng (không ghi th�
   [excited] [whispers, playful] [sarcastic] [laughs] [gasps] [pause] [slowly] [thunder] … / [vui] [thì thầm] [cười] [nghỉ 0.5s] [nhấn]…[/nhấn]
   Thẻ cảm xúc / cách nói giữ tới thẻ cảm xúc kế tiếp hoặc hết dòng; dòng mới trung tính. Thẻ không bao giờ bị đọc ra hay lên phụ đề; thẻ lạ → dừng.
 voice.json — {"vung": "bac", "macDinh": "cau", "voices": {"cau": {"preset" | "blend" | "giong" (giọng đã duyệt) | "ref"+"refText", tính cách…}},
-              "tenRieng": ["Cung", "Cầu"], "lexicon": "auto", "kiem": {"dungLoi": 0.9, "docLai": 2, "trongTai": true},
+              "tenRieng": ["Mít", "Na"], "lexicon": "auto", "kiem": {"dungLoi": 0.9, "docLai": 2, "trongTai": true},
               "engine": "auto", "thuongMai": false, "thoiGianToiDa": 600}
   "engine": "auto" (mặc định) | "vieneu" | "voicestudio" — ghi ở cả file hoặc từng giọng; ghi tay luôn thắng. auto: thương mại / chưa cài → chỉ VieNeu;
   còn lại chọn theo ngữ cảnh cho từng (nhân vật × cảnh), chạy theo nhóm bộ đọc (mỗi mô hình nạp một lần), hỏng thì cả khối sang bộ đọc kia.

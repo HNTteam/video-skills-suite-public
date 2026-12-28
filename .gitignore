@@ -31,12 +31,10 @@ __pycache__/
 # Sao lưu khi chạy cap-nhat.cmd
 _cap-nhat-sao-luu/
 
-# Bản công khai: dữ liệu học của từng máy, không đưa lên kho
-/style-library/*
-!/style-library/README.md
-/studio-library/learned/
-/studio-library/LESSONS.md
-**/references/lessons.md
+# Bản công khai: khung hình mẫu và tên riêng của từng máy không đưa lên kho
+/studio-library/learned/keyframes/
+/studio-library/learned/skill-candidates/
+/style-library/aliases.json
 /upstream.lock.json
 # Skill ghim do bộ cài tải từ repo gốc
 /05-video-engines/remotion-best-practices/

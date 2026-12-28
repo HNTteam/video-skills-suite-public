@@ -1,0 +1,16 @@
+{
+  "styleId": "reel-phan-tich-ky-thuat-9x16",
+  "sourceVideo": "mau-1",
+  "learnedAt": "2026-12-24T08:21:22.502Z",
+  "hasAudio": true,
+  "codec": "aac",
+  "sampleRate": "48000",
+  "channels": 2,
+  "meanVolumeDb": -17.5,
+  "maxVolumeDb": 0,
+  "integratedLufs": -14.2,
+  "loudnessRangeLu": 2.3,
+  "truePeakDbfs": 0,
+  "silenceTotalSec": 14.92,
+  "silenceGaps": 29
+}

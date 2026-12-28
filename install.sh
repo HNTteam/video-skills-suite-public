@@ -27,5 +27,8 @@ if [ "$(node_major)" -lt 18 ]; then
   fi
 fi
 
-echo "[bootstrap] Node $(node -v) OK — chạy install.mjs..."
-node "$SCRIPT_DIR/install.mjs" "$@"
+# setup.sh gọi với --setup đứng đầu: chạy lệnh đầu vào (cài hoặc cập nhật), không thì chạy thẳng install.mjs
+ENTRY="install.mjs"
+if [ "${1:-}" = "--setup" ]; then ENTRY="scripts/setup.mjs"; shift; fi
+echo "[bootstrap] Node $(node -v) OK — chạy $ENTRY..."
+node "$SCRIPT_DIR/$ENTRY" "$@"

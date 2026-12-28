@@ -31,7 +31,7 @@ Vùng giọng + kiểm mối nối (4.6, tuỳ chọn):
     nền phòng rất nhỏ (-66 dBFS) liên tục để chỗ nối không bị "tắt hẳn rồi bật".
   - Tính cách từng giọng (tuỳ chọn, trong "voices"): "mauCamXuc" {cảm xúc: câu mẫu riêng}, "tamNhan" (nhân dải cao độ mục tiêu),
     "nhipNghi" (nhân khoảng nghỉ trước câu của nhân vật), "mauGiongToiThieu" (độ giống tối thiểu của mẫu cảm xúc, mặc định 0.75).
-  - mix --cao-do: chọn bản bằng cả cao độ từng chữ và tên riêng ("tenRieng": ["Cung", "Cầu"] trong cast) — tên đọc sai bị trừ nặng.
+  - mix --cao-do: chọn bản bằng cả cao độ từng chữ và tên riêng ("tenRieng": ["Mít", "Na"] trong cast) — tên đọc sai bị trừ nặng.
   - mix luôn ghi "kiemNoi" (mối nối: cụt đầu/cuối, tiếng tách, chồng lời, nhảy độ to, lệch âm sắc, nghỉ quá dài)
     và "kiemThanh" (sai thanh, sai -n/-ng, -t/-c, l/n theo cả hai bộ nhận dạng) vào duo-report.json.
 """

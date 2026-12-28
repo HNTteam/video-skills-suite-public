@@ -1,0 +1,104 @@
+{
+  "id": "reel-phan-tich-ky-thuat-9x16",
+  "name": "Reel phân tích kỹ thuật 9:16 (biểu đồ nến)",
+  "recommendedTrack": "reference-remake",
+  "goodFor": "Reel 9:16 giải thích một mẫu hình giá trên biểu đồ nến: một cảnh biểu đồ liền mạch, chú thích vẽ dần theo lời, nền tối điểm vàng.",
+  "notFor": "Video không có biểu đồ.",
+  "createdAt": "2026-12-24T08:20:53.829Z",
+  "updatedAt": "2026-12-24T08:21:22.507Z",
+  "learnedFromVideos": [
+    "mau-1 (video mẫu, đã bỏ tên)"
+  ],
+  "measuredSpecs": {
+    "aspectRatio": "9:16",
+    "referencesCounted": 1,
+    "avgShotLengthSec": 75.03,
+    "medianShotSec": 75.03,
+    "hookCutsFirst3s": 0,
+    "hookCutsFirst10s": 0,
+    "cutsPerMinHook0to30": 0,
+    "cutsPerMinBody": 0,
+    "integratedLufs": -14.2
+  },
+  "visualSystem": {
+    "aspectRatio": "9:16",
+    "resolution": "1080x1920",
+    "background": "#0C141C",
+    "accent": "#C4943C",
+    "theme": "dark",
+    "notes": "Bảng màu và khung hình đo từ video mẫu. Khung hình mẫu (contact-sheet) không đi kèm bản công khai; học thêm video của bạn bằng npm run library:learn để có trên máy."
+  },
+  "references": [
+    {
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-24T08:21:22.498Z",
+      "durationSec": 75.03,
+      "resolution": "1080x1920",
+      "aspectRatio": "9:16",
+      "fps": "30/1",
+      "shotCount": 1,
+      "avgShotLengthSec": 75.03,
+      "hookCutsFirst3s": 0,
+      "hookCutsFirst10s": 0,
+      "cutsPerMinHook0to30": 0,
+      "cutsPerMinBody": 0,
+      "cutsPerMinOutro": 0,
+      "medianShotSec": 75.03,
+      "p90ShotSec": 75.03,
+      "audio": {
+        "meanVolumeDb": -17.5,
+        "maxVolumeDb": 0,
+        "integratedLufs": -14.2,
+        "loudnessRangeLu": 2.3,
+        "truePeakDbfs": 0,
+        "silenceTotalSec": 14.92,
+        "silenceGaps": 29
+      },
+      "palette": {
+        "background": "#0C141C",
+        "accent": "#C4943C",
+        "dominant": [
+          {
+            "hex": "#141C24",
+            "share": 0.361
+          },
+          {
+            "hex": "#0C141C",
+            "share": 0.265
+          },
+          {
+            "hex": "#14141C",
+            "share": 0.055
+          },
+          {
+            "hex": "#1C1C24",
+            "share": 0.017
+          },
+          {
+            "hex": "#24242C",
+            "share": 0.012
+          },
+          {
+            "hex": "#1C242C",
+            "share": 0.01
+          },
+          {
+            "hex": "#242424",
+            "share": 0.009
+          },
+          {
+            "hex": "#1C1C2C",
+            "share": 0.007
+          }
+        ],
+        "theme": "dark",
+        "meanLuma": 32
+      },
+      "countsTowardSpecs": true,
+      "pacingFile": "studio-library/learned/pacing/reel-phan-tich-ky-thuat-9x16--mau-1.pacing.json"
+    }
+  ],
+  "clientFeedbackRules": [],
+  "demo": "npm run style:demo -- --style reel-phan-tich-ky-thuat-9x16",
+  "demoKind": "trading"
+}

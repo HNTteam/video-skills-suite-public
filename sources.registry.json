@@ -32,7 +32,10 @@
         "skill-hunter",
         "feedback-learning",
         "editor-studio"
-      ]
+      ],
+      "license": "MIT",
+      "pinnedCommit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "delivery": "có sẵn trong kho"
     },
     {
       "id": "ytb-research-skills",
@@ -51,7 +54,10 @@
           }
         }
       ],
-      "preserveLocal": []
+      "preserveLocal": [],
+      "license": "MIT",
+      "pinnedCommit": "5eff6f2b9dfe09455c89cf42677b9f7473662240",
+      "delivery": "có sẵn trong kho"
     },
     {
       "id": "ytb-edit-kit",
@@ -70,7 +76,10 @@
           ]
         }
       ],
-      "preserveLocal": []
+      "preserveLocal": [],
+      "license": "MIT",
+      "pinnedCommit": "f9e2cc67632f16fb48a06de957427c2f9711c09d",
+      "delivery": "có sẵn trong kho"
     },
     {
       "id": "claude-animation-skills",
@@ -103,7 +112,9 @@
       "preserveLocal": [],
       "pin": "e225238a715e5533c0c8f1579eb159a2b849760a",
       "license": "MIT",
-      "notes": "kit/ (anim.py, words.py, fonts OFL, setup.ps1/sh) đặt ở gốc suite vì 15 skill anim-* tìm <skill>/../../kit. Cài phụ thuộc kit: node install.mjs --with-anim-kit (npm three+playwright, Chromium, GSAP, HyperFrames)."
+      "notes": "kit/ (anim.py, words.py, fonts OFL, setup.ps1/sh) đặt ở gốc suite vì 15 skill anim-* tìm <skill>/../../kit. Cài phụ thuộc kit: node install.mjs --with-anim-kit (npm three+playwright, Chromium, GSAP, HyperFrames).",
+      "pinnedCommit": "e225238a715e5533c0c8f1579eb159a2b849760a",
+      "delivery": "có sẵn trong kho"
     },
     {
       "id": "rea-video",
@@ -123,7 +134,10 @@
         "hypit",
         "reanimate",
         "reference-clone"
-      ]
+      ],
+      "license": "Apache-2.0",
+      "pinnedCommit": "ca688a72c921df6c8f0a9bcf2b6016641b468df3",
+      "delivery": "có sẵn trong kho"
     },
     {
       "id": "hypit",
@@ -143,7 +157,10 @@
         "rea-video",
         "reanimate",
         "reference-clone"
-      ]
+      ],
+      "license": "Apache-2.0 (sửa đổi, chia sẻ lại có điều kiện)",
+      "pinnedCommit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3",
+      "delivery": "tải theo ghim (pinned-skills.json)"
     },
     {
       "id": "reanimate",
@@ -166,7 +183,9 @@
         "hypit",
         "reference-clone"
       ],
-      "notes": "Chỉ đồng bộ skills/reanimate (kèm LICENSE MIT). KHÔNG tự chạy scripts/setup.sh (~250 MB Bun+Playwright+ffmpeg). Phần quay web cần Bun, tác giả chưa thử trên Windows. Dây chuyền dùng scripts/motion-compare.mjs (Node) để so mp4."
+      "notes": "Chỉ đồng bộ skills/reanimate (kèm LICENSE MIT). KHÔNG tự chạy scripts/setup.sh (~250 MB Bun+Playwright+ffmpeg). Phần quay web cần Bun, tác giả chưa thử trên Windows. Dây chuyền dùng scripts/motion-compare.mjs (Node) để so mp4.",
+      "pinnedCommit": "3f7a55a2986a84ca2173e86ee9127eefe31d046d",
+      "delivery": "có sẵn trong kho"
     },
     {
       "id": "remotion-skills",
@@ -187,7 +206,10 @@
       ],
       "preserveLocal": [
         "motion-canvas-engine"
-      ]
+      ],
+      "license": "không có file giấy phép",
+      "pinnedCommit": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
+      "delivery": "tải theo ghim (pinned-skills.json)"
     },
     {
       "id": "motion-ai-kit",
@@ -213,7 +235,10 @@
           ]
         }
       ],
-      "preserveLocal": []
+      "preserveLocal": [],
+      "license": "không có file giấy phép",
+      "pinnedCommit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "delivery": "tải theo ghim (pinned-skills.json)"
     },
     {
       "id": "gsap-skills",
@@ -229,7 +254,10 @@
           "prefix": ""
         }
       ],
-      "preserveLocal": []
+      "preserveLocal": [],
+      "license": "MIT",
+      "pinnedCommit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "delivery": "có sẵn trong kho"
     }
   ],
   "librariesUpstream": [
@@ -519,7 +547,9 @@
       "license": "MIT",
       "sha256Tarball": "ccfdb9939d0dc6768926a6e5ca3e556d91e1388ff06ac8c2ef9b738d63e40431",
       "install": "uv venv .tools/earshot-env (numpy scipy soundfile soxr numba) + gói ở commit ghim; chạy -I, HF_HUB_OFFLINE=1; chỉ dùng lệnh make (không nạp mô hình, không lên mạng)",
-      "tracks": ["root"],
+      "tracks": [
+        "root"
+      ],
       "skill": "07-audio-media-render/auto-sound-design"
     },
     {
@@ -531,7 +561,9 @@
       "license": "AGPL-3.0 (app — KHÔNG đưa mã vào suite); OmniVoice GGUF: CC-BY-NC-4.0 + Higgs Audio 2 + Meta Llama 3 (cấm thương mại)",
       "sha256Installer": "6cd58b69818fba0e997756b1059f9c19ca732e6e428f20a919b95593f31f2dab",
       "install": "bộ cài win-x64 chính thức (chưa ký số, khớp SHA256SUMS, Defender sạch) /S /currentuser vào .tools/voicestudio/app; bộ chạy CPU bằng uv đi kèm (uv sync --frozen --no-default-groups --group cpu) vào .tools/voicestudio/runtime; dữ liệu/mô hình ở .tools/voicestudio/{data,cache,engines}",
-      "tracks": ["root"],
+      "tracks": [
+        "root"
+      ],
       "skill": "07-audio-media-render/vieneu-tts-voice"
     }
   ],

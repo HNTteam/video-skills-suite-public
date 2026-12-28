@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnCmd } from './lib/run-cmd.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const suiteRoot = path.resolve(__dirname, '..');
@@ -144,7 +145,7 @@ function remotion(argv) {
   const entry = path.join(trackDir, 'src', 'index.ts');
   const full = ['remotion', ...argv.slice(0, 1), entry, ...argv.slice(1), '--log=error'];
   if (process.env.REMOTION_BROWSER_EXECUTABLE) full.push(`--browser-executable=${process.env.REMOTION_BROWSER_EXECUTABLE}`);
-  const r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', full, { cwd: trackDir, stdio: 'inherit', shell: process.platform === 'win32' });
+  const r = spawnCmd('npx', full, { cwd: trackDir, stdio: 'inherit' });
   return r.status ?? 1;
 }
 

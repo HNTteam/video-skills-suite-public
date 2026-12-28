@@ -4,12 +4,13 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadConfig } from './lib/config.mjs';
 import { pythonBin, readLocalConfig } from './lib/env.mjs';
+import { spawnCmd } from './lib/run-cmd.mjs';
 
 const config = loadConfig();
 const { suiteRoot, workspaceRoot } = config;
 
 function checkCmd(cmd, args = ['--version']) {
-  const res = spawnSync(cmd, args, { encoding: 'utf8', shell: true });
+  const res = spawnCmd(cmd, args, { encoding: 'utf8' });
   if (res.status === 0) {
     const firstLine = (res.stdout || res.stderr || '').split(/\r?\n/)[0]?.trim();
     return { ok: true, info: firstLine };
@@ -37,7 +38,7 @@ for (const [cmd, args] of tools) {
 }
 
 console.log('\n[1b] Optional Python Runtimes (for rea-video & talking-head automation):');
-const pyCheck = checkCmd(`"${pythonBin}"`, ['--version']);
+const pyCheck = checkCmd(pythonBin, ['--version']);
 const py3Check = pyCheck.ok ? pyCheck : checkCmd('python3', ['--version']);
 console.log(`  ${py3Check.ok ? 'OK  ' : 'INFO'} python   -> ${py3Check.info}`);
 const reaCheck = checkCmd('rea-video', ['--help']);
@@ -175,6 +176,15 @@ for (const [label, p] of checks) {
   console.log(`  ${fs.existsSync(p) ? 'OK  ' : 'INFO'} ${label}`);
 }
 
+// Windows không chạy được file .exe có đường dẫn dài quá 260 ký tự (Remotion mở trình duyệt render ở rất sâu trong node_modules).
+if (process.platform === 'win32') {
+  const deepest = path.join(suiteRoot, 'tracks', '01-remotion-social', 'node_modules', '.remotion', 'chrome-headless-shell', '158.0.0000.0-remotion-v3', 'win64', 'chrome-headless-shell-win64', 'chrome-headless-shell.exe');
+  if (deepest.length > 259) {
+    console.log(`\n  FAIL đường dẫn bộ quá dài (${suiteRoot.length} ký tự): Windows sẽ không mở được trình duyệt render (giới hạn 260 ký tự).\n       Chuyển bộ sang chỗ ngắn hơn, vd. D:\\Editor\\video-skills-suite (tối đa ~${259 - (deepest.length - suiteRoot.length)} ký tự).`);
+    hasError = true;
+  }
+}
+
 console.log('\n[4] Installed Dependencies (Root & Edit Tracks):');
 const pkgDirs = [
   { label: 'root-toolkit (SVGO/Satori/GSAP/Motion/Anime/Howler/Mediabunny)', dir: suiteRoot },
@@ -190,6 +200,13 @@ for (const item of pkgDirs) {
     continue;
   }
   const hasNm = fs.existsSync(path.join(item.dir, 'node_modules'));
+  // Hướng không chọn lúc cài (--tracks) thì thiếu node_modules là bình thường: INFO, không tính lỗi.
+  const tid = (item.label.match(/\(([a-z0-9-]+)\)/) || [])[1];
+  const chosen = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(suiteRoot, 'workspace.local.json'), 'utf8')); return Array.isArray(l.selectedTracks) ? l.selectedTracks : null; } catch { return null; } })();
+  if (!hasNm && tid && chosen && !chosen.includes(tid)) {
+    console.log(`  INFO ${item.label} — chưa chọn khi cài; cần thì: node install.mjs --yes --tracks ${[...chosen, tid].join(',')}`);
+    continue;
+  }
   console.log(`  ${hasNm ? 'OK  ' : 'MISS'} ${item.label}`);
   if (!hasNm) hasError = true;
 }

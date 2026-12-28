@@ -1,0 +1,15 @@
+mit: [hoảng] Chết rồi, Na ơi! Giá cà phê lại tăng rồi kìa! Mua ngay, mua ngay!
+na: [tỉnh bơ] Bình tĩnh đã. Hôm qua Mít cũng kêu y như thế.
+mit: [ngạc nhiên] Ơ, thế hôm qua mình mua rồi à?
+na: [mỉa] Ừ. Mua đúng cái đỉnh luôn.
+mit: [bực] Trời ơi, sao Na không bảo mình sớm!
+na: [giải thích] Lúc ai cũng tranh nhau mua, giá sẽ bị đẩy lên. Đợi mọi người bình tĩnh lại, rồi mới tính.
+mit: [buồn] Thế bây giờ mình phải làm sao đây...
+mit: [nghỉ 0.7s] [thì thầm] Hay là... mình bán lại cho Na nhé?
+na: [tỉnh bơ] Thôi. Hôm qua chính mình bán cho Mít đấy.
+mit: [ngạc nhiên] Ơ, thế là Na lãi to à?
+na: [vui] Lãi một chút thôi. Mít vui là được.
+mit: [hỏi] Thế... mai giá có giảm không?
+na: [giải thích] Khi người bán nhiều hơn người mua, giá sẽ tự xuống.
+mit: [vui] À, thế thì mai mình mua!
+na: [mỉa] Ừ. Rồi mai Mít lại kêu ầm lên cho mà xem.

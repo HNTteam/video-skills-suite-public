@@ -1,0 +1,104 @@
+{
+  "id": "kien-thuc-nen-toi-16x9",
+  "name": "Giải thích chậm rãi 16:9, nền tối",
+  "recommendedTrack": "editorial-mascot",
+  "goodFor": "Video 16:9 giải thích một vấn đề tài chính/đời sống 4–6 phút: shot dài (~6,8 giây), ít cắt ở phần mở, nền tối điểm xanh dương, có khoảng nghỉ giữa các ý.",
+  "notFor": "Hook giật nhanh kiểu reel dọc.",
+  "createdAt": "2026-12-22T09:30:33.716Z",
+  "updatedAt": "2026-12-22T09:30:33.717Z",
+  "learnedFromVideos": [
+    "mau-1 (video mẫu, đã bỏ tên)"
+  ],
+  "measuredSpecs": {
+    "aspectRatio": "16:9",
+    "referencesCounted": 1,
+    "avgShotLengthSec": 6.75,
+    "medianShotSec": 4.63,
+    "hookCutsFirst3s": 0,
+    "hookCutsFirst10s": 2,
+    "cutsPerMinHook0to30": 10,
+    "cutsPerMinBody": 9,
+    "integratedLufs": -20.4
+  },
+  "visualSystem": {
+    "aspectRatio": "16:9",
+    "resolution": "1920x1080",
+    "background": "#040404",
+    "accent": "#0C5CA4",
+    "theme": "dark",
+    "notes": "Bảng màu và khung hình đo từ video mẫu. Khung hình mẫu (contact-sheet) không đi kèm bản công khai; học thêm video của bạn bằng npm run library:learn để có trên máy."
+  },
+  "references": [
+    {
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-22T09:30:33.691Z",
+      "durationSec": 297.06,
+      "resolution": "1920x1080",
+      "aspectRatio": "16:9",
+      "fps": "30/1",
+      "shotCount": 44,
+      "avgShotLengthSec": 6.75,
+      "hookCutsFirst3s": 0,
+      "hookCutsFirst10s": 2,
+      "cutsPerMinHook0to30": 10,
+      "cutsPerMinBody": 9,
+      "cutsPerMinOutro": 0,
+      "medianShotSec": 4.63,
+      "p90ShotSec": 15.5,
+      "audio": {
+        "meanVolumeDb": -23.4,
+        "maxVolumeDb": -3.4,
+        "integratedLufs": -20.4,
+        "loudnessRangeLu": 3.6,
+        "truePeakDbfs": -3.4,
+        "silenceTotalSec": 27.28,
+        "silenceGaps": 39
+      },
+      "palette": {
+        "background": "#040404",
+        "accent": "#0C5CA4",
+        "dominant": [
+          {
+            "hex": "#040404",
+            "share": 0.04
+          },
+          {
+            "hex": "#FCFCFC",
+            "share": 0.022
+          },
+          {
+            "hex": "#0C5CA4",
+            "share": 0.018
+          },
+          {
+            "hex": "#ECECEC",
+            "share": 0.013
+          },
+          {
+            "hex": "#F4F4F4",
+            "share": 0.01
+          },
+          {
+            "hex": "#1C641C",
+            "share": 0.009
+          },
+          {
+            "hex": "#E4E4E4",
+            "share": 0.008
+          },
+          {
+            "hex": "#FCFCE4",
+            "share": 0.006
+          }
+        ],
+        "theme": "dark",
+        "meanLuma": 118
+      },
+      "countsTowardSpecs": true,
+      "pacingFile": "studio-library/learned/pacing/kien-thuc-nen-toi-16x9--mau-1.pacing.json"
+    }
+  ],
+  "clientFeedbackRules": [],
+  "demo": "npm run style:demo -- --style kien-thuc-nen-toi-16x9",
+  "demoKind": "style"
+}

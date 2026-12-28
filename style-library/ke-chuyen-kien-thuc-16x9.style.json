@@ -1,0 +1,173 @@
+{
+  "id": "ke-chuyen-kien-thuc-16x9",
+  "name": "Kể chuyện kiến thức 16:9, cắt dồn dập",
+  "recommendedTrack": "editorial-mascot",
+  "goodFor": "Video ngang 16:9 kể chuyện/kiến thức dài 5–10 phút: nhịp rất nhanh (trung vị ~0,7 giây/shot, 4 lần đổi hình trong 3 giây đầu), nền sáng, điểm nhấn vàng đồng, thoại liền không khoảng lặng.",
+  "notFor": "Reel dọc ngắn cần chữ lớn ít.",
+  "createdAt": "2026-12-22T04:51:22.611Z",
+  "updatedAt": "2026-12-22T04:56:41.198Z",
+  "learnedFromVideos": [
+    "mau-1 (video mẫu, đã bỏ tên)",
+    "mau-2 (video mẫu, đã bỏ tên)"
+  ],
+  "measuredSpecs": {
+    "aspectRatio": "16:9",
+    "referencesCounted": 2,
+    "avgShotLengthSec": 1.53,
+    "medianShotSec": 0.67,
+    "hookCutsFirst3s": 4,
+    "hookCutsFirst10s": 5,
+    "cutsPerMinHook0to30": 48,
+    "cutsPerMinBody": 39.5,
+    "integratedLufs": -19
+  },
+  "visualSystem": {
+    "aspectRatio": "16:9",
+    "resolution": "1920x1080",
+    "background": "#FCFCFC",
+    "accent": "#CCA44C",
+    "theme": "dark",
+    "notes": "Bảng màu và khung hình đo từ video mẫu. Khung hình mẫu (contact-sheet) không đi kèm bản công khai; học thêm video của bạn bằng npm run library:learn để có trên máy."
+  },
+  "references": [
+    {
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-22T04:51:22.602Z",
+      "durationSec": 612.41,
+      "resolution": "1920x1080",
+      "aspectRatio": "16:9",
+      "fps": "30/1",
+      "shotCount": 400,
+      "avgShotLengthSec": 1.53,
+      "hookCutsFirst3s": 4,
+      "hookCutsFirst10s": 5,
+      "cutsPerMinHook0to30": 48,
+      "cutsPerMinBody": 39.5,
+      "cutsPerMinOutro": 4,
+      "medianShotSec": 0.67,
+      "p90ShotSec": 3.73,
+      "audio": {
+        "meanVolumeDb": -22.1,
+        "maxVolumeDb": -3.2,
+        "integratedLufs": -19,
+        "loudnessRangeLu": 2.4,
+        "truePeakDbfs": -3.1,
+        "silenceTotalSec": 0.46,
+        "silenceGaps": 1
+      },
+      "palette": {
+        "background": "#FCFCFC",
+        "accent": "#CCA44C",
+        "dominant": [
+          {
+            "hex": "#FCFCFC",
+            "share": 0.032
+          },
+          {
+            "hex": "#CCA44C",
+            "share": 0.016
+          },
+          {
+            "hex": "#0C0C0C",
+            "share": 0.012
+          },
+          {
+            "hex": "#7C5C44",
+            "share": 0.012
+          },
+          {
+            "hex": "#E4E4E4",
+            "share": 0.012
+          },
+          {
+            "hex": "#040404",
+            "share": 0.012
+          },
+          {
+            "hex": "#543424",
+            "share": 0.01
+          },
+          {
+            "hex": "#ECECEC",
+            "share": 0.009
+          }
+        ],
+        "theme": "dark",
+        "meanLuma": 131
+      },
+      "countsTowardSpecs": true,
+      "pacingFile": "studio-library/learned/pacing/ke-chuyen-kien-thuc-16x9--mau-1.pacing.json"
+    },
+    {
+      "sourceVideo": "mau-2",
+      "learnedAt": "2026-12-22T04:56:41.191Z",
+      "durationSec": 612.41,
+      "resolution": "1920x1080",
+      "aspectRatio": "16:9",
+      "fps": "30/1",
+      "shotCount": 400,
+      "avgShotLengthSec": 1.53,
+      "hookCutsFirst3s": 4,
+      "hookCutsFirst10s": 5,
+      "cutsPerMinHook0to30": 48,
+      "cutsPerMinBody": 39.5,
+      "cutsPerMinOutro": 4,
+      "medianShotSec": 0.67,
+      "p90ShotSec": 3.73,
+      "audio": {
+        "meanVolumeDb": -22.1,
+        "maxVolumeDb": -3.2,
+        "integratedLufs": -19,
+        "loudnessRangeLu": 2.4,
+        "truePeakDbfs": -3.1,
+        "silenceTotalSec": 0.46,
+        "silenceGaps": 1
+      },
+      "palette": {
+        "background": "#FCFCFC",
+        "accent": "#CCA44C",
+        "dominant": [
+          {
+            "hex": "#FCFCFC",
+            "share": 0.032
+          },
+          {
+            "hex": "#CCA44C",
+            "share": 0.016
+          },
+          {
+            "hex": "#0C0C0C",
+            "share": 0.012
+          },
+          {
+            "hex": "#7C5C44",
+            "share": 0.012
+          },
+          {
+            "hex": "#E4E4E4",
+            "share": 0.012
+          },
+          {
+            "hex": "#040404",
+            "share": 0.012
+          },
+          {
+            "hex": "#543424",
+            "share": 0.01
+          },
+          {
+            "hex": "#ECECEC",
+            "share": 0.009
+          }
+        ],
+        "theme": "dark",
+        "meanLuma": 131
+      },
+      "countsTowardSpecs": true,
+      "pacingFile": "studio-library/learned/pacing/ke-chuyen-kien-thuc-16x9--mau-2.pacing.json"
+    }
+  ],
+  "clientFeedbackRules": [],
+  "demo": "npm run style:demo -- --style ke-chuyen-kien-thuc-16x9",
+  "demoKind": "style"
+}

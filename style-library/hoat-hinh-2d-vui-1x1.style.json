@@ -1,0 +1,104 @@
+{
+  "id": "hoat-hinh-2d-vui-1x1",
+  "name": "Hoạt hình 2D vui nhộn 1:1",
+  "recommendedTrack": "editorial-mascot",
+  "goodFor": "Mẩu hoạt hình 2D hài 1:1 khoảng 1 phút: ~4,3 giây/shot, nhân vật lướt liền khi kể tiếp, cắt thẳng khi đổi người nói, nền ấm điểm vàng.",
+  "notFor": "Nội dung cần nhiều chữ/số liệu trên màn hình.",
+  "createdAt": "2026-12-24T04:17:29.091Z",
+  "updatedAt": "2026-12-24T04:23:06.643Z",
+  "learnedFromVideos": [
+    "mau-1 (video mẫu, đã bỏ tên)"
+  ],
+  "measuredSpecs": {
+    "aspectRatio": "1:1",
+    "referencesCounted": 1,
+    "avgShotLengthSec": 4.34,
+    "medianShotSec": 3.77,
+    "hookCutsFirst3s": 1,
+    "hookCutsFirst10s": 3,
+    "cutsPerMinHook0to30": 12,
+    "cutsPerMinBody": 12.2,
+    "integratedLufs": -7.1
+  },
+  "visualSystem": {
+    "aspectRatio": "1:1",
+    "resolution": "576x576",
+    "background": "#AC9C84",
+    "accent": "#E4C414",
+    "theme": "dark",
+    "notes": "Bảng màu và khung hình đo từ video mẫu. Khung hình mẫu (contact-sheet) không đi kèm bản công khai; học thêm video của bạn bằng npm run library:learn để có trên máy."
+  },
+  "references": [
+    {
+      "sourceVideo": "mau-1",
+      "learnedAt": "2026-12-24T04:23:06.639Z",
+      "durationSec": 69.52,
+      "resolution": "576x576",
+      "aspectRatio": "1:1",
+      "fps": "30/1",
+      "shotCount": 16,
+      "avgShotLengthSec": 4.34,
+      "hookCutsFirst3s": 1,
+      "hookCutsFirst10s": 3,
+      "cutsPerMinHook0to30": 12,
+      "cutsPerMinBody": 12.2,
+      "cutsPerMinOutro": 16,
+      "medianShotSec": 3.77,
+      "p90ShotSec": 9.13,
+      "audio": {
+        "meanVolumeDb": -10.4,
+        "maxVolumeDb": 0,
+        "integratedLufs": -7.1,
+        "loudnessRangeLu": 1.8,
+        "truePeakDbfs": 1.2,
+        "silenceTotalSec": 0.39,
+        "silenceGaps": 1
+      },
+      "palette": {
+        "background": "#AC9C84",
+        "accent": "#E4C414",
+        "dominant": [
+          {
+            "hex": "#4C2C2C",
+            "share": 0.032
+          },
+          {
+            "hex": "#ECCCB4",
+            "share": 0.031
+          },
+          {
+            "hex": "#C4BCAC",
+            "share": 0.029
+          },
+          {
+            "hex": "#C4B4A4",
+            "share": 0.019
+          },
+          {
+            "hex": "#C4B49C",
+            "share": 0.019
+          },
+          {
+            "hex": "#E4C414",
+            "share": 0.016
+          },
+          {
+            "hex": "#AC9C84",
+            "share": 0.015
+          },
+          {
+            "hex": "#ECC42C",
+            "share": 0.014
+          }
+        ],
+        "theme": "dark",
+        "meanLuma": 131
+      },
+      "countsTowardSpecs": true,
+      "pacingFile": "studio-library/learned/pacing/hoat-hinh-2d-vui-1x1--mau-1.pacing.json"
+    }
+  ],
+  "clientFeedbackRules": [],
+  "demo": "npm run style:demo -- --style hoat-hinh-2d-vui-1x1",
+  "demoKind": "style"
+}

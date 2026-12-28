@@ -1,0 +1,68 @@
+{
+  "styleId": "reel-phan-tich-ky-thuat-9x16",
+  "generatedAt": "2026-12-24T08:21:22.508Z",
+  "source": "mau-1",
+  "format": {
+    "aspectRatio": "9:16",
+    "fps": 30
+  },
+  "pacing": {
+    "targetAvgShotSec": 75.03,
+    "targetMedianShotSec": 75.03,
+    "hookCutsFirst3s": 0,
+    "hookCutsFirst10s": 0,
+    "rule": "Mỗi cảnh dài ≈ targetAvgShotSec; 3s đầu phải có ≥ hookCutsFirst3s lần đổi thị giác (cắt, pop thẻ, đổi pose, zoom)."
+  },
+  "palette": {
+    "background": "#0C141C",
+    "accent": "#C4943C",
+    "theme": "dark",
+    "dominant": [
+      {
+        "hex": "#141C24",
+        "share": 0.361
+      },
+      {
+        "hex": "#0C141C",
+        "share": 0.265
+      },
+      {
+        "hex": "#14141C",
+        "share": 0.055
+      },
+      {
+        "hex": "#1C1C24",
+        "share": 0.017
+      },
+      {
+        "hex": "#24242C",
+        "share": 0.012
+      },
+      {
+        "hex": "#1C242C",
+        "share": 0.01
+      },
+      {
+        "hex": "#242424",
+        "share": 0.009
+      },
+      {
+        "hex": "#1C1C2C",
+        "share": 0.007
+      }
+    ]
+  },
+  "audio": {
+    "referenceLufs": -14.2,
+    "masterTargetLufs": -14,
+    "bgmVolume": 0.14,
+    "bgmDuckVolume": 0.07,
+    "sfxDensityHint": "thưa (chỉ hook, nhấn mạnh, outro)"
+  },
+  "nextSteps": [
+    "Chạy rea-video trên video gốc → VIDEO.md (shot list, chữ trên màn hình, kiểu chuyển cảnh, nhân vật, SFX).",
+    "Map từng shot sang component có sẵn của engine (stage.type / mascotPose / scene preset) — KHÔNG viết engine mới.",
+    "Viết 01-research-style/episode.json (< 400 dòng) theo nhịp pacing ở trên, rồi pipe:align → pipe:run → pipe:demo.",
+    "So sánh demo với video gốc bằng npm run library:compare (contact-sheet cạnh nhau) trước khi gửi duyệt."
+  ]
+}

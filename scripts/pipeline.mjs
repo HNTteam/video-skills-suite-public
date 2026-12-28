@@ -26,6 +26,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadConfig } from './lib/config.mjs';
 import { pythonBin, readLocalConfig } from './lib/env.mjs';
+import { spawnCmd } from './lib/run-cmd.mjs';
 
 const config = loadConfig();
 const { suiteRoot } = config;
@@ -81,7 +82,7 @@ function setStage(state, key, status, note = '') {
 }
 
 function runCmd(cmd, args, cwd = suiteRoot) {
-  const res = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: true });
+  const res = spawnCmd(cmd, args, { cwd, stdio: 'inherit' });
   return res.status ?? 1;
 }
 

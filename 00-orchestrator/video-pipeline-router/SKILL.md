@@ -41,7 +41,9 @@ Trước khi chọn hướng: đọc `studio-library/LESSONS.md` + `references/l
 | YouTube dài từ voiceover theo design system, màn hình GitHub/Terminal/Web có con trỏ | `youtube-hyperframes` | `ytb-kit-*`, `ytb-script` |
 | Shorts/Promo/UI demo/kinetic typography bằng React | `remotion-social` | `remotion-*`, `caption-animation` |
 | Video giảm giá/flash sale, lower-third, biểu đồ động, đếm ngược, audiogram, chat tin nhắn, intro/outro, testimonial, logo reveal | `remotion-social` | `remotion-motion-recipes` (đúng 1 công thức) |
+| Reel ưu đãi 15 s từ JSON (câu mở, 3 lợi ích, giá cũ/mới VNĐ, kêu gọi + hạn) | `remotion-social` | `reel-uu-dai-15s` (`npm run render:offer`) |
 | Thẻ chữ/motion graphic dựng sẵn (split-flap, neon, glitch, typewriter, ticker…), lớp trong suốt | hướng đang làm | `motion-styles-20` |
+| Vẽ ranh / chia lô đất lên ảnh hoặc video flycam, nhãn diện tích/giá, mốc khoảng cách | `remotion-social` | `ve-lo-dat-flycam` (`npm run render:plot`) |
 | Clone giọng của tôi / đọc kịch bản bằng giọng tôi (trước khi dựng) | hướng đang làm | `vieneu-tts-voice` → Mục 0 `MASTER_PROMPT_VI.md` (`clone-voice.py`, chờ người dùng duyệt giọng) |
 | Giải thích kỹ thuật, sơ đồ, thuật toán | `motion-canvas-tech` | `motion-canvas-engine` |
 | 3D product reveal, vật lý, bloom | `3d-cinematic` | `three-r3f-scene`, `r3f-physics-postprocessing` |

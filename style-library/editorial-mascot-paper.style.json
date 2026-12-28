@@ -1,0 +1,135 @@
+{
+  "id": "editorial-mascot-paper",
+  "name": "Giấy biên tập + mascot chibi (9:16)",
+  "recommendedTrack": "editorial-mascot",
+  "goodFor": "Reel kiến thức 9:16: mẹo, giải thích một khái niệm, so sánh đúng/sai. Nền giấy kem, chữ serif lớn, thẻ minh hoạ ở giữa, phụ đề karaoke 2–4 từ, một mascot chibi đổi dáng theo lời.",
+  "notFor": "Video dài 16:9 cắt dồn dập — dùng ke-chuyen-kien-thuc-16x9.",
+  "createdAt": "2026-12-20T09:15:00Z",
+  "updatedAt": "2026-12-26T17:27:43.130Z",
+  "learnedFromVideos": [
+    "nhiều video mẫu cùng kiểu (đã bỏ tên)"
+  ],
+  "measuredSpecs": null,
+  "visualSystem": {
+    "aspectRatio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "background": "#F5F0E6",
+    "primaryInk": "#1A1917",
+    "accent": "#C95A2E",
+    "semantic": {
+      "successBg": "#E8F5E9",
+      "successBorder": "#2E7D32",
+      "dangerBg": "#FDECEC",
+      "dangerBorder": "#C62828",
+      "highlight": "#FBE8A6"
+    },
+    "typography": {
+      "headlineLine1": "Serif bold đứng (Newsreader/Georgia), màu #1A1917",
+      "headlineLine2": "Serif bold nghiêng (Italic), màu #C95A2E",
+      "caption": "Sans-serif đậm tròn (Be Vietnam Pro), 2–4 từ, tô cam đất từ đang nói"
+    },
+    "layout": "4 tầng cố định: Top Header (0-10%) | Headline (10-24%) | Visual Stage (24-58%) | Karaoke Caption + Chibi Mascot (58-96%)"
+  },
+  "targetSpecs": {
+    "aspectRatio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "sceneLengthSec": [
+      2.5,
+      4.5
+    ],
+    "visualChangeEverySec": [
+      1.2,
+      2
+    ],
+    "hookCutsFirst3s": 2,
+    "captionWordsPerChunk": [
+      2,
+      4
+    ],
+    "maxBigWordsPerFrame": 8,
+    "masterLufs": -14,
+    "bgmVolume": 0.14,
+    "bgmDuckVolume": 0.07,
+    "note": "Số đo chuẩn của phong cách editorial-mascot-paper. Học thêm video cùng kiểu (npm run library:learn) để cập nhật measuredSpecs."
+  },
+  "motionRules": [
+    "Mascot luôn trên màn hình, đổi pose bằng spring (không pop lại mỗi cảnh); 1–2 lần đổi pose mỗi cảnh qua mascotBeats",
+    "Mỗi cảnh: headline blur-fade 0–15f, thẻ spring 0–20f, nhấn mạnh (stamp/strike/pill) 12–30f",
+    "Chuyển cảnh: trượt lên + blur 8f cuối, whoosh sớm 4f",
+    "Không emoji: icon/đạo cụ vẽ bằng SVG"
+  ],
+  "references": [],
+  "clientFeedbackRules": [
+    {
+      "date": "2026-12-22",
+      "rule": "Hai nhân vật cùng nói thì mỗi nhân vật cần giọng riêng; không có giọng riêng thì chỉ giữ một nhân vật"
+    },
+    {
+      "date": "2026-12-22",
+      "rule": "mascot nhân vật đang nằm ở góc và bị che cũng như mở (mờ)"
+    },
+    {
+      "date": "2026-12-22",
+      "rule": "chuyển cảnh liên tục nhanh chưa được mượt và chuẩn"
+    },
+    {
+      "date": "2026-12-22",
+      "rule": "chưa có SFX và Nhạc nền phù hợp tươi mới hơn"
+    },
+    {
+      "date": "2026-12-22",
+      "rule": "nhân vật vẫn bị cắt, bối cảnh video nên để nhân vật vừa khung, và một số đoạn cũng bị như vậy"
+    },
+    {
+      "date": "2026-12-22",
+      "rule": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui"
+    },
+    {
+      "date": "2026-12-22",
+      "rule": "Kiểu dựng đã duyệt: bối cảnh nhiều lớp, bong bóng suy nghĩ, thẻ khái niệm nền xanh, logo thương hiệu góc trái và thẻ kết; khoảng 3,3 giây mỗi shot, chuyển cảnh 20 khung hình, có khoảng nghỉ giữa các câu, đạo cụ không che mặt mascot"
+    },
+    {
+      "date": "2026-12-24",
+      "rule": "Hiện chuyển cảnh đang là dạng slide kéo sang đơn giản và spam hiệu ứng chuyển nên mượt mà và chuyên nghiệp hơn. Có easy in - easy out hiện đại"
+    },
+    {
+      "date": "2026-12-24",
+      "rule": "Chuyển cảnh: không kéo ngang và không lặp một hiệu ứng ở mọi lần cắt. Kể tiếp cùng ý thì nhân vật lướt liền sang chỗ mới, phông hòa tan; đổi người nói thì cắt thẳng, máy lắng nhẹ; chỉ khi sang nơi mới (khoảng 6 lần mỗi tập) mới bay xuyên có nhòe. Luôn tăng giảm tốc mềm."
+    },
+    {
+      "date": "2026-12-26",
+      "rule": "Hai nhân vật cần hai giọng khác hẳn nhau: ghép VieNeu cho một giọng và OmniVoice cho giọng kia (OmniVoice chỉ dùng phi thương mại)"
+    },
+    {
+      "date": "2026-12-26",
+      "rule": "dồn chữ, logo, nhân vật vào vùng an toàn"
+    }
+  ],
+  "paramHistory": [
+    {
+      "date": "2026-12-22T07:05:41.340Z",
+      "key": "motionRules.avoidHardCut",
+      "from": null,
+      "to": true,
+      "reason": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui"
+    },
+    {
+      "date": "2026-12-24T06:42:51.130Z",
+      "key": "targetSpecs.maxBigWordsPerFrame",
+      "from": 10,
+      "to": 8,
+      "reason": "Hiện chuyển cảnh đang là dạng slide kéo sang đơn giản và spam hiệu ứng chuyển nên mượt mà và chuyên nghiệp hơn. Có easy in - easy out hiện đại"
+    },
+    {
+      "date": "2026-12-24T07:01:51.059Z",
+      "key": "motionRules.preferredTransition",
+      "from": null,
+      "to": "cross-dissolve",
+      "reason": "Chuyển cảnh: không kéo ngang và không lặp một hiệu ứng ở mọi lần cắt. Kể tiếp cùng ý thì nhân vật lướt liền sang chỗ mới, phông hòa tan; đổi người nói thì cắt thẳng, máy lắng nhẹ; chỉ khi sang nơi mới (khoảng 6 lần mỗi tập) mới bay xuyên có nhòe. Luôn tăng giảm tốc mềm."
+    }
+  ],
+  "demo": "npm run style:demo -- --style editorial-mascot-paper",
+  "demoKind": "editorial"
+}

@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { spawnCmd } from './run-cmd.mjs';
 
 const isWin = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
@@ -22,7 +23,7 @@ function run(cmd, args, opts = {}) {
 }
 
 function runVisible(cmd, args) {
-  const res = spawnSync(cmd, args, { stdio: 'inherit', shell: isWin });
+  const res = spawnCmd(cmd, args, { stdio: 'inherit' });
   return res.status === 0;
 }
 
@@ -165,7 +166,7 @@ function ensurePython({ suiteRoot, yes, report, withReaVideo }) {
     }
   }
   if (withReaVideo) {
-    if (run('rea-video', ['--help'], { shell: isWin }).ok) {
+    if (spawnCmd('rea-video', ['--help'], { encoding: 'utf8' }).status === 0) {
       report.push(['OK  ', 'rea-video', 'đã có']);
     } else {
       runVisible(py.bin, ['-m', 'pip', 'install', '--disable-pip-version-check', 'git+https://github.com/JuneYaooo/rea-video.git']);

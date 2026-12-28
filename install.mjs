@@ -25,16 +25,20 @@
  *   --with-anim-kit         Cài phụ thuộc kit/ cho 15 skill anim-* (npm three + playwright, Chromium/Chrome sẵn có, GSAP, HyperFrames)
  *   --with-web-capture      Cài phụ thuộc quay web của reanimate (~250 MB: Bun + playwright, pngjs, pixelmatch, ffmpeg-static, Chromium)
  *   --yes                   Không hỏi lại: tự đồng ý điều khoản winget/apt (cài không giám sát)
+ *   --with-content          Thêm bộ Content Creator cạnh bộ này: clone HNTteam/content-creator-suite-public vào
+ *                           "<thư mục cha>/Content Creator" nếu chưa có (đã có thì cập nhật), rồi chạy bộ cài của nó
  *
  * Chạy được từ BẤT KỲ thư mục nào: suite tự nhận vị trí từ chính file này.
  *   Windows : install.cmd   (hoặc: node D:\\path\\video-skills-suite\\install.mjs)
  *   macOS/Linux: ./install.sh
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ensureSystemDeps } from './scripts/lib/system-deps.mjs';
+import { spawnCmd } from './scripts/lib/run-cmd.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const suiteRoot = __dirname;
@@ -48,6 +52,35 @@ const getArg = (f, fallback = null) => {
 };
 
 const toPosix = (p) => p.replace(/\\/g, '/');
+
+// AGENTS.md / CLAUDE.md ở thư mục làm việc có thể dùng chung với bộ khác: chỉ thay khối của bộ này.
+const BLOCK_ID = 'video-skills-suite';
+function writeBlock(file, body) {
+  const start = `<!-- ${BLOCK_ID}:start -->`;
+  const end = `<!-- ${BLOCK_ID}:end -->`;
+  const block = `${start}\n${body.trimEnd()}\n${end}\n`;
+  let old = '';
+  try { old = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''); } catch { /* chưa có */ }
+  const re = new RegExp(`${start}[\\s\\S]*?${end}\\n?`);
+  let out;
+  if (re.test(old)) out = old.replace(re, () => block);
+  else if (!old.trim() || /^# Quy tắc Vận hành (Hệ thống Dựng Video|Workspace)/.test(old)) out = block; // bản cũ do bộ cài này sinh
+  else out = `${old.trimEnd()}\n\n${block}`;
+  fs.writeFileSync(file, out, 'utf8');
+}
+
+// File chỉ đường dùng chung của hai bộ: ~/.editor-suites.json = { "edit": "<dir>", "content": "<dir>" }.
+// Mỗi bộ cài chỉ ghi khoá của mình; ghi file tạm rồi đổi tên để không bao giờ để lại file ghi dở.
+const pointerFile = process.env.EDITOR_SUITES_FILE || process.env.EDITOR_SUITES_POINTER || path.join(os.homedir(), '.editor-suites.json');
+function readPointer() { try { return JSON.parse(fs.readFileSync(pointerFile, 'utf8')); } catch { return {}; } }
+function writePointer(key, dir) {
+  const d = readPointer();
+  if (d[key] === dir) return;
+  d[key] = dir;
+  const tmp = `${pointerFile}.tmp-${process.pid}`;
+  try { fs.writeFileSync(tmp, JSON.stringify(d, null, 2) + '\n', 'utf8'); fs.renameSync(tmp, pointerFile); console.log(`  OK  File chỉ đường: ${pointerFile} (${key})`); }
+  catch (e) { try { fs.rmSync(tmp, { force: true }); } catch { /* bỏ qua */ } console.log(`  WARN Không ghi được ${pointerFile}: ${e.message}`); }
+}
 const relPosix = (from, to) => {
   const r = toPosix(path.relative(from, to));
   return r === '' ? '.' : r;
@@ -62,7 +95,9 @@ const platforms = platformArg === 'all'
   ? ['antigravity', 'claude', 'codex', 'cursor']
   : platformArg.split(',').map((s) => s.trim()).filter(Boolean);
 
-const tracksArg = (getArg('--tracks', 'all') || 'all').toLowerCase();
+// Chạy lại (cập nhật) mà không nêu --tracks: giữ đúng các hướng đã chọn lần cài trước.
+const prevTracks = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(suiteRoot, 'workspace.local.json'), 'utf8')); return Array.isArray(l.selectedTracks) ? (l.selectedTracks.length ? l.selectedTracks.join(',') : 'none') : null; } catch { return null; } })();
+const tracksArg = (getArg('--tracks', prevTracks || 'all') || 'all').toLowerCase();
 const allTrackIds = Object.keys(baseConfig.tracks);
 const selectedTracks = tracksArg === 'all'
   ? allTrackIds
@@ -80,6 +115,8 @@ if (!offline) {
   console.log('[0/5] Tải skill bên thứ ba còn thiếu, đúng commit ghim (pinned-skills.json; thêm --offline để bỏ qua)...');
   const fp = spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'fetch-pinned-skills.mjs')], { stdio: 'inherit' });
   if (fp.status !== 0) console.warn('Cảnh báo: chưa tải đủ skill ghim — các skill khác vẫn dùng được.\n');
+  // Chỉ báo repo gốc có bản mới hơn ghim hay không (không tải gì; lỗi mạng thì bỏ qua).
+  if (noSync) spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'skill-pins.mjs'), '--quiet'], { stdio: 'inherit', timeout: 120000 });
 }
 
 if (!noSync) {
@@ -254,7 +291,7 @@ if (platforms.includes('claude')) {
   }
   const claudeMdPath = path.join(workspaceRoot, 'CLAUDE.md');
   const claudeMdContent = `# Quy tắc Vận hành Workspace (Claude Code — Chuẩn Tiếng Việt)\n\nLuôn tuân thủ quy trình dây chuyền 8 công đoạn tại [AGENTS.md](./AGENTS.md) và sổ tay hệ thống tại [SYSTEM_GUIDE_VI.md](./${suiteRelFromWorkspace === '.' ? 'SYSTEM_GUIDE_VI.md' : `${suiteRelFromWorkspace}/SYSTEM_GUIDE_VI.md`}).\nToàn bộ ${discoveredSkills.length} skill độc lập đã được cài tại \`.claude/skills/\` (nguồn từ \`${suiteRelFromWorkspace}\`). Luôn giao tiếp, lập kế hoạch và báo cáo bằng **Tiếng Việt thống nhất**.\n`;
-  fs.writeFileSync(claudeMdPath, claudeMdContent, 'utf8');
+  writeBlock(claudeMdPath, claudeMdContent);
   console.log(`  OK  Claude Code -> .claude/skills (${discoveredSkills.length} skills ${mode}) + CLAUDE.md`);
 }
 
@@ -361,7 +398,8 @@ const agentsMd = `# Quy tắc Vận hành Hệ thống Dựng Video (Chuẩn Ti�
    - Xuất hoặc copy bản hoàn chỉnh cuối cùng vào \`${deliveryRelFromWorkspace}\`.
 `;
 
-fs.writeFileSync(path.join(workspaceRoot, 'AGENTS.md'), agentsMd, 'utf8');
+writeBlock(path.join(workspaceRoot, 'AGENTS.md'), agentsMd);
+writePointer('edit', suiteRoot);
 console.log('[3/5] Generated dynamic AGENTS.md tailored to this workspace.');
 
 // 4b. Bản tải bằng git clone: bật chốt chặn đẩy nhầm lịch sử riêng lên kho "-public" (scripts/git-hooks/pre-push).
@@ -393,10 +431,7 @@ if (skipNpm) {
 
   for (const target of installTargets) {
     console.log(`  -> Installing ${target.label} (${target.dir})...`);
-    const res = spawnSync('npm', ['--prefix', target.dir, 'install', '--no-audit', '--no-fund'], {
-      stdio: 'inherit',
-      shell: true,
-    });
+    const res = spawnCmd('npm', ['--prefix', target.dir, 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
     if (res.status !== 0) {
       console.error(`Failed installing dependencies for ${target.label}`);
       process.exit(res.status ?? 1);
@@ -415,9 +450,55 @@ if (!fs.existsSync(path.join(suiteRoot, 'studio-library', 'bgm', 'bed-lofi-90bpm
   spawnSync('node', [path.join(suiteRoot, 'scripts', 'sfx-synth.mjs')], { stdio: 'inherit' });
 }
 
+// 5c. --with-content: bộ Content Creator nằm cạnh bộ này (không gọi ngược --with-edit, nên không lặp).
+const CONTENT_REPO = 'https://github.com/HNTteam/content-creator-suite-public.git';
+const CONTENT_PKG = 'hct-content-creator-suite';
+const isContent = (d) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).name === CONTENT_PKG; } catch { return false; } };
+let contentFailed = false;
+if (hasFlag('--with-content')) {
+  console.log('\n[5c] Bộ Content Creator (--with-content)...');
+  const parent = path.dirname(suiteRoot);
+  const fromPointer = readPointer().content;
+  let contentDir = [fromPointer, ...fs.readdirSync(parent).map((n) => path.join(parent, n))].find((d) => d && isContent(d)) || null;
+  if (contentDir && fs.existsSync(path.join(contentDir, '.git'))) {
+    console.log(`  Đã có ở ${contentDir}: cập nhật.`);
+    const r = spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'update-from-github.mjs'), '--only-content', contentDir], { stdio: 'inherit' });
+    contentFailed = r.status !== 0;
+  } else if (contentDir) {
+    console.log(`  Đã có ở ${contentDir} (bản zip, không cập nhật được): chạy lại bộ cài của nó.`);
+    contentFailed = spawnSync(process.execPath, [path.join(contentDir, 'install.mjs'), '--offline', ...(skipSystem ? ['--skip-system'] : [])], { cwd: contentDir, stdio: 'inherit' }).status !== 0;
+  } else {
+    contentDir = path.join(parent, 'Content Creator');
+    if (fs.existsSync(contentDir) && fs.readdirSync(contentDir).length) {
+      console.log(`  DỪNG: "${contentDir}" đã có và không phải bộ Content. Không ghi đè. Chỉ định chỗ khác hoặc dọn thư mục đó rồi chạy lại.`);
+      contentFailed = true;
+    } else if (spawnSync('git', ['--version'], { encoding: 'utf8' }).status !== 0) {
+      console.log('  LỖI: chưa có Git. Cài Git (Windows: winget install -e --id Git.Git) rồi chạy lại với --with-content.');
+      contentFailed = true;
+    } else {
+      console.log(`  Tải ${CONTENT_REPO} -> ${contentDir}`);
+      const c = spawnSync('git', ['clone', '-c', 'core.longpaths=true', CONTENT_REPO, contentDir], { stdio: 'inherit' });
+      if (c.status !== 0) { console.log('  LỖI: không tải được bộ Content (mạng?).'); contentFailed = true; }
+      else contentFailed = spawnSync(process.execPath, [path.join(contentDir, 'install.mjs'), '--offline', ...(skipSystem ? ['--skip-system'] : [])], { cwd: contentDir, stdio: 'inherit' }).status !== 0;
+    }
+  }
+  if (contentDir && isContent(contentDir)) writePointer('content', contentDir);
+  console.log(contentFailed ? '  WARN Bộ Content chưa xong — xem dòng LỖI/DỪNG ở trên.' : `  OK  Bộ Content: ${contentDir}`);
+}
+
 // 6. Run doctor verification
 console.log('\n[5/5] Running doctor verification...\n');
 const doc = spawnSync('node', [path.join(suiteRoot, 'scripts', 'doctor.mjs')], {
   stdio: 'inherit',
 });
-process.exit(doc.status ?? 0);
+// Kiểm lần cuối: skill ghim phải có đủ (trừ khi cố ý --offline).
+let pinnedMissing = false;
+if (!offline) {
+  const pc = spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'fetch-pinned-skills.mjs'), '--check'], { encoding: 'utf8' });
+  const miss = (pc.stdout || '').split(/\r?\n/).filter((l) => l.includes('THIẾU'));
+  if (miss.length) {
+    pinnedMissing = true;
+    console.log(`\nLỖI: còn thiếu skill ghim sau khi cài:\n${miss.join('\n')}\n  Chạy lại: node scripts/fetch-pinned-skills.mjs (cần mạng tới github.com) rồi chạy lại bộ cài.`);
+  }
+}
+process.exit((doc.status ?? 0) || (contentFailed || pinnedMissing ? 1 : 0));

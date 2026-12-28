@@ -1,6 +1,6 @@
 # Nhật ký thay đổi — các bản cũ (4.2.0 trở về trước)
 
-Bản mới nhất xem đầu [README.md](./README.md) (4.4.0 → 4.8.1: gọn nhẹ, tự kiểm video, một lệnh voice với thẻ cảm xúc, gỡ OmniVoice/ZONOS3/Chatterbox, whisper large-v3 làm trọng tài, VoiceStudio làm bộ đọc thứ hai tùy chọn, tự chọn bộ đọc + thẻ tiếng Anh, bản công khai).
+Bản mới nhất xem đầu [README.md](./README.md) (4.4.0 → 4.9.0: gọn nhẹ, tự kiểm video, một lệnh voice với thẻ cảm xúc, gỡ OmniVoice/ZONOS3/Chatterbox, whisper large-v3 làm trọng tài, VoiceStudio làm bộ đọc thứ hai tùy chọn, tự chọn bộ đọc + thẻ tiếng Anh, bản công khai).
 
 ## Có gì mới ở bản 4.2.0 — skill Trading Chart
 

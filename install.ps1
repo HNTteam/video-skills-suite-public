@@ -41,6 +41,12 @@ if ($major -lt 18) {
     exit 1
   }
 }
-Write-Host "[bootstrap] Node v$major OK — chạy install.mjs..."
-node (Join-Path $ScriptDir "install.mjs") @ForwardArgs
+# setup.cmd gọi với --setup đứng đầu: chạy lệnh đầu vào (cài hoặc cập nhật), không thì chạy thẳng install.mjs
+$entry = "install.mjs"
+if ($ForwardArgs -and $ForwardArgs.Count -gt 0 -and $ForwardArgs[0] -eq "--setup") {
+  $entry = "scripts\setup.mjs"
+  $ForwardArgs = @($ForwardArgs | Select-Object -Skip 1)
+}
+Write-Host "[bootstrap] Node v$major OK — chạy $entry..."
+node (Join-Path $ScriptDir $entry) @ForwardArgs
 exit $LASTEXITCODE

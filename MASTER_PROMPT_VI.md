@@ -1,4 +1,4 @@
-# Master Prompt — Dựng video bằng `video-skills-suite` (4.8.0)
+# Master Prompt — Dựng video bằng `video-skills-suite` (4.9.0)
 
 > Dây chuyền 8 công đoạn · 10 hướng edit · hỏi người dùng bằng nút click. Prompt này chỉ giữ **thứ tự, ngưỡng và điểm duyệt**;
 > lệnh chi tiết nằm trong SKILL.md của skill được nêu tên. Phần ghi **(tùy chọn)** chỉ chạy khi máy đã cài và người dùng đồng ý.
@@ -70,13 +70,15 @@ B. Đọc — một lệnh:
 |---|---|---|
 | B1 | Thương hiệu | Hỏi 5 nút: nền + màu nhấn · font Việt tiêu đề/phụ đề/code · giới hạn chữ/khung · kiểu màn hình thật + mascot · tông giọng + mã giọng. Lưu `BRAND_SYSTEM.md`, đọc lại trước mọi tập. |
 | B2 | Clone video gốc (`reference-clone`) | `library:learn -- --video <goc> --style <ma-moi> --track <huong>` (không học vào phong cách khác tỉ lệ) → `rea-video` + contact sheet, giải phẫu 4 lớp → B8 → `episode.json` theo `clone.json`, easing `library:motion -- --ref <goc> --easing-only` (tin cậy ≥ 0,35) → `pipe:run` → `library:compare` + `library:motion` theo ngưỡng A5. "Y hệt" → `--level exact` (lệch điểm ảnh ≤ 2 %). Quay easing web/Lottie **(tùy chọn, hỏi trước khi cài `--with-web-capture`)**. |
-| B3 | Kho phong cách | Mỗi video mẫu `library:learn -- --video <file> --style <ma>` (cùng tỉ lệ → cùng mã để gộp). Dữ liệu học là riêng của máy, không đưa lên kho công khai. |
+| B3 | Kho phong cách | Có sẵn 5 phong cách đã học (tên trung tính): `npm run style:demo -- --list` (mỗi phong cách ghi "hợp với gì"); xem demo ~10 giây: `style:demo -- --style <id>`, rồi `pipe:new … --style <id>`. Học thêm: mỗi video mẫu `library:learn -- --video <file> --style <ma>` (cùng tỉ lệ → cùng mã để gộp). Phần tự học mới ở lại trên máy; `cap-nhat` giữ và gộp nó khi cập nhật. Khung hình mẫu, tên/ID video mẫu không bao giờ đưa lên kho. |
 | B4 | Khớp giọng | `pipe:align` (có `words.json` của `voice` thì dùng luôn). Giọng thu ngoài: `pipe:align --force`; khớp < 90 % → sửa `voiceText` theo lời đã đọc. |
 | B5 | Mascot | `editorial-mascot-reel` + `references/mascot-animation.md`: mỗi cảnh 1 pose chính + 1–2 beat đúng giây từ khoá; kiểm 3 still quanh mỗi lần đổi pose. |
 | B7 | Âm thanh & demo | Nhạc nền 0.05–0.18 có duck, SFX theo sự kiện/điểm cắt, đo → gain → limiter về -14 LUFS, QC `ebur128`; `pipe:demo` → nút duyệt. |
 | B8 | Phong cách chưa có (`skill-hunter`) **(tùy chọn)** | `skills:hunt -- --project <du-an> --style "<mô tả>" --keywords "<3-6 từ>"`. ĐÃ CÓ → dùng. CHƯA CÓ → ≤ 3 ứng viên bằng nút (repo, sao, giấy phép, vì sao hợp) + "Dùng skill gần nhất". Mỗi skill người dùng chọn: `skills:adopt … --confirmed` (một lần xác nhận cho mỗi skill). Không chạy file trong `_quarantine/`. |
 | B9 | Tự học sau feedback | TRƯỚC khi sửa: `pipe:revise -- --project <du-an> --note "[00:12] …"` → báo bài học mới, luật [BẮT BUỘC], thông số tự chỉnh (từ → đến) → sửa → `pipe:run --stage render,demo` ra v[N+1]. Ghi nhầm → `node scripts/feedback-learn.mjs remove --id <ma>`. |
 | B10 | Trading Chart (`trading-chart`) | Xem mục D. |
+| B11 | Reel ưu đãi 15 giây (`reel-uu-dai-15s`) | Hỏi đủ: sản phẩm, 3 lợi ích, giá cũ/mới, hạn, nút kêu gọi, ảnh (nếu có) → JSON theo SKILL.md → `npm run render:offer -- --props=<file> --output=<du-an>/04-build-render/rendered.mp4` → âm thanh → Duyệt Demo. Giá và hạn đúng như khách đưa. |
+| B12 | Vẽ lô đất flycam (`ve-lo-dat-flycam`) | Ảnh/đoạn flycam ổn định + bảng lô (mã, diện tích, giá, tình trạng) của khách → lấy toạ độ góc lô từ 1 khung hình (tỉ lệ 0–1) → JSON → `npm run render:plot -- --props=<file> --output=…` → so với khung gốc → Duyệt Demo. Không tự ước lượng số. |
 
 ## C. Duyệt, chỉnh tay, cài máy mới
 
@@ -88,10 +90,17 @@ Sửa → B9. Chốt → `npm run pipe:approve -- --project <du-an> --learn-rule
 → **người dùng tự bấm "Xuất hoàn thiện"** → agent báo QC, LUFS, đường dẫn. Dựng lại qua chat → báo phần chỉnh tay không mang sang được.
 Tách lớp được: `editorial-mascot`, `remotion-social` (MainVideo), `talking-head-vi` (cần file kế hoạch JSON); hướng khác → 1 clip đã gộp.
 
-**C3. Cài máy mới** — Windows `install.cmd --yes` · macOS/Linux `bash install.sh --yes` · có Node ≥ 18: `node install.mjs --yes`.
+**C3. Cài máy mới / cập nhật** — đưa link kho cho agent: agent làm theo `AGENT-SETUP.md` (tìm bản đã cài, không clone bản thứ hai).
+Lệnh đầu vào chạy nhiều lần được: Windows `setup.cmd [--with-content]` · macOS/Linux `bash setup.sh [--with-content]` → dòng cuối `KẾT QUẢ: …`.
+Chỉ cập nhật bộ Edit: `npm run update`; cả hai bộ: `cap-nhat.cmd`. Cài thẳng (cũ, vẫn dùng được): `install.cmd --yes` / `bash install.sh --yes`.
 Bộ cài tự lo Node, ffmpeg, Python ≥ 3.10 + gói pip, tải skill bên thứ ba còn thiếu đúng commit ghim, nối skill vào `.claude/skills`,
 sinh `AGENTS.md`/`CLAUDE.md`, npm install, `npm run doctor`. `--offline` = không tải skill; `--sync` = kéo bản skill mới nhất (chưa qua rà).
 Phần nặng **(tùy chọn, hỏi trước)**: `--with-anim-kit`, `--with-web-capture`, `--with-rea-video`, VietASR, VoiceStudio. Báo kết quả doctor.
+Skill bên thứ ba: `npm run pins` (link, giấy phép, commit ghim, có bản mới không). Máy người dùng giữ ghim; chủ bộ dời ghim bằng `npm run pins:bump`.
+
+**C4. Mang dự án sang máy mới** — chép `projects/<ma-du-an>/` (và `studio-library/voices/<ten>` nếu dùng giọng clone, `BRAND_SYSTEM.md` nếu có)
+từ máy cũ vào đúng chỗ đó ở máy mới → `npm run project -- check <ma-du-an>` (báo đường dẫn cũ, file thiếu, giọng thiếu) → `--fix` để sửa
+đường dẫn (bản gốc từng file được chép vào `<dự án>/_cap-nhat-sao-luu/`). Dự án đã làm không bao giờ nằm trên GitHub.
 
 ## D. Trading Chart — clip mẫu + video mặt thật + giọng + kịch bản (dán là chạy)
 

@@ -37,9 +37,9 @@ npm run voice -- tags [--md]                                                  # 
 npm run voice -- mix --config voice.json                                      # đo trộn VieNeu/VoiceStudio trên từng giọng
 npm run voice -- from-cast --cast cast.json --dir <thư mục>                   # chuyển cast.json cũ của duo-voice
 ```
-- **Ví dụ hai nhân vật Cung và Cầu**: Cầu = **Hải Đăng**, Cung = **Xuân Vĩnh**, giọng Bắc — mẫu sẵn `examples/cung-cau.voice.json` + `examples/cung-cau.script.txt` (15 câu có thẻ). Cặp giọng mới (Cầu trộn Adam bựa + Minh Đức, Cung Thiền Tâm Đức) chỉ lưu trong mục `thamKhao` để tham khảo, không dùng mặc định.
-- **Kịch bản** mỗi dòng một câu; `cau: …` chọn giọng (một giọng thì bỏ qua); `#` là ghi chú.
-- **voice.json**: `{"vung": "bac", "macDinh": "<giọng>", "voices": {"<tên>": {"preset": "Thiền Tâm Đức"} | {"blend": [...]} | {"giong": "<mã giọng>"} (giọng đã duyệt) | {"ref", "refText"}, + tính cách `tamNhan`, `nhipNghi`, `mauCamXuc`, `mauGiongToiThieu`}, "tenRieng": ["Cung","Cầu"], "nghiCau": 0.35, "kiem": {"dungLoi": 0.9, "docLai": 2}}`.
+- **Ví dụ hai nhân vật Na và Mít**: Mít = **Hải Đăng**, Na = **Xuân Vĩnh**, giọng Bắc — mẫu sẵn `examples/hai-nhan-vat.voice.json` + `examples/hai-nhan-vat.script.txt` (15 câu có thẻ). Cặp giọng mới (Mít trộn Adam bựa + Minh Đức, Na Thiền Tâm Đức) chỉ lưu trong mục `thamKhao` để tham khảo, không dùng mặc định.
+- **Kịch bản** mỗi dòng một câu; `mit: …` chọn giọng (một giọng thì bỏ qua); `#` là ghi chú.
+- **voice.json**: `{"vung": "bac", "macDinh": "<giọng>", "voices": {"<tên>": {"preset": "Thiền Tâm Đức"} | {"blend": [...]} | {"giong": "<mã giọng>"} (giọng đã duyệt) | {"ref", "refText"}, + tính cách `tamNhan`, `nhipNghi`, `mauCamXuc`, `mauGiongToiThieu`}, "tenRieng": ["Na","Mít"], "nghiCau": 0.35, "kiem": {"dungLoi": 0.9, "docLai": 2}}`.
 - **Thẻ** — tiếng Việt hoặc tiếng Anh kiểu ElevenLabs, trộn được trong cùng kịch bản. Danh sách DUY NHẤT: `tags.json` (bộ Content Creator viết đúng các thẻ này); bảng một trang: **`TAGS_VI.md`** (sinh lại: `npm run voice -- tags --md`). Thẻ **không bao giờ** bị đọc ra, không vào `words.json`/phụ đề, không bao giờ gửi thô sang VoiceStudio; thẻ lạ → gợi ý thẻ gần nhất và **dừng trước khi đọc**.
   - *Cảm xúc / cách nói* (`[excited]` `[sarcastic]` `[whispers]` `[softly]` `[vui]` `[thì thầm]`…): đặt trước lời, giữ tới thẻ cảm xúc / cách nói kế tiếp hoặc hết dòng; dòng mới (đổi người nói) là trung tính. Thẻ phản ứng / nghỉ / SFX ở giữa **không** cắt cảm xúc. Viết chung: `[whispers, playful]` (thì thầm giữ chất giọng, cảm xúc kia cho dấu câu + dải cao độ).
   - Mỗi thẻ là một cài đặt đo được: mẫu cảm xúc riêng của giọng + độ to (dB) + mục tiêu dải cao độ + khoảng nghỉ + dấu câu khi đọc. 11 cảm xúc gốc là **đúng**; ~40 thẻ Anh khác (excited, proud, smug, anxious, tired, peaceful, shouts, softly…) là **gần đúng** — dùng chung mẫu gần nhất có chỉnh dB / cao độ / nghỉ. Ghi rõ trong bảng.
@@ -137,22 +137,21 @@ VoiceStudio (AGPL) là **chương trình riêng** cài ở `<thư mục làm vi�
 ## 3f. Tự chọn bộ đọc — `"engine": "auto"` (mặc định từ 4.8.0)
 Không phải đổi tay giữa VieNeu và VoiceStudio. `npm run voice -- check` in kế hoạch TRƯỚC khi đọc: khối (nhân vật · cảnh), câu, bộ đọc, lý do ngắn, ước tính thời gian máy.
 1. **Luật cứng trước:** `"engine"` ghi tay (cả file hoặc từng giọng) luôn thắng. Dự án tính là thương mại (`"thuongMai": true`, hoặc chưa ghi mà `studio-library/voice-use.json` không phải `personal`) → chỉ VieNeu. Máy chưa cài VoiceStudio → VieNeu. Chưa ghi `thuongMai` mà VoiceStudio được dùng → in một dòng nhắc.
-2. **Theo ngữ cảnh, cho từng khối nhân vật × cảnh** (cảnh mới: dòng `---` / `# cảnh …`): giọng ghi âm thật (`giong`, `ref`) +1 (VoiceStudio giống hơn: 0,85 so với 0,71 trên giọng ghi âm A); giọng có sẵn của VieNeu (`preset`, `blend`) −1,5 (VoiceStudio phải nhái lại một mẫu VieNeu); mỗi `[gasps]` +0,6 (chỉ VoiceStudio có âm); mỗi `[clears throat]` −0,6 (chỉ VieNeu có); kết quả đã đo trên chính giọng đó theo cảm xúc (`.tools/voice-stats.json`, tự học sau mỗi lượt); đọc dài (>150 chữ) ít thẻ −2. Giọng thiết kế (`thietKe`) → VoiceStudio. Điểm > 0 → VoiceStudio.
+2. **Theo ngữ cảnh, cho từng khối nhân vật × cảnh** (cảnh mới: dòng `---` / `# cảnh …`): giọng ghi âm thật (`giong`, `ref`) +1; giọng có sẵn của VieNeu (`preset`, `blend`) −1,5 (VoiceStudio phải nhái lại một mẫu VieNeu); mỗi `[gasps]` +0,6 (chỉ VoiceStudio có âm); mỗi `[clears throat]` −0,6 (chỉ VieNeu có); kết quả đã đo trên chính giọng đó theo cảm xúc (`.tools/voice-stats.json`, tự học sau mỗi lượt); đọc dài (>150 chữ) ít thẻ −2. Giọng thiết kế (`thietKe`) → VoiceStudio. Điểm > 0 → VoiceStudio.
 3. **Giữ giọng nhân vật đồng nhất:** một nhân vật một bộ đọc trong một cảnh. Chỉ đổi riêng một câu khi `npm run voice -- mix` đã đo giọng đó và đạt: giống giọng giữa hai bộ đọc ≥ (giống giữa hai bản cùng bộ đọc − 0,05), tiếng phòng lệch ≤ 6 dB, độ sáng lệch ≤ 15 % (độ to không cần đo: mỗi đoạn đã được chuẩn độ to khi ghép). **Đo 2026-12-27 — không giọng nào đạt, nên trộn bị cấm:**
 
 | Giọng | Giống giữa hai bộ đọc | Cùng VieNeu / cùng VoiceStudio | Tiếng phòng lệch | Độ sáng VS/VN | Kết luận |
 |---|---|---|---|---|---|
-| Hải Đăng (Cầu) | 0,794 | 0,831 / 0,893 | 11,2 dB | 1,06 | nghe ra (tiếng phòng) |
-| Xuân Vĩnh (Cung) | 0,860 | 0,897 / 0,950 | 13,3 dB | 1,00 | nghe ra (tiếng phòng) |
-| Giọng ghi âm A | 0,606 | 0,849 / 0,877 | 4,8 dB | 1,16 | nghe ra (khác giọng, độ sáng) |
+| Hải Đăng (Mít) | 0,794 | 0,831 / 0,893 | 11,2 dB | 1,06 | nghe ra (tiếng phòng) |
+| Xuân Vĩnh (Na) | 0,860 | 0,897 / 0,950 | 13,3 dB | 1,00 | nghe ra (tiếng phòng) |
 
 4. **Chạy theo nhóm bộ đọc:** mọi câu của VieNeu đọc trước, rồi mọi câu của VoiceStudio — mỗi mô hình nạp một lần, không đổi qua đổi lại; VoiceStudio đo giống giọng bằng bộ mã hoá VieNeu đã nạp. Bộ đọc hỏng (chưa cài, không khởi động, lỗi giấy phép, không trả lời) → **cả khối** đọc lại bằng bộ kia, ghi `duPhong` trong báo cáo — trừ khi ghi tay, hoặc bộ kia bị luật giấy phép cấm. Hỏng giữa chừng vẫn tắt backend VoiceStudio đã mở.
 5. **Ngân sách thời gian:** `"thoiGianToiDa": 600` (giây) → khối VoiceStudio điểm thấp nhất chuyển sang VieNeu tới khi vừa. Tốc độ máy ước tính theo số đo thật (tự cập nhật).
 6. **Báo cáo:** `voice-report.json` có `keHoach`, từng câu `engine` + `lyDo`, từng đoạn `the`, `chinh` (dB, dải cao độ, nghỉ, tốc độ), `theBoQua` (thẻ bộ đọc đó không có), `sfx` (mốc SFX, cũng ghi `sfx-cues.json`).
 
-**Mẫu cảm xúc** (cả hai bộ đọc): ngưỡng giống giọng hiệu chỉnh theo chính giọng — đọc hai bản trung tính, mẫu cảm xúc được kém hơn tối đa 0,15 (không dưới 0,6; `mauGiongToiThieu` trong giọng để tự đặt). Trước đây ngưỡng cố định 0,75 loại MỌI mẫu cảm xúc của Cầu (Hải Đăng: 0,56–0,73). Mẫu `[vui]` / `[ngạc nhiên]` chưa đủ mạnh (dải cao độ < 0,5 so với mục tiêu) → thử thêm câu mẫu mạnh hơn (`[cười] Ha ha!…`, `[hít hơi] Ơ!…`). Nới tới − 0,25 có thêm mẫu ngạc nhiên nhưng câu đó lệch giọng (giống tâm giọng 0,69) → không dùng.
+**Mẫu cảm xúc** (cả hai bộ đọc): ngưỡng giống giọng hiệu chỉnh theo chính giọng — đọc hai bản trung tính, mẫu cảm xúc được kém hơn tối đa 0,15 (không dưới 0,6; `mauGiongToiThieu` trong giọng để tự đặt). Trước đây ngưỡng cố định 0,75 loại MỌI mẫu cảm xúc của Mít (Hải Đăng: 0,56–0,73). Mẫu `[vui]` / `[ngạc nhiên]` chưa đủ mạnh (dải cao độ < 0,5 so với mục tiêu) → thử thêm câu mẫu mạnh hơn (`[cười] Ha ha!…`, `[hít hơi] Ơ!…`). Nới tới − 0,25 có thêm mẫu ngạc nhiên nhưng câu đó lệch giọng (giống tâm giọng 0,69) → không dùng.
 
-**Đo 15 câu thoại trộn thẻ Việt + Anh, Cầu = Hải Đăng, Cung = Xuân Vĩnh** (`projects/_he-thong-voice-moi/the-tron/`; thời gian máy là lần đầu, chưa có mẫu cảm xúc):
+**Đo 15 câu thoại trộn thẻ Việt + Anh, Mít = Hải Đăng, Na = Xuân Vĩnh** (thời gian máy là lần đầu, chưa có mẫu cảm xúc):
 
 | | Chỉ VieNeu | Chỉ VoiceStudio | auto |
 |---|---|---|---|
@@ -161,12 +160,12 @@ Không phải đổi tay giữa VieNeu và VoiceStudio. `npm run voice -- check`
 | Dài tiếng | 36,2 s | 34,7 s | 36,2 s |
 | Đúng lời TB / thấp nhất | 0,964 / 0,80 | 0,965 / 0,74 | 0,964 / 0,80 |
 | Sai thanh / tên sai / mối nối | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| Đồng nhất Cầu (giống tâm giọng thấp nhất / TB) | 0,752 / 0,791 | 0,739 / 0,822 | 0,752 / 0,791 |
-| Đồng nhất Cung | 0,793 / 0,843 | 0,830 / 0,872 | 0,793 / 0,843 |
+| Đồng nhất Mít (giống tâm giọng thấp nhất / TB) | 0,752 / 0,791 | 0,739 / 0,822 | 0,752 / 0,791 |
+| Đồng nhất Na | 0,793 / 0,843 | 0,830 / 0,872 | 0,793 / 0,843 |
 | Thẻ bị bỏ | `[gasps]` câu 7 | `[clears throat]` câu 14 | `[gasps]` câu 7 |
 | Cần nghe lại | 1, 6, 9 | 9, 13 | 1, 6, 9 |
 
-Hợp cảm xúc (dải cao độ đo bằng pYIN so với mục tiêu): VieNeu tốt hơn ở `[whispers, playful]` 0,98, `[thoughtful]` 1,0, `[sarcastic]` 0,82; VoiceStudio tốt hơn ở `[ngạc nhiên]` 0,86 (9,5 nửa cung, VieNeu 0,24), `[deadpan]` 1,0. **Còn yếu ở cả hai:** `[vui]` / `[excited]` của Cầu = 0 (Hải Đăng chỉ đạt 1–6 nửa cung, mục tiêu 10–17 vì `tamNhan` 1,15) — giọng có sẵn này không vui lên được bằng mẫu cảm xúc; muốn hơn phải đổi giọng Cầu hoặc hạ `tamNhan`, chủ kênh quyết.
+Hợp cảm xúc (dải cao độ đo bằng pYIN so với mục tiêu): VieNeu tốt hơn ở `[whispers, playful]` 0,98, `[thoughtful]` 1,0, `[sarcastic]` 0,82; VoiceStudio tốt hơn ở `[ngạc nhiên]` 0,86 (9,5 nửa cung, VieNeu 0,24), `[deadpan]` 1,0. **Còn yếu ở cả hai:** `[vui]` / `[excited]` của Mít = 0 (Hải Đăng chỉ đạt 1–6 nửa cung, mục tiêu 10–17 vì `tamNhan` 1,15) — giọng có sẵn này không vui lên được bằng mẫu cảm xúc; muốn hơn phải đổi giọng Mít hoặc hạ `tamNhan`, chủ kênh quyết.
 Giọng thiết kế (6 câu, đọc lại với bản này: 967 s máy): `[ngạc nhiên]` vẫn 0,22 (có mẫu hợp 0,95 nhưng giống giọng 0,66 < ngưỡng 0,71 nên không dùng), `[buồn]` 0 (lần trước 1,0) — chưa mạnh hơn.
 
 ## 3c. Bộ đọc đã gỡ (4.6.1)

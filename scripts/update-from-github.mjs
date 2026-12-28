@@ -3,8 +3,15 @@
  * Cập nhật 1 lệnh cho MÁY KHÁC: kéo bản mới của bộ Edit + bộ Content từ GitHub (gồm phần tự học của máy chính),
  * gộp với phần tự học riêng của máy này, rồi chạy lại bộ cài.
  *
- *   cap-nhat.cmd                     (Windows, nhấp đúp được)
- *   node scripts/update-from-github.mjs [--content "<thư mục bộ Content>"] [--skip-install]
+ *   cap-nhat.cmd                     (Windows, nhấp đúp được): cập nhật bộ Edit rồi bộ Content
+ *   npm run update                   chỉ bộ Edit (= --only-self)
+ *   node scripts/update-from-github.mjs [--content "<thư mục bộ Content>"] [--only-self] [--only-content "<dir>"] [--skip-install]
+ *
+ * Hai bộ gọi nhau đúng một lần mỗi bộ:
+ *   - Biến môi trường SUITE_UPDATE_RUNNING=1 (bộ Content đang cập nhật và gọi sang đây): chỉ cập nhật bộ Edit,
+ *     để thư mục Content hoàn toàn cho bên gọi (không pull, không gộp, không chạy bộ cài, không gọi updater của nó).
+ *   - Bộ Edit cập nhật bộ Content: có <Content>/scripts/update.mjs thì chạy `node scripts/update.mjs --only-self`
+ *     kèm SUITE_UPDATE_RUNNING=1; không có thì làm các bước cũ (pull + gộp luật tự học + install.mjs --offline).
  *
  * An toàn: chỉ fast-forward; file skill máy này tự đổi được cất bằng `git stash` (không xoá);
  * file trùng tên với file mới được chép vào _cap-nhat-sao-luu/ trước khi ghi đè.
@@ -19,8 +26,12 @@ const args = process.argv.slice(2);
 const argOf = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
 const readJson = (f, d = null) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
 
+const calledByContent = process.env.SUITE_UPDATE_RUNNING === '1';
+const onlySelf = args.includes('--only-self') || calledByContent;
+const onlyContent = argOf('--only-content');
+
 function findContent() {
-  const given = argOf('--content');
+  const given = onlyContent || argOf('--content');
   if (given) return path.resolve(given);
   const parent = path.dirname(editRoot);
   return fs.readdirSync(parent, { withFileTypes: true })
@@ -61,6 +72,46 @@ function mergeEdit([oldLessons, oldCatalog]) {
     if (extra.length) { cat.items.push(...extra); added += extra.length; fs.writeFileSync(editFiles[1], JSON.stringify(cat, null, 2) + '\n', 'utf8'); }
   }
   return added;
+}
+
+// ---- Số đo/phong cách máy này tự học (file có trong kho): giữ bản của máy nếu GitHub không đổi file đó;
+// GitHub cũng đổi thì phong cách (*.style.json) được gộp danh sách video mẫu, file khác lấy bản mới và
+// chép bản của máy vào _cap-nhat-sao-luu/. lessons.json + catalog.json gộp riêng ở mergeEdit.
+const LEARN_DIRS = ['style-library/', 'studio-library/learned/'];
+const SKIP_LEARN = new Set(['studio-library/learned/lessons.json', 'studio-library/learned/catalog.json']);
+function captureLearned(dir) {
+  const out = new Map();
+  const changed = git(dir, 'diff', '--name-only', 'HEAD', '--', ...LEARN_DIRS).out.split('\n').filter(Boolean);
+  for (const f of changed) {
+    if (SKIP_LEARN.has(f)) continue;
+    const p = path.join(dir, f);
+    if (fs.existsSync(p)) out.set(f, fs.readFileSync(p));
+  }
+  return out;
+}
+function restoreLearned(dir, saved, head, remote, backup) {
+  if (!saved.size) return { kept: 0, merged: 0, backed: 0 };
+  const theirs = new Set(git(dir, 'diff', '--name-only', head, remote, '--', ...LEARN_DIRS).out.split('\n').filter(Boolean));
+  let kept = 0, merged = 0, backed = 0;
+  for (const [f, buf] of saved) {
+    const p = path.join(dir, f);
+    if (!theirs.has(f)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, buf); kept += 1; continue; }
+    if (f.endsWith('.style.json') && fs.existsSync(p)) {
+      try {
+        const up = JSON.parse(fs.readFileSync(p, 'utf8'));
+        const mine = JSON.parse(buf.toString('utf8'));
+        const key = (r) => r.sourceVideo || JSON.stringify(r);
+        const have = new Set((up.references || []).map(key));
+        const extra = (mine.references || []).filter((r) => !have.has(key(r)));
+        if (extra.length) { up.references = [...(up.references || []), ...extra]; fs.writeFileSync(p, JSON.stringify(up, null, 2) + '\n', 'utf8'); merged += 1; }
+      } catch { /* không đọc được thì chỉ sao lưu */ }
+    }
+    const b = path.join(backup, 'tu-hoc-may-nay', f);
+    fs.mkdirSync(path.dirname(b), { recursive: true });
+    fs.writeFileSync(b, buf);
+    backed += 1;
+  }
+  return { kept, merged, backed };
 }
 
 // ---- Phần tự học bộ Content: các dòng luật giữa 2 marker trong SKILL.md, gộp theo key ----
@@ -131,6 +182,7 @@ function update(name, dir, capture, merge) {
     return false;
   }
   const learned = capture();
+  const ownLearned = name === 'Bộ Edit' ? captureLearned(dir) : new Map();
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   let stashed = false;
   if (git(dir, 'status', '--porcelain', '--untracked-files=no', ...pathspec).out) {
@@ -153,27 +205,42 @@ function update(name, dir, capture, merge) {
     else console.log(`  LỖI: chưa cập nhật được, đã trả lại như cũ. Đóng Claude Code rồi thử lại.\n  ${merged.err}`);
     return false;
   }
+  const own = restoreLearned(dir, ownLearned, head, remote, backup);
   const kept = merge(learned);
   console.log(`  Đã cập nhật ${head.slice(0, 7)} -> ${remote.slice(0, 7)}, gồm phần tự học của máy chính.`);
   console.log(git(dir, 'log', '--format=  - %s', `${head}..${remote}`).out);
   if (kept) console.log(`  Giữ lại ${kept} bài học/mẫu riêng của máy này.`);
+  if (own.kept || own.merged) console.log(`  Giữ ${own.kept} file tự học của máy này; gộp video mẫu vào ${own.merged} phong cách.`);
+  if (own.backed) console.log(`  ${own.backed} file tự học bị bản mới thay: bản của máy này chép ở ${path.join(backup, 'tu-hoc-may-nay')}`);
   if (stashed) console.log(`  File skill máy này tự đổi đã được cất (xem: git -C "${dir}" stash list).`);
   if (clash.length) console.log(`  ${clash.length} file trùng tên đã chép vào ${backup}`);
   return true;
 }
 
-const contentRoot = findContent();
+const contentRoot = onlySelf ? null : findContent();
 let ok = true;
 const done = [];
-if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes']]); else ok = false;
-if (!contentRoot) console.log('\nKhông thấy bộ Content nằm cạnh bộ Edit, bỏ qua (chỉ định bằng --content "<thư mục>").');
-else if (update('Bộ Content', contentRoot, () => readContentRules(contentRoot), mergeContent)) done.push([contentRoot, ['--offline']]); else ok = false;
+let contentOwn = null; // bộ Content tự cập nhật bằng updater của nó
+if (!onlyContent) {
+  const sysFlag = args.includes('--skip-system') ? ['--skip-system'] : [];
+  if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes', ...sysFlag]]); else ok = false;
+}
+if (calledByContent) console.log('\n(Bộ Content gọi sang: chỉ cập nhật bộ Edit, bộ Content do bên gọi tự lo.)');
+else if (onlySelf) { /* npm run update: chỉ bộ Edit */ }
+else if (!contentRoot) console.log('\nKhông thấy bộ Content nằm cạnh bộ Edit, bỏ qua (chỉ định bằng --content "<thư mục>").');
+else if (fs.existsSync(path.join(contentRoot, 'scripts', 'update.mjs'))) contentOwn = contentRoot;
+else if (update('Bộ Content', contentRoot, () => readContentRules(contentRoot), mergeContent)) done.push([contentRoot, ['--offline', ...(args.includes('--skip-system') ? ['--skip-system'] : [])]]); else ok = false;
 
 if (!args.includes('--skip-install')) {
   for (const [dir, flags] of done) {
     console.log(`\n=== Chạy lại bộ cài: ${dir}`);
     if (spawnSync(process.execPath, [path.join(dir, 'install.mjs'), ...flags], { cwd: dir, stdio: 'inherit' }).status !== 0) { ok = false; console.log('  LỖI: bộ cài báo lỗi ở trên.'); }
   }
+}
+if (contentOwn) {
+  console.log(`\n=== Bộ Content: ${contentOwn} (updater của bộ Content)`);
+  const r = spawnSync(process.execPath, [path.join(contentOwn, 'scripts', 'update.mjs'), '--only-self', ...(args.includes('--skip-install') ? ['--skip-install'] : [])], { cwd: contentOwn, stdio: 'inherit', env: { ...process.env, SUITE_UPDATE_RUNNING: '1' } });
+  if (r.status !== 0) { ok = false; console.log('  LỖI: updater của bộ Content báo lỗi ở trên.'); }
 }
 console.log(ok ? '\nXONG. Mở lại Claude Code để nạp skill mới.' : '\nCHƯA XONG HẾT. Xem dòng LỖI hoặc DỪNG ở trên.');
 process.exit(ok ? 0 : 1);

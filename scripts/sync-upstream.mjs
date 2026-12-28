@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { spawnCmd } from './lib/run-cmd.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const suiteRoot = path.resolve(__dirname, '..');
@@ -222,7 +223,7 @@ if (command === 'check') {
     for (const d of dirs) {
       if (!fs.existsSync(path.join(d, 'node_modules'))) continue;
       console.log(`\n[${path.relative(suiteRoot, d) || 'root-toolkit'}]`);
-      spawnSync('npm', ['--prefix', d, 'outdated'], { stdio: 'inherit', shell: true });
+      spawnCmd('npm', ['--prefix', d, 'outdated'], { stdio: 'inherit' });
     }
   }
   process.exit(0);
@@ -315,7 +316,7 @@ if (command === 'deps') {
     }
     console.log(`\n=== ${upgrade ? 'UPDATING' : 'CHECKING'} ${item.label} ===`);
     const npmCmd = upgrade ? ['--prefix', item.dir, 'update', '--no-audit', '--no-fund'] : ['--prefix', item.dir, 'outdated'];
-    spawnSync('npm', npmCmd, { stdio: 'inherit', shell: true });
+    spawnCmd('npm', npmCmd, { stdio: 'inherit' });
   }
   process.exit(0);
 }

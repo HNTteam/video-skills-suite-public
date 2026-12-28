@@ -1,0 +1,16 @@
+{
+  "styleId": "kien-thuc-nen-toi-16x9",
+  "sourceVideo": "mau-1",
+  "learnedAt": "2026-12-22T09:30:33.696Z",
+  "hasAudio": true,
+  "codec": "aac",
+  "sampleRate": "44100",
+  "channels": 2,
+  "meanVolumeDb": -23.4,
+  "maxVolumeDb": -3.4,
+  "integratedLufs": -20.4,
+  "loudnessRangeLu": 3.6,
+  "truePeakDbfs": -3.4,
+  "silenceTotalSec": 27.28,
+  "silenceGaps": 39
+}

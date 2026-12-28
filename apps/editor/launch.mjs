@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { spawnCmd } from '../../scripts/lib/run-cmd.mjs';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 if (!fs.existsSync(path.join(dir, 'node_modules', '@remotion', 'player'))) {
   console.log('Xưởng Dựng: cài phụ thuộc lần đầu (npm, ~1 phút)...');
-  const r = spawnSync('npm', ['--prefix', dir, 'install', '--no-audit', '--no-fund'], { stdio: 'inherit', shell: true });
+  const r = spawnCmd('npm', ['--prefix', dir, 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
   if (r.status !== 0) { console.error('Cài phụ thuộc lỗi — chạy lại: npm --prefix apps/editor install'); process.exit(1); }
 }
 const newest = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((m, e) => Math.max(m, e.isDirectory() ? newest(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).mtimeMs), 0);

@@ -7,7 +7,15 @@ Hai kho công khai, tải về **không cần tài khoản GitHub**:
 
 Chỉ viết kịch bản thì cài riêng bộ Content cũng được. Bàn giao dự án và tách lời video mẫu cần thêm bộ Edit.
 
-## Cài lần đầu (Windows, PowerShell)
+## Cách nhanh nhất: đưa link cho AI Agent
+
+```text
+Cài (hoặc cập nhật) bộ skill này giúp mình: https://github.com/HNTteam/content-creator-suite-public
+```
+
+Agent sẽ làm theo [AGENT-SETUP.md](./AGENT-SETUP.md): tìm bản đã cài, chưa có thì tải về đúng chỗ, cài, kiểm tra rồi báo lại. Các mục dưới đây dành cho người muốn tự làm.
+
+## Tự cài (Windows, PowerShell)
 
 1. Cài Git nếu máy chưa có, rồi mở cửa sổ PowerShell mới:
 
@@ -15,31 +23,25 @@ Chỉ viết kịch bản thì cài riêng bộ Content cũng được. Bàn gia
    winget install --id Git.Git -e
    ```
 
-2. Tải hai bộ về **cùng một thư mục cha**, đường dẫn ngắn (ví dụ `D:\Editor`; máy không có ổ D thì dùng `C:\Editor`):
+2. Tải về đường dẫn ngắn (máy không có ổ D thì dùng `C:\Editor`):
 
    ```powershell
-   git clone -c core.longpaths=true https://github.com/HNTteam/video-skills-suite-public.git "D:\Editor\video-skills-suite"
    git clone -c core.longpaths=true https://github.com/HNTteam/content-creator-suite-public.git "D:\Editor\Content Creator"
    ```
 
-   Nên dùng `git clone`. Bản tải dạng zip vẫn cài được nhưng không cập nhật được bằng `cap-nhat.cmd`.
-
-3. Cài bộ Edit trước, bộ Content sau:
+3. Cài. `--with-edit` tải kèm bộ Edit vào thư mục `video-skills-suite` bên cạnh; chỉ viết kịch bản thì bỏ đi:
 
    ```powershell
-   & "D:\Editor\video-skills-suite\install.cmd" --yes
-   & "D:\Editor\Content Creator\install.cmd" --offline
+   & "D:\Editor\Content Creator\setup.cmd" --with-edit
    ```
 
-   Bộ Edit cài **không** kèm `--offline`: vài skill không được phép chia sẻ lại trong kho (`remotion-*`, `motion*`, `hypit`), nên bộ cài tải chúng từ kho gốc, đúng phiên bản đã ghim chứ không lấy bản mới nhất. Lỡ cài với `--offline` thì chạy `node scripts/fetch-pinned-skills.mjs` trong thư mục bộ Edit, rồi cài lại.
-
-   Bộ Content đã có đủ skill trong kho; `--offline` chỉ bỏ qua việc kéo bản mới của skill cộng đồng. Máy mới **vẫn cần mạng** để tải Node, Python, ffmpeg, các gói npm/pip, và tải model ở lần dùng đầu tiên.
+   Máy mới cần mạng để tải Node, Python, ffmpeg, các gói npm/pip, và tải model ở lần dùng đầu tiên. Dòng cuối là `KẾT QUẢ: …`; thấy `CẦN XỬ LÝ` thì làm theo các dòng phía trên nó.
 
 4. Mở Claude Code tại `D:\Editor\Content Creator` để viết kịch bản, hoặc tại `D:\Editor` để dựng video. Bắt đầu bằng Mục A của `MASTER_PROMPT_VI.md`.
 
-Bộ Content tự tìm bộ Edit nằm cạnh nó. Để chỗ khác thì thêm `--video-suite "<đường dẫn bộ Edit>"` vào lệnh cài bộ Content.
+macOS/Linux: tải vào `~/Editor/Content Creator`, rồi chạy `bash setup.sh --with-edit`.
 
-macOS/Linux: tải như trên vào `~/Editor`, rồi chạy `bash install.sh --yes` (bộ Edit) và `bash install.sh --offline` (bộ Content).
+Bộ Edit nằm chỗ khác thì chạy `node install.mjs --video-suite "<đường dẫn bộ Edit>"`. Vị trí hai bộ được ghi ở `~/.editor-suites.json` để Agent không tải bản thứ hai.
 
 ## Dùng định hướng kênh của riêng bạn (`private/`)
 
@@ -53,23 +55,32 @@ Có bản riêng thì AI đọc bản riêng. Git bỏ qua thư mục này, nên
 
 ## Cập nhật bản mới
 
-Đóng Claude Code, rồi nhấp đúp `cap-nhat.cmd` trong thư mục `video-skills-suite`, hoặc chạy:
+Đóng ứng dụng AI, rồi nhấp đúp `cap-nhat.cmd`, hoặc chạy trong thư mục bộ Content:
 
 ```powershell
-& "D:\Editor\video-skills-suite\cap-nhat.cmd"
+npm run update
 ```
 
-Lệnh này cập nhật cả hai bộ rồi chạy lại bộ cài. Điều cần biết:
+Lệnh này cập nhật bộ Content, cập nhật luôn bộ Edit nếu có, rồi chạy lại bộ cài. Đừng dùng `git pull`: skill cộng đồng tự cập nhật nên git có thể báo trùng thay đổi.
 
-- Chỉ dùng được với thư mục tải bằng `git clone`.
-- File skill bạn đã tự sửa được cất vào `git stash` và **không tự trả lại**. Xem bằng `git stash list` trong thư mục của bộ đó.
-- File của bạn trùng tên với file mới được chuyển vào `_cap-nhat-sao-luu/`.
-- Máy có commit riêng: lệnh in `DỪNG` và không đổi gì.
-- Máy đã cài từ kho riêng cũ: vẫn cập nhật từ kho đó. Nếu lệnh gặp kho khác lịch sử, nó dừng, không đổi gì và in các bước chuyển sang kho công khai (đổi tên thư mục cũ, tải kho mới, chép dữ liệu riêng sang, chạy lại bộ cài).
-- Bộ Content: luật tự học riêng của máy (khối "Bài học bắt buộc" trong `SKILL.md`) được gộp lại sau khi cập nhật.
-- Dự án, `ice-workspace/` và `private/` được giữ nguyên.
+- **Giữ nguyên:** `private/`, `ice-workspace/`, cấu hình máy và luật tự học riêng (khối "Bài học bắt buộc").
+- **File bạn tự sửa** được cất vào `_cap-nhat-sao-luu/<thời điểm>/` và in tên ra, vì bản mới sẽ thay chúng.
+- **Lệnh in `DỪNG`** thì chưa có gì thay đổi, kèm các bước cần làm. Gặp khi máy có commit riêng, tải bằng zip, hoặc cài từ kho cũ có lịch sử khác.
+- **Đang ở bản 1.10.x** (chưa có lệnh này): chạy `git stash`, `git pull --ff-only`, rồi `setup.cmd`. Thay đổi cũ vẫn nằm trong `git stash list`.
 
-Chỉ có bộ Content: chạy `git pull --ff-only` trong thư mục đó, rồi `install.cmd --offline`. Git báo file bị trùng thay đổi thì máy này đã chạy `npm run skills:sync`, có luật tự học riêng, hoặc cài từ bản 1.10.0. Chạy `git stash`, rồi pull lại; bản cũ vẫn nằm trong `git stash list`.
+Skill cộng đồng tự lên bản mới nhất từ link GitHub của tác giả (danh sách ở `README.md`). Tắt: `node install.mjs --no-auto-sync`. Bật lại: `--auto-sync`.
+
+## Chuyển dự án sang máy mới
+
+Kho GitHub chỉ có bộ skill, bài học chung và tập mẫu, **không có các dự án đã làm**. Muốn làm tiếp trên máy mới:
+
+1. Cài bộ skill trên máy mới như trên.
+2. Chép bằng USB hoặc ổ mạng, vào đúng vị trí tương ứng:
+   - Bộ Content: `ice-workspace/` (các tập, góp ý, mẫu chuẩn) và `private/` (định hướng kênh).
+   - Bộ Edit: các thư mục cần dùng trong `projects/`.
+3. Chạy `npm run learn:sync`, rồi `npm run ice -- status <ID>` để kiểm tra.
+
+Khác ổ đĩa hay tên thư mục vẫn dùng được. Máy mới đã có tập riêng thì chép từng thư mục trong `ice-workspace/projects/`, đừng ghi đè tập trùng mã.
 
 ## Dành cho chủ kho: đăng bản mới
 

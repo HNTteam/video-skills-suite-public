@@ -1,0 +1,16 @@
+{
+  "styleId": "hoat-hinh-2d-vui-1x1",
+  "sourceVideo": "mau-1",
+  "learnedAt": "2026-12-24T04:23:06.641Z",
+  "hasAudio": true,
+  "codec": "aac",
+  "sampleRate": "44100",
+  "channels": 2,
+  "meanVolumeDb": -10.4,
+  "maxVolumeDb": 0,
+  "integratedLufs": -7.1,
+  "loudnessRangeLu": 1.8,
+  "truePeakDbfs": 1.2,
+  "silenceTotalSec": 0.39,
+  "silenceGaps": 1
+}

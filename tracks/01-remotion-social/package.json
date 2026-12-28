@@ -12,7 +12,9 @@
     "prestudio": "node scripts/sync-public.mjs",
     "prerender": "node scripts/sync-public.mjs",
     "prerender:editorial": "node scripts/sync-public.mjs",
-    "render:trading": "remotion render src/index.ts TradingChartReel out/trading-chart.mp4"
+    "render:trading": "remotion render src/index.ts TradingChartReel out/trading-chart.mp4",
+    "render:offer": "remotion render src/index.ts OfferReel15",
+    "render:plot": "remotion render src/index.ts PlotOverlay"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-react": "^0.14.0",

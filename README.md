@@ -1,5 +1,12 @@
 # Hệ thống Dây chuyền Dựng Video AI Editor Pro (Chuẩn Tiếng Việt — 8 Công đoạn, 15 Bộ phận, ~100 Skill, 10 Hướng Edit)
 
+## Dành cho AI Agent
+
+> **Chỉ cần đưa link này cho Agent:** `https://github.com/HNTteam/video-skills-suite-public` — kèm câu "cài (hoặc cập nhật) bộ này cho tôi".
+> Agent làm đúng theo [AGENT-SETUP.md](./AGENT-SETUP.md): tìm bản đã cài (có thì cập nhật, không clone bản thứ hai) → chưa có thì `git clone` vào `D:\Editor\video-skills-suite` (hoặc `C:\Editor`, `~/Editor`) → chạy `setup.cmd` / `setup.sh` (cài hoặc cập nhật, tự cài Node/Python/ffmpeg, dòng cuối `KẾT QUẢ: …`) → báo kết quả → đọc `MASTER_PROMPT_VI.md`.
+> Thêm `--with-content` để cài cả bộ Content Creator nằm cạnh. Dự án mới luôn ở `projects/<ma-du-an>`; dự án mang từ máy khác: chép vào `projects/` rồi `npm run project -- check <ma> --fix`.
+
+
 > - **Master Prompt khởi chạy công việc (copy-paste dùng ngay):** [MASTER_PROMPT_VI.md](./MASTER_PROMPT_VI.md)
 > - **Sổ tay vận hành chi tiết 15 bộ phận & 8 công đoạn:** [SYSTEM_GUIDE_VI.md](./SYSTEM_GUIDE_VI.md)
 > - **Giao diện làm việc:** Mọi yêu cầu cần xác nhận đều hiển thị dạng **lựa chọn click chuột (`ask_question`)** thay vì hỏi đoạn dài trên chat.
@@ -11,6 +18,16 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 ```
 
 ---
+
+## Có gì mới ở bản 4.9.0 — đưa link cho Agent là tự cài, tự cập nhật
+
+- **Một lệnh đầu vào chạy nhiều lần được:** `setup.cmd` / `setup.sh` — chưa cài thì cài, đã cài thì cập nhật (giữ dữ liệu riêng, gộp phần tự học), dòng cuối `KẾT QUẢ: …`. Hướng dẫn cho Agent ở [AGENT-SETUP.md](./AGENT-SETUP.md); `AGENTS.md` / `CLAUDE.md` của kho trỏ vào đó.
+- **Hai bộ nằm cạnh nhau:** `--with-content` tải và cài bộ Content Creator vào `<thư mục cha>/Content Creator` (đã có thì cập nhật). File chỉ đường `~/.editor-suites.json` để Agent tìm đúng bản đã cài. `npm run update` chỉ cập nhật bộ Edit; `cap-nhat.cmd` cập nhật cả hai, mỗi bộ đúng một lần.
+- **Phần đã học có trong kho công khai, tên trung tính:** 5 phong cách (`editorial-mascot-paper`, `ke-chuyen-kien-thuc-16x9`, `kien-thuc-nen-toi-16x9`, `hoat-hinh-2d-vui-1x1`, `reel-phan-tich-ky-thuat-9x16`) kèm mẫu clone, nhịp dựng, hồ sơ âm thanh và sổ bài học. Không có tên dự án, tên kênh, tên/ID video mẫu, khung hình hay lời thoại. Xem nhanh: `npm run style:demo -- --list`, demo: `npm run style:demo -- --style <id>`.
+- **Hai skill mới viết riêng:** `reel-uu-dai-15s` (reel ưu đãi 15 giây từ JSON) và `ve-lo-dat-flycam` (vẽ ranh, chia lô, nhãn diện tích/giá, mốc khoảng cách lên ảnh hoặc video flycam).
+- **Dự án chép từ máy khác:** `npm run project -- check <ma> [--fix]` tìm đường dẫn tuyệt đối cũ, file thiếu, giọng clone thiếu; `--fix` sửa đường dẫn, sao lưu từng file trước khi ghi.
+- **Skill có link GitHub:** mỗi nguồn ghi link, giấy phép, commit ghim, chỗ cài (`sources.registry.json`, `pinned-skills.json`). Bộ cài dùng đúng ghim và báo khi repo gốc có bản mới (`npm run pins`); `--sync` mới lấy bản mới nhất chưa rà; chủ bộ dời ghim bằng `npm run pins:bump`.
+- **Sửa lỗi:** đường dẫn có dấu cách / tiếng Việt (npm, npx, pip, winget không còn đi qua shell không ngoặc kép); gói `hypit` giải nén lỗi trên Windows (repo gốc có symlink) — giờ giải nén bằng Node, chỉ lấy file thật, kiểm đủ file rồi mới chuyển vào chỗ; bộ cài báo LỖI nếu cuối cùng vẫn thiếu skill ghim.
 
 ## Có gì mới ở bản 4.8.1 — sẵn sàng cài từ kho công khai
 
@@ -28,7 +45,7 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 - **`"engine": "auto"` (mặc định):** lệnh `voice` tự chọn VieNeu hay VoiceStudio cho từng nhân vật × cảnh. Thương mại / chưa cài VoiceStudio → chỉ VieNeu; ghi tay luôn thắng. Chọn theo: giọng thật hay giọng có sẵn, thẻ bộ đọc nào làm được thật (`[gasps]` chỉ VoiceStudio, `[clears throat]` chỉ VieNeu), độ dài, ngân sách thời gian (`thoiGianToiDa`), kết quả đã đo trên chính giọng đó. `voice check` in kế hoạch + ước tính thời gian trước khi đọc. Chạy theo nhóm bộ đọc (mỗi mô hình nạp một lần); hỏng thì cả khối sang bộ kia.
 - **Không trộn hai bộ đọc trong một cảnh:** `voice mix` đo trên Hải Đăng, Xuân Vĩnh và một giọng ghi âm thật — cả ba nghe ra (tiếng phòng lệch 11–13 dB; giọng ghi âm giống giữa hai bộ đọc chỉ 0,61) → mỗi nhân vật một bộ đọc trong cảnh.
 - **Thẻ tiếng Anh kiểu ElevenLabs**, trộn với thẻ Việt: ~70 thẻ cảm xúc, cách nói, nhịp, phản ứng, SFX, `[whispers, playful]`. Danh sách duy nhất `vieneu-tts-voice/tags.json` (bộ Content Creator dùng chung), bảng một trang `vieneu-tts-voice/TAGS_VI.md` ghi rõ đúng / gần đúng / chưa hỗ trợ. Thẻ SFX → `sfx-cues.json` cho `sfx:find`. Thẻ lạ, accent → dừng trước khi đọc. Không thẻ nào bị đọc ra, lên phụ đề, hay gửi thô sang VoiceStudio.
-- **Mẫu cảm xúc:** ngưỡng giống giọng hiệu chỉnh theo từng giọng (ngưỡng cũ 0,75 loại hết mẫu cảm xúc của Cầu); thêm câu mẫu mạnh cho `[vui]` / `[ngạc nhiên]`. `[vui]` của Cầu (Hải Đăng) vẫn yếu trên cả hai bộ đọc — ghi rõ trong SKILL.md mục 3f.
+- **Mẫu cảm xúc:** ngưỡng giống giọng hiệu chỉnh theo từng giọng (ngưỡng cũ 0,75 loại hết mẫu cảm xúc của Mít); thêm câu mẫu mạnh cho `[vui]` / `[ngạc nhiên]`. `[vui]` của Mít (Hải Đăng) vẫn yếu trên cả hai bộ đọc — ghi rõ trong SKILL.md mục 3f.
 - Kịch bản `<ID>-voice-tagged.txt` / `-vi.txt` của bộ Content Creator có test đọc được cả hai.
 - Bản portable không còn mang theo `studio-library/voice-use.json` (cài đặt cá nhân / thương mại của máy này): máy mới mặc định THƯƠNG MẠI → chỉ VieNeu, tới khi chủ máy tự ghi.
 
@@ -43,9 +60,9 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 - whisper large-v3 giữ lại, chỉ nạp khi cần rồi nhả: làm trọng tài cho bản đọc mà VietASR và whisper small chấm trái nhau; nghe ghi âm thật và lời đoạn mẫu khi clone (`clone-voice.py check|ref-pick`); phụ đề tự động (`auto-subtitle`) như cũ.
 - Trên máy GTX 1050: chạy CPU int8 (card thiếu cuBLAS 12), nạp ~13 s, nghe ~5 lần thời lượng. Chưa có mô hình thì tự lùi medium/small, không tự tải.
 
-## Có gì mới ở bản 4.6.2 — giữ cặp giọng Cung/Cầu
+## Có gì mới ở bản 4.6.2 — giữ cặp giọng mẫu hai nhân vật
 
-- Cung và Cầu giữ giọng cũ: Cầu = Hải Đăng, Cung = Xuân Vĩnh. Mẫu dùng ngay: `vieneu-tts-voice/examples/cung-cau.voice.json` + `cung-cau.script.txt` (15 câu có thẻ). Cặp giọng mới chỉ lưu trong mục `thamKhao`.
+- Na và Mít giữ giọng cũ: Mít = Hải Đăng, Na = Xuân Vĩnh. Mẫu dùng ngay: `vieneu-tts-voice/examples/hai-nhan-vat.voice.json` + `hai-nhan-vat.script.txt` (15 câu có thẻ). Cặp giọng mới chỉ lưu trong mục `thamKhao`.
 
 ## Có gì mới ở bản 4.6.1 — dọn bộ đọc cũ
 
@@ -116,8 +133,12 @@ Các bản 4.2.0 trở về trước: [CHANGELOG.md](./CHANGELOG.md).
 Tải bằng git (khuyên dùng, để `cap-nhat.cmd` cập nhật được) vào một **đường dẫn ngắn** (Windows giới hạn ~260 ký tự):
 
 ```powershell
-git clone -c core.longpaths=true <địa chỉ kho> "D:\Editor\video-skills-suite"
+git clone -c core.longpaths=true https://github.com/HNTteam/video-skills-suite-public.git "D:\Editor\video-skills-suite"
+& "D:\Editor\video-skills-suite\setup.cmd" --with-content
 ```
+
+`setup.cmd` (macOS/Linux: `bash setup.sh`) chạy lại bao nhiêu lần cũng được: chưa cài thì cài, đã cài thì cập nhật rồi kiểm tra; dòng cuối là `KẾT QUẢ: …`.
+Đường dẫn có dấu cách hoặc tiếng Việt dùng được (vd. `D:\Dự án mới\video-skills-suite`), nhưng nên ngắn.
 
 Hoặc chép **chỉ thư mục `video-skills-suite`** vào workspace (không cần chép `.claude/` của máy cũ). Thư mục cha của suite là workspace
 (nơi sinh `AGENTS.md`, `.claude/skills`, và chứa `.tools/` cho phần tùy chọn). Rồi gọi bộ cài từ bất kỳ đâu:

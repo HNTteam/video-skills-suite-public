@@ -7,20 +7,62 @@
       "commit": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
       "why": "repo gốc không có file giấy phép",
       "copy": [
-        { "from": "skills/remotion-best-practices", "to": "05-video-engines/remotion-best-practices" },
-        { "from": "skills/remotion-captions", "to": "05-video-engines/remotion-captions" },
-        { "from": "skills/remotion-create", "to": "05-video-engines/remotion-create" },
-        { "from": "skills/remotion-docs", "to": "05-video-engines/remotion-docs" },
-        { "from": "skills/remotion-elements", "to": "05-video-engines/remotion-elements" },
-        { "from": "skills/remotion-interactivity", "to": "05-video-engines/remotion-interactivity" },
-        { "from": "skills/remotion-license", "to": "05-video-engines/remotion-license" },
-        { "from": "skills/remotion-maps", "to": "05-video-engines/remotion-maps" },
-        { "from": "skills/remotion-markup", "to": "05-video-engines/remotion-markup" },
-        { "from": "skills/remotion-multimedia", "to": "05-video-engines/remotion-multimedia" },
-        { "from": "skills/remotion-render", "to": "05-video-engines/remotion-render" },
-        { "from": "skills/remotion-studio", "to": "05-video-engines/remotion-studio" },
-        { "from": "skills/remotion-upgrade", "to": "05-video-engines/remotion-upgrade" }
-      ]
+        {
+          "from": "skills/remotion-best-practices",
+          "to": "05-video-engines/remotion-best-practices"
+        },
+        {
+          "from": "skills/remotion-captions",
+          "to": "05-video-engines/remotion-captions"
+        },
+        {
+          "from": "skills/remotion-create",
+          "to": "05-video-engines/remotion-create"
+        },
+        {
+          "from": "skills/remotion-docs",
+          "to": "05-video-engines/remotion-docs"
+        },
+        {
+          "from": "skills/remotion-elements",
+          "to": "05-video-engines/remotion-elements"
+        },
+        {
+          "from": "skills/remotion-interactivity",
+          "to": "05-video-engines/remotion-interactivity"
+        },
+        {
+          "from": "skills/remotion-license",
+          "to": "05-video-engines/remotion-license"
+        },
+        {
+          "from": "skills/remotion-maps",
+          "to": "05-video-engines/remotion-maps"
+        },
+        {
+          "from": "skills/remotion-markup",
+          "to": "05-video-engines/remotion-markup"
+        },
+        {
+          "from": "skills/remotion-multimedia",
+          "to": "05-video-engines/remotion-multimedia"
+        },
+        {
+          "from": "skills/remotion-render",
+          "to": "05-video-engines/remotion-render"
+        },
+        {
+          "from": "skills/remotion-studio",
+          "to": "05-video-engines/remotion-studio"
+        },
+        {
+          "from": "skills/remotion-upgrade",
+          "to": "05-video-engines/remotion-upgrade"
+        }
+      ],
+      "url": "https://github.com/remotion-dev/skills",
+      "license": "không có file giấy phép",
+      "branch": "main"
     },
     {
       "id": "motion-ai-kit",
@@ -28,12 +70,34 @@
       "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
       "why": "repo gốc không có file giấy phép",
       "copy": [
-        { "from": "plugins/motion/skills/motion", "to": "03-animation-motion/motion" },
-        { "from": "skills/animate", "to": "03-animation-motion/motion-animate", "name": "motion-animate" },
-        { "from": "skills/css-spring", "to": "03-animation-motion/motion-css-spring", "name": "motion-css-spring" },
-        { "from": "skills/docs", "to": "03-animation-motion/motion-docs", "name": "motion-docs" },
-        { "from": "skills/transition-preview", "to": "03-animation-motion/motion-transition-preview", "name": "motion-transition-preview" }
-      ]
+        {
+          "from": "plugins/motion/skills/motion",
+          "to": "03-animation-motion/motion"
+        },
+        {
+          "from": "skills/animate",
+          "to": "03-animation-motion/motion-animate",
+          "name": "motion-animate"
+        },
+        {
+          "from": "skills/css-spring",
+          "to": "03-animation-motion/motion-css-spring",
+          "name": "motion-css-spring"
+        },
+        {
+          "from": "skills/docs",
+          "to": "03-animation-motion/motion-docs",
+          "name": "motion-docs"
+        },
+        {
+          "from": "skills/transition-preview",
+          "to": "03-animation-motion/motion-transition-preview",
+          "name": "motion-transition-preview"
+        }
+      ],
+      "url": "https://github.com/motiondivision/ai-kit",
+      "license": "không có file giấy phép",
+      "branch": "main"
     },
     {
       "id": "hypit",
@@ -41,9 +105,18 @@
       "commit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3",
       "why": "giấy phép Apache-2.0 sửa đổi, chia sẻ lại có điều kiện",
       "copy": [
-        { "from": "skills/hypit", "to": "08-video-analysis-reverse/hypit" },
-        { "from": "LICENSE", "to": "08-video-analysis-reverse/hypit/LICENSE" }
-      ]
+        {
+          "from": "skills/hypit",
+          "to": "08-video-analysis-reverse/hypit"
+        },
+        {
+          "from": "LICENSE",
+          "to": "08-video-analysis-reverse/hypit/LICENSE"
+        }
+      ],
+      "url": "https://github.com/hypit-ai/hypit",
+      "license": "Apache-2.0 (sửa đổi, chia sẻ lại có điều kiện)",
+      "branch": "main"
     }
   ]
 }
