@@ -1,0 +1,89 @@
+{
+ "ghi_chu": "Từ điển đọc chung của suite cho VieNeu-TTS. text_overrides = đổi CÁCH ĐỌC một cụm (phân biệt hoa/thường, khớp nguyên cụm); phoneme_dict = sửa PHÁT ÂM một từ (IPA của sea-g2p). Chỉ đổi giọng đọc — phụ đề và chữ trên màn vẫn theo đúng kịch bản. Thêm mục: sửa file này rồi chạy `clone-voice.py lexicon --test`.",
+ "chung": {
+  "mo_ta": "Lỗi phiên âm đã kiểm: bộ phiên âm sea-g2p đọc vần 'ưu' thành 'iu' (ưu đãi → nghe như 'yêu đại'). Sửa nguyên âm thành 'ư'.",
+  "phoneme_dict": {
+   "ưu": "ˈyw",
+   "cứu": "kˈyɜw",
+   "hưu": "hˈyw",
+   "lưu": "lˈyw",
+   "mưu": "mˈyw",
+   "bưu": "bˈyw",
+   "sưu": "sˈyw",
+   "cừu": "kˈy2w",
+   "cửu": "kˈy4w",
+   "tựu": "t̪ˈy6w",
+   "khứu": "xˈyɜw",
+   "hữu": "hˈy5w",
+   "cựu": "kˈy6w",
+   "nhựu": "ɲˈy6w",
+   "sửu": "sˈy4w"
+  },
+  "text_overrides": {}
+ },
+ "trading": {
+  "mo_ta": "Thuật ngữ giao dịch. Mặc định sea-g2p đọc TP = 'thành phố', EMA/MACD/POC/BOS sai kiểu chữ tiếng Anh → đọc theo tên chữ cái như người Việt hay nói. Đã thử 24/12/2026 (giọng ghi âm thật, 2 bộ nhận dạng): 'TP' mặc định bị đọc 'thành phố' 6/6 lần → sửa 'tê pê' hết lỗi này. Từ viết tắt đọc theo chữ cái thì bộ nhận dạng KHÔNG chấm được (nghe ra 'em ấy', 'OK'…) → bỏ qua khi chấm, đánh dấu cần tai người. 'SL' giữ cách đọc mặc định (gần 'ét-eo'); muốn rõ nghĩa có thể viết 'cắt lỗ' (nhận dạng 4/4 lần đúng).",
+  "tu_khoa": [
+   "TP",
+   "SL",
+   "EMA",
+   "SMA",
+   "MACD",
+   "RSI",
+   "FVG",
+   "POC",
+   "VAH",
+   "VAL",
+   "BOS",
+   "CHoCH",
+   "OB",
+   "SMC",
+   "breakout",
+   "sideway",
+   "volume",
+   "nến",
+   "hỗ trợ",
+   "kháng cự"
+  ],
+  "text_overrides": {
+   "TP": "tê pê",
+   "EMA": "i em ây",
+   "SMA": "ét em ây",
+   "MACD": "em ây xi đi",
+   "POC": "pi âu xi",
+   "VAH": "vi ây ết",
+   "VAL": "vi ây eo",
+   "BOS": "bi âu ét",
+   "CHoCH": "chốc",
+   "OB": "âu bi",
+   "SMC": "ét em xi",
+   "FVG": "ép vi gi"
+  },
+  "phoneme_dict": {},
+  "viet_tat": [
+   "TP",
+   "SL",
+   "EMA",
+   "SMA",
+   "MACD",
+   "RSI",
+   "FVG",
+   "POC",
+   "VAH",
+   "VAL",
+   "BOS",
+   "CHoCH",
+   "OB",
+   "SMC",
+   "R:R"
+  ]
+ },
+ "goi_y_doi_loi": {
+  "ưu đãi": "khuyến mãi",
+  "Kịch bản mẫu": "Kịch bản ví dụ",
+  "thủng đáy": "xuyên đáy",
+  "Phe bán chưa rời đi": "Bên bán vẫn còn",
+  "Giao dịch thế nào?": "Vậy giao dịch ra sao?"
+ },
+ "goi_y_ghi_chu": "Chỉ là GỢI Ý khi một câu vẫn bị nghe lệch sau nhiều lần đọc — không bao giờ tự đổi lời. Người dùng đồng ý thì sửa kịch bản."
+}

@@ -1,0 +1,1458 @@
+{
+ "_ghiChu": "NGUỒN DUY NHẤT của thẻ cho lệnh voice (và cho bộ Content Creator khi viết kịch bản). Sửa ở đây; bảng TAGS_VI.md sinh ra từ file này: python voice.py tags --md",
+ "version": 1,
+ "muc": {
+  "dung": "có cài đặt riêng đúng nghĩa thẻ (mẫu cảm xúc riêng / âm phản ứng thật)",
+  "gan-dung": "dùng chung một cài đặt gần nghĩa (mẫu cảm xúc gần nhất + chỉnh độ to, dải cao độ, khoảng nghỉ) — đo được nhưng không phải diễn xuất riêng",
+  "chua-ho-tro": "không làm được — dừng trước khi đọc và báo rõ"
+ },
+ "nhom": {
+  "camXuc": {
+   "ten": "Cảm xúc",
+   "phamVi": "Đặt TRƯỚC lời nó tác động; giữ tới thẻ cảm xúc / cách nói kế tiếp hoặc HẾT DÒNG. Sang dòng mới (kể cả đổi người nói) là về trung tính. Thẻ mới THAY HẲN thẻ cũ; muốn giữ cả hai thì viết chung: [thì thầm, vui] / [whispering, playful]."
+  },
+  "cachNoi": {
+   "ten": "Cách nói",
+   "phamVi": "Như thẻ cảm xúc (cùng một trạng thái): giữ tới thẻ cảm xúc / cách nói kế tiếp hoặc hết dòng. Viết chung với cảm xúc: [softly, sad]."
+  },
+  "nhip": {
+   "ten": "Nhịp",
+   "phamVi": "[slowly] / [rushed]… giữ tới thẻ nhịp khác, [normal] hoặc hết dòng. Thẻ nghỉ ([pause], [nghỉ 0.5s]) chỉ có tác dụng tại chỗ. KHÔNG atempo, KHÔNG kéo giãn thời gian."
+  },
+  "phanUng": {
+   "ten": "Phản ứng",
+   "phamVi": "Chỉ tại chỗ đặt thẻ (một âm), không kéo sang lời sau."
+  },
+  "sfx": {
+   "ten": "Hiệu ứng âm thanh",
+   "phamVi": "Không bao giờ được đọc. Thành mốc SFX (sfx-cues.json, đúng giây) cho bước npm run sfx:find."
+  },
+  "dieuKhien": {
+   "ten": "Điều khiển",
+   "phamVi": "[normal] / [bình thường]: về trung tính ngay. [nhấn]…[/nhấn], [chậm]…[/chậm]: có mở có đóng, trong một dòng."
+  },
+  "giongVung": {
+   "ten": "Giọng vùng / ngoại",
+   "phamVi": "Không hỗ trợ: giọng do giọng đọc đã chọn quyết định."
+  }
+ },
+ "tags": [
+  {
+   "ten": "vui",
+   "nhom": "camXuc",
+   "vi": [
+    "vui",
+    "vui vẻ"
+   ],
+   "en": [
+    "happy",
+    "joy",
+    "joyful",
+    "cheerful"
+   ],
+   "caiDat": {
+    "emo": "vui"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu cảm xúc vui của chính giọng, dấu !, +1 dB",
+   "viDu": "[vui] Lãi rồi, lãi thật rồi!"
+  },
+  {
+   "ten": "hào hứng",
+   "nhom": "camXuc",
+   "vi": [
+    "hào hứng",
+    "phấn khích"
+   ],
+   "en": [
+    "excited",
+    "thrilled",
+    "enthusiastic"
+   ],
+   "caiDat": {
+    "emo": "vui",
+    "dB": 1.5,
+    "tam": 1.2
+   },
+   "muc": "gan-dung",
+   "ghiChu": "vui + to hơn, dải cao độ rộng hơn",
+   "viDu": "[excited] Giá vừa phá đỉnh!"
+  },
+  {
+   "ten": "tinh nghịch",
+   "nhom": "camXuc",
+   "vi": [
+    "tinh nghịch",
+    "nghịch ngợm",
+    "ranh mãnh"
+   ],
+   "en": [
+    "playful",
+    "mischievous",
+    "mischievously",
+    "cheeky"
+   ],
+   "caiDat": {
+    "emo": "vui",
+    "tam": 1.1
+   },
+   "muc": "gan-dung",
+   "ghiChu": "vui, dải cao độ hơi rộng",
+   "viDu": "[playful] Đoán xem ai mua đúng đáy?"
+  },
+  {
+   "ten": "lạc quan",
+   "nhom": "camXuc",
+   "vi": [
+    "lạc quan",
+    "hy vọng"
+   ],
+   "en": [
+    "optimistic",
+    "hopeful"
+   ],
+   "caiDat": {
+    "emo": "vui",
+    "tam": 0.85
+   },
+   "muc": "gan-dung",
+   "ghiChu": "vui nhẹ",
+   "viDu": "[hopeful] Mai chắc giá sẽ hồi."
+  },
+  {
+   "ten": "tự hào",
+   "nhom": "camXuc",
+   "vi": [
+    "tự hào",
+    "đắc thắng"
+   ],
+   "en": [
+    "proud",
+    "triumphant"
+   ],
+   "caiDat": {
+    "emo": "vui",
+    "dB": 1.5,
+    "tam": 1.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "vui + to hơn",
+   "viDu": "[triumphant] Thấy chưa, tôi nói rồi mà!"
+  },
+  {
+   "ten": "hài lòng",
+   "nhom": "camXuc",
+   "vi": [
+    "hài lòng",
+    "mãn nguyện"
+   ],
+   "en": [
+    "content",
+    "satisfied"
+   ],
+   "caiDat": {
+    "emo": "vui",
+    "dB": -0.5,
+    "tam": 0.7
+   },
+   "muc": "gan-dung",
+   "ghiChu": "vui rất nhẹ, nhỏ hơn",
+   "viDu": "[content] Thế là ổn rồi."
+  },
+  {
+   "ten": "ngạc nhiên",
+   "nhom": "camXuc",
+   "vi": [
+    "ngạc nhiên"
+   ],
+   "en": [
+    "surprised",
+    "surprise"
+   ],
+   "caiDat": {
+    "emo": "ngạc nhiên"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu ngạc nhiên riêng, dấu ?!",
+   "viDu": "[ngạc nhiên] Ơ, thật à?"
+  },
+  {
+   "ten": "kinh ngạc",
+   "nhom": "camXuc",
+   "vi": [
+    "kinh ngạc",
+    "sững sờ"
+   ],
+   "en": [
+    "amazed",
+    "astonished",
+    "awed"
+   ],
+   "caiDat": {
+    "emo": "ngạc nhiên",
+    "tam": 1.1
+   },
+   "muc": "gan-dung",
+   "ghiChu": "ngạc nhiên, dải cao độ rộng hơn",
+   "viDu": "[amazed] Tăng gấp đôi luôn á?"
+  },
+  {
+   "ten": "giật mình",
+   "nhom": "camXuc",
+   "vi": [
+    "giật mình"
+   ],
+   "en": [
+    "startled"
+   ],
+   "caiDat": {
+    "emo": "ngạc nhiên",
+    "dB": 1.5,
+    "nhip": 0.7
+   },
+   "muc": "gan-dung",
+   "ghiChu": "ngạc nhiên + to hơn, vào câu sớm hơn",
+   "viDu": "[startled] Ối! Cái gì thế?"
+  },
+  {
+   "ten": "không tin nổi",
+   "nhom": "cachNoi",
+   "vi": [
+    "không tin nổi",
+    "hoài nghi"
+   ],
+   "en": [
+    "disbelief",
+    "incredulous",
+    "skeptical"
+   ],
+   "caiDat": {
+    "emo": "ngạc nhiên",
+    "dau": "?",
+    "tam": 0.9
+   },
+   "muc": "gan-dung",
+   "ghiChu": "ngạc nhiên, kết câu bằng ?",
+   "viDu": "[disbelief] Lãi mười lần? Thật không?"
+  },
+  {
+   "ten": "mỉa",
+   "nhom": "camXuc",
+   "vi": [
+    "mỉa",
+    "mia",
+    "mỉa mai"
+   ],
+   "en": [
+    "sarcastic",
+    "sarcasm",
+    "ironic"
+   ],
+   "caiDat": {
+    "emo": "mỉa"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu mỉa riêng, -1 dB, nghỉ dài",
+   "viDu": "[sarcastic] Ừ, giỏi lắm."
+  },
+  {
+   "ten": "tự mãn",
+   "nhom": "camXuc",
+   "vi": [
+    "tự mãn",
+    "vênh váo"
+   ],
+   "en": [
+    "smug"
+   ],
+   "caiDat": {
+    "emo": "mỉa",
+    "tam": 0.9
+   },
+   "muc": "gan-dung",
+   "ghiChu": "mỉa, dải cao độ hẹp hơn",
+   "viDu": "[smug] Tôi biết trước rồi."
+  },
+  {
+   "ten": "chê bai",
+   "nhom": "camXuc",
+   "vi": [
+    "chê bai",
+    "cay đắng",
+    "chua chát"
+   ],
+   "en": [
+    "critical",
+    "bitter"
+   ],
+   "caiDat": {
+    "emo": "mỉa",
+    "dB": -0.5
+   },
+   "muc": "gan-dung",
+   "ghiChu": "mỉa, nhỏ hơn",
+   "viDu": "[bitter] Lại mua đúng đỉnh."
+  },
+  {
+   "ten": "bực",
+   "nhom": "camXuc",
+   "vi": [
+    "bực",
+    "buc",
+    "bực mình",
+    "tức"
+   ],
+   "en": [
+    "angry",
+    "mad",
+    "annoyed"
+   ],
+   "caiDat": {
+    "emo": "bực"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu bực riêng, +2,5 dB, gối lời nhanh",
+   "viDu": "[angry] Nói mãi mà không nghe!"
+  },
+  {
+   "ten": "cáu",
+   "nhom": "camXuc",
+   "vi": [
+    "cáu",
+    "bực bội"
+   ],
+   "en": [
+    "frustrated",
+    "irritated"
+   ],
+   "caiDat": {
+    "emo": "bực",
+    "tam": 0.9
+   },
+   "muc": "gan-dung",
+   "ghiChu": "bực, dải cao độ hẹp hơn",
+   "viDu": "[frustrated] Sao lại thế nữa?"
+  },
+  {
+   "ten": "hung hăng",
+   "nhom": "camXuc",
+   "vi": [
+    "hung hăng",
+    "gay gắt"
+   ],
+   "en": [
+    "aggressive",
+    "fierce"
+   ],
+   "caiDat": {
+    "emo": "bực",
+    "dB": 1.5,
+    "nhip": 0.8
+   },
+   "muc": "gan-dung",
+   "ghiChu": "bực + to hơn, nghỉ ngắn hơn",
+   "viDu": "[aggressive] Bán ngay cho tôi!"
+  },
+  {
+   "ten": "mạnh mẽ",
+   "nhom": "camXuc",
+   "vi": [
+    "mạnh mẽ",
+    "dứt khoát"
+   ],
+   "en": [
+    "powerful",
+    "confident",
+    "assertive"
+   ],
+   "caiDat": {
+    "emo": "giải thích",
+    "dB": 2.0,
+    "tam": 1.15
+   },
+   "muc": "gan-dung",
+   "ghiChu": "giọng giải thích + to hơn, cao độ rộng hơn",
+   "viDu": "[powerful] Đây là điểm mua."
+  },
+  {
+   "ten": "đe doạ",
+   "nhom": "cachNoi",
+   "vi": [
+    "đe doạ",
+    "đe dọa"
+   ],
+   "en": [
+    "threatening",
+    "menacing"
+   ],
+   "caiDat": {
+    "emo": "bực",
+    "dB": -2.0,
+    "tam": 0.7
+   },
+   "muc": "gan-dung",
+   "ghiChu": "bực nhưng nhỏ và phẳng",
+   "viDu": "[threatening] Liệu mà giữ lệnh."
+  },
+  {
+   "ten": "ghê tởm",
+   "nhom": "camXuc",
+   "vi": [
+    "ghê tởm",
+    "kinh tởm",
+    "khó chịu",
+    "ghê"
+   ],
+   "en": [
+    "disgusted",
+    "repelled",
+    "repulsed"
+   ],
+   "caiDat": {
+    "emo": "bực",
+    "dB": -1.0,
+    "tam": 0.8
+   },
+   "muc": "gan-dung",
+   "ghiChu": "bực, nhỏ hơn, phẳng hơn",
+   "viDu": "[disgusted] Kèo gì mà tệ thế."
+  },
+  {
+   "ten": "hoảng",
+   "nhom": "camXuc",
+   "vi": [
+    "hoảng",
+    "hoang",
+    "hoảng hốt",
+    "sợ"
+   ],
+   "en": [
+    "panic",
+    "panicked",
+    "scared",
+    "afraid",
+    "frightened",
+    "terrified"
+   ],
+   "caiDat": {
+    "emo": "hoảng"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu hoảng riêng, +2 dB, gối lời",
+   "viDu": "[scared] Giá rơi kìa!"
+  },
+  {
+   "ten": "lo lắng",
+   "nhom": "camXuc",
+   "vi": [
+    "lo lắng",
+    "căng thẳng",
+    "bất an"
+   ],
+   "en": [
+    "anxious",
+    "stressed",
+    "worried",
+    "uneasy"
+   ],
+   "caiDat": {
+    "emo": "hoảng",
+    "dB": -1.0,
+    "tam": 0.85
+   },
+   "muc": "gan-dung",
+   "ghiChu": "hoảng nhẹ, nhỏ hơn",
+   "viDu": "[anxious] Liệu có thủng đáy không?"
+  },
+  {
+   "ten": "bị đe doạ",
+   "nhom": "camXuc",
+   "vi": [
+    "bị đe doạ",
+    "co rúm"
+   ],
+   "en": [
+    "threatened",
+    "intimidated"
+   ],
+   "caiDat": {
+    "emo": "hoảng",
+    "dB": -2.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "hoảng, nhỏ",
+   "viDu": "[threatened] Đừng... đừng bán tháo."
+  },
+  {
+   "ten": "hồi hộp",
+   "nhom": "camXuc",
+   "vi": [
+    "hồi hộp",
+    "run"
+   ],
+   "en": [
+    "nervous",
+    "jittery"
+   ],
+   "caiDat": {
+    "emo": "ngập ngừng",
+    "tam": 1.1
+   },
+   "muc": "gan-dung",
+   "ghiChu": "ngập ngừng, cao độ rộng hơn",
+   "viDu": "[nervous] Ờ... vào lệnh nhé?"
+  },
+  {
+   "ten": "buồn",
+   "nhom": "camXuc",
+   "vi": [
+    "buồn",
+    "buon"
+   ],
+   "en": [
+    "sad",
+    "sorrowful",
+    "unhappy"
+   ],
+   "caiDat": {
+    "emo": "buồn"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu buồn riêng, thở dài ở đầu, -2 dB, nghỉ dài",
+   "viDu": "[sad] Lỗ hết rồi."
+  },
+  {
+   "ten": "tuyệt vọng",
+   "nhom": "camXuc",
+   "vi": [
+    "tuyệt vọng"
+   ],
+   "en": [
+    "despair",
+    "despairing",
+    "hopeless"
+   ],
+   "caiDat": {
+    "emo": "buồn",
+    "dB": -1.0,
+    "tam": 0.8
+   },
+   "muc": "gan-dung",
+   "ghiChu": "buồn, nhỏ và phẳng hơn",
+   "viDu": "[despair] Hết thật rồi."
+  },
+  {
+   "ten": "thất vọng",
+   "nhom": "camXuc",
+   "vi": [
+    "thất vọng",
+    "hụt hẫng"
+   ],
+   "en": [
+    "let down",
+    "disappointed"
+   ],
+   "caiDat": {
+    "emo": "buồn",
+    "tam": 0.9
+   },
+   "muc": "gan-dung",
+   "ghiChu": "buồn nhẹ",
+   "viDu": "[disappointed] Tưởng lên cơ."
+  },
+  {
+   "ten": "yếu đuối",
+   "nhom": "camXuc",
+   "vi": [
+    "yếu đuối",
+    "tủi thân"
+   ],
+   "en": [
+    "vulnerable",
+    "fragile"
+   ],
+   "caiDat": {
+    "emo": "buồn",
+    "dB": -2.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "buồn, nhỏ hơn",
+   "viDu": "[vulnerable] Mình sợ lắm."
+  },
+  {
+   "ten": "khóc",
+   "nhom": "phanUng",
+   "vi": [
+    "khóc",
+    "nức nở",
+    "sụt sùi"
+   ],
+   "en": [
+    "crying",
+    "cries",
+    "starts crying",
+    "sobbing",
+    "sobs",
+    "tearful",
+    "cry"
+   ],
+   "caiDat": {
+    "emo": "buồn",
+    "dB": -1.0,
+    "nhip": 1.2
+   },
+   "muc": "gan-dung",
+   "ghiChu": "KHÔNG có tiếng khóc thật: đọc giọng buồn, nhỏ, nghỉ dài",
+   "viDu": "[crying] Mất hết rồi..."
+  },
+  {
+   "ten": "mệt",
+   "nhom": "camXuc",
+   "vi": [
+    "mệt",
+    "mệt mỏi",
+    "uể oải"
+   ],
+   "en": [
+    "tired",
+    "exhausted",
+    "weary",
+    "sleepy"
+   ],
+   "caiDat": {
+    "emo": "tỉnh bơ",
+    "dB": -2.0,
+    "tam": 0.7,
+    "nhip": 1.2
+   },
+   "muc": "gan-dung",
+   "ghiChu": "tỉnh bơ, nhỏ, phẳng, nghỉ dài",
+   "viDu": "[tired] Thôi, mai tính."
+  },
+  {
+   "ten": "tỉnh bơ",
+   "nhom": "camXuc",
+   "vi": [
+    "tỉnh bơ",
+    "tinh bo",
+    "thản nhiên"
+   ],
+   "en": [
+    "deadpan",
+    "flat",
+    "matter-of-fact"
+   ],
+   "caiDat": {
+    "emo": "tỉnh bơ"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu tỉnh bơ riêng, -1,5 dB, cao độ hẹp",
+   "viDu": "[deadpan] Ừ. Bình thường."
+  },
+  {
+   "ten": "chán",
+   "nhom": "camXuc",
+   "vi": [
+    "chán",
+    "chán nản"
+   ],
+   "en": [
+    "bored",
+    "uninterested"
+   ],
+   "caiDat": {
+    "emo": "tỉnh bơ",
+    "dB": -1.0,
+    "tam": 0.7
+   },
+   "muc": "gan-dung",
+   "ghiChu": "tỉnh bơ, phẳng hơn",
+   "viDu": "[bored] Lại đi ngang."
+  },
+  {
+   "ten": "xa cách",
+   "nhom": "camXuc",
+   "vi": [
+    "xa cách",
+    "lạnh nhạt",
+    "hờ hững"
+   ],
+   "en": [
+    "distant",
+    "cold",
+    "detached"
+   ],
+   "caiDat": {
+    "emo": "tỉnh bơ",
+    "dB": -2.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "tỉnh bơ, nhỏ",
+   "viDu": "[distant] Tuỳ cậu."
+  },
+  {
+   "ten": "bận rộn",
+   "nhom": "camXuc",
+   "vi": [
+    "bận rộn",
+    "vội"
+   ],
+   "en": [
+    "busy",
+    "hurried"
+   ],
+   "caiDat": {
+    "emo": "tỉnh bơ",
+    "nhip": 0.6,
+    "toc": 1.1
+   },
+   "muc": "gan-dung",
+   "ghiChu": "tỉnh bơ, nghỉ ngắn; VoiceStudio đọc nhanh hơn bằng tốc độ của chính mô hình",
+   "viDu": "[busy] Rồi, rồi, để sau."
+  },
+  {
+   "ten": "ngập ngừng",
+   "nhom": "camXuc",
+   "vi": [
+    "ngập ngừng",
+    "ngap ngung",
+    "do dự"
+   ],
+   "en": [
+    "hesitant",
+    "hesitating",
+    "unsure",
+    "uncertain"
+   ],
+   "caiDat": {
+    "emo": "ngập ngừng"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu ngập ngừng riêng, dấu …",
+   "viDu": "[hesitant] Ờ... chắc là..."
+  },
+  {
+   "ten": "bối rối",
+   "nhom": "camXuc",
+   "vi": [
+    "bối rối",
+    "lúng túng",
+    "khó hiểu"
+   ],
+   "en": [
+    "confused",
+    "puzzled",
+    "perplexed"
+   ],
+   "caiDat": {
+    "emo": "ngập ngừng",
+    "dau": "?"
+   },
+   "muc": "gan-dung",
+   "ghiChu": "ngập ngừng, kết câu bằng ?",
+   "viDu": "[confused] Sao lại giảm?"
+  },
+  {
+   "ten": "hỏi",
+   "nhom": "camXuc",
+   "vi": [
+    "hỏi",
+    "hoi"
+   ],
+   "en": [
+    "question",
+    "questioning",
+    "asking"
+   ],
+   "caiDat": {
+    "emo": "hỏi"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu hỏi riêng, dấu ?",
+   "viDu": "[hỏi] Giờ làm gì?"
+  },
+  {
+   "ten": "tò mò",
+   "nhom": "camXuc",
+   "vi": [
+    "tò mò"
+   ],
+   "en": [
+    "curious",
+    "intrigued",
+    "inquisitive"
+   ],
+   "caiDat": {
+    "emo": "hỏi",
+    "tam": 1.1
+   },
+   "muc": "gan-dung",
+   "ghiChu": "hỏi, cao độ rộng hơn",
+   "viDu": "[curious] Cái nến này là gì thế?"
+  },
+  {
+   "ten": "giải thích",
+   "nhom": "camXuc",
+   "vi": [
+    "giải thích",
+    "giai thich",
+    "kể"
+   ],
+   "en": [
+    "explain",
+    "explaining",
+    "informative",
+    "narrating"
+   ],
+   "caiDat": {
+    "emo": "giải thích"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu giải thích riêng, đều",
+   "viDu": "[explain] Khi cầu lớn hơn cung..."
+  },
+  {
+   "ten": "trầm ngâm",
+   "nhom": "camXuc",
+   "vi": [
+    "trầm ngâm",
+    "suy tư"
+   ],
+   "en": [
+    "thoughtful",
+    "pensive",
+    "reflective"
+   ],
+   "caiDat": {
+    "emo": "giải thích",
+    "tam": 0.9,
+    "nhip": 1.25
+   },
+   "muc": "gan-dung",
+   "ghiChu": "giải thích, nghỉ dài hơn",
+   "viDu": "[thoughtful] Có lẽ... chưa phải lúc."
+  },
+  {
+   "ten": "tin tưởng",
+   "nhom": "camXuc",
+   "vi": [
+    "tin tưởng",
+    "chân thành"
+   ],
+   "en": [
+    "trusting",
+    "sincere",
+    "warm"
+   ],
+   "caiDat": {
+    "emo": "giải thích",
+    "dB": -0.5
+   },
+   "muc": "gan-dung",
+   "ghiChu": "giải thích, nhỏ hơn chút",
+   "viDu": "[sincere] Cứ tin mình."
+  },
+  {
+   "ten": "bình tĩnh",
+   "nhom": "camXuc",
+   "vi": [
+    "bình tĩnh",
+    "bình yên",
+    "nhẹ nhõm",
+    "bình thản"
+   ],
+   "en": [
+    "calm",
+    "peaceful",
+    "relaxed",
+    "serene"
+   ],
+   "caiDat": {
+    "emo": "giải thích",
+    "dB": -1.0,
+    "tam": 0.8,
+    "nhip": 1.15
+   },
+   "muc": "gan-dung",
+   "ghiChu": "giải thích, nhỏ, phẳng, nghỉ dài hơn",
+   "viDu": "[calm] Không sao, cứ từ từ."
+  },
+  {
+   "ten": "thì thầm",
+   "nhom": "cachNoi",
+   "vi": [
+    "thì thầm",
+    "thi tham",
+    "thầm thì"
+   ],
+   "en": [
+    "whisper",
+    "whispers",
+    "whispering",
+    "whispered"
+   ],
+   "caiDat": {
+    "emo": "thì thầm"
+   },
+   "muc": "dung",
+   "ghiChu": "mẫu thì thầm riêng, -8 dB. Viết chung với cảm xúc khác: [whispering, playful] → mẫu thì thầm + dấu câu, cao độ của cảm xúc kia",
+   "viDu": "[whispering] Khẽ thôi..."
+  },
+  {
+   "ten": "nói khẽ",
+   "nhom": "cachNoi",
+   "vi": [
+    "nói khẽ",
+    "khẽ"
+   ],
+   "en": [
+    "hushed",
+    "under breath"
+   ],
+   "caiDat": {
+    "emo": "thì thầm",
+    "dB": 2.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "thì thầm, to hơn chút",
+   "viDu": "[hushed] Nó đến rồi."
+  },
+  {
+   "ten": "gần như không nghe",
+   "nhom": "cachNoi",
+   "vi": [
+    "gần như không nghe",
+    "rất khẽ"
+   ],
+   "en": [
+    "barely audible"
+   ],
+   "caiDat": {
+    "emo": "thì thầm",
+    "dB": -3.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "thì thầm, nhỏ hơn",
+   "viDu": "[barely audible] ...lỗ rồi."
+  },
+  {
+   "ten": "nhẹ nhàng",
+   "nhom": "cachNoi",
+   "vi": [
+    "nhẹ nhàng",
+    "dịu dàng",
+    "nhỏ nhẹ"
+   ],
+   "en": [
+    "softly",
+    "soft",
+    "gently",
+    "gentle",
+    "tender"
+   ],
+   "caiDat": {
+    "dB": -3.0,
+    "tam": 0.85
+   },
+   "muc": "gan-dung",
+   "ghiChu": "giữ cảm xúc đi cùng, nhỏ hơn 3 dB, cao độ hẹp hơn",
+   "viDu": "[softly, sad] Thôi mà."
+  },
+  {
+   "ten": "nói nhỏ",
+   "nhom": "cachNoi",
+   "vi": [
+    "nói nhỏ",
+    "nhỏ"
+   ],
+   "en": [
+    "quietly",
+    "quiet"
+   ],
+   "caiDat": {
+    "dB": -4.0
+   },
+   "muc": "gan-dung",
+   "ghiChu": "nhỏ hơn 4 dB",
+   "viDu": "[quietly] Để mình xem."
+  },
+  {
+   "ten": "giọng trầm",
+   "nhom": "cachNoi",
+   "vi": [
+    "giọng trầm",
+    "trầm"
+   ],
+   "en": [
+    "low",
+    "low voice",
+    "deep"
+   ],
+   "caiDat": {
+    "dB": -2.0,
+    "tam": 0.75
+   },
+   "muc": "gan-dung",
+   "ghiChu": "nhỏ hơn, cao độ phẳng — KHÔNG hạ cao độ giọng (không đổi pitch)",
+   "viDu": "[low] Nghe kỹ này."
+  },
+  {
+   "ten": "hét",
+   "nhom": "cachNoi",
+   "vi": [
+    "hét",
+    "la",
+    "quát"
+   ],
+   "en": [
+    "shouts",
+    "shout",
+    "shouting",
+    "yells",
+    "yelling",
+    "screams",
+    "screaming"
+   ],
+   "caiDat": {
+    "dB": 4.0,
+    "tam": 1.2,
+    "dau": "!"
+   },
+   "muc": "gan-dung",
+   "ghiChu": "to hơn 4 dB, cao độ rộng, dấu ! — bộ đọc không hét thật",
+   "viDu": "[shouts] Bán ngay!"
+  },
+  {
+   "ten": "vang dội",
+   "nhom": "cachNoi",
+   "vi": [
+    "vang dội",
+    "sang sảng"
+   ],
+   "en": [
+    "booming",
+    "loud",
+    "loudly"
+   ],
+   "caiDat": {
+    "dB": 3.0,
+    "tam": 1.1
+   },
+   "muc": "gan-dung",
+   "ghiChu": "to hơn 3 dB",
+   "viDu": "[booming] Chào mừng các bạn!"
+  },
+  {
+   "ten": "chậm",
+   "nhom": "nhip",
+   "vi": [
+    "chậm",
+    "cham",
+    "chậm rãi",
+    "từ từ"
+   ],
+   "en": [
+    "slowly",
+    "slow",
+    "slower"
+   ],
+   "caiDat": {
+    "slow": true
+   },
+   "muc": "dung",
+   "ghiChu": "giữ tới thẻ nhịp khác / hết dòng: đọc riêng, chèn 70 ms lặng giữa các chữ (không kéo giãn). Dạng có đóng [chậm]…[/chậm] vẫn dùng được",
+   "viDu": "[slowly] Mua... thấp... bán... cao."
+  },
+  {
+   "ten": "kéo dài",
+   "nhom": "nhip",
+   "vi": [
+    "kéo dài",
+    "ngân"
+   ],
+   "en": [
+    "drawn out",
+    "drawn-out",
+    "drawling"
+   ],
+   "caiDat": {
+    "slow": true,
+    "nhip": 1.2
+   },
+   "muc": "gan-dung",
+   "ghiChu": "như chậm + nghỉ dài hơn; không kéo dài âm thật",
+   "viDu": "[drawn out] Thôi... được..."
+  },
+  {
+   "ten": "nhanh",
+   "nhom": "nhip",
+   "vi": [
+    "nhanh",
+    "dồn dập",
+    "gấp"
+   ],
+   "en": [
+    "rushed",
+    "speedy",
+    "fast",
+    "quickly",
+    "hurriedly"
+   ],
+   "caiDat": {
+    "nhip": 0.5,
+    "toc": 1.15
+   },
+   "muc": "gan-dung",
+   "ghiChu": "khoảng nghỉ còn một nửa; VoiceStudio nói nhanh hơn bằng tốc độ của chính mô hình; VieNeu không đổi tốc độ nói",
+   "viDu": "[rushed] Nhanh lên, nhanh lên!"
+  },
+  {
+   "ten": "gọn",
+   "nhom": "nhip",
+   "vi": [
+    "gọn",
+    "dứt"
+   ],
+   "en": [
+    "snappy",
+    "crisp",
+    "curt"
+   ],
+   "caiDat": {
+    "nhip": 0.6
+   },
+   "muc": "gan-dung",
+   "ghiChu": "khoảng nghỉ ngắn",
+   "viDu": "[snappy] Không. Bán."
+  },
+  {
+   "ten": "nghỉ",
+   "nhom": "nhip",
+   "vi": [
+    "nghỉ"
+   ],
+   "en": [
+    "pause"
+   ],
+   "caiDat": {
+    "pause": 0.5
+   },
+   "muc": "dung",
+   "ghiChu": "khoảng lặng 0,5 s tại chỗ. Ghi số: [nghỉ 0.8s] [pause 300ms]",
+   "viDu": "Giá lên [pause] rồi xuống."
+  },
+  {
+   "ten": "nghỉ ngắn",
+   "nhom": "nhip",
+   "vi": [
+    "nghỉ ngắn",
+    "ngắt"
+   ],
+   "en": [
+    "slightly pause",
+    "short pause",
+    "slight pause",
+    "beat"
+   ],
+   "caiDat": {
+    "pause": 0.3
+   },
+   "muc": "dung",
+   "ghiChu": "khoảng lặng 0,3 s tại chỗ",
+   "viDu": "Ơ [short pause] thật à?"
+  },
+  {
+   "ten": "nghỉ dài",
+   "nhom": "nhip",
+   "vi": [
+    "nghỉ dài",
+    "lặng"
+   ],
+   "en": [
+    "long pause",
+    "silence"
+   ],
+   "caiDat": {
+    "pause": 1.0
+   },
+   "muc": "dung",
+   "ghiChu": "khoảng lặng 1 s tại chỗ",
+   "viDu": "Lỗ rồi. [long pause] Hết."
+  },
+  {
+   "ten": "cười",
+   "nhom": "phanUng",
+   "vi": [
+    "cười",
+    "cuoi",
+    "bật cười"
+   ],
+   "en": [
+    "laughs",
+    "laugh",
+    "laughing",
+    "laughter",
+    "starts laughing",
+    "laughs harder"
+   ],
+   "caiDat": {
+    "native": "[cười]"
+   },
+   "muc": "dung",
+   "ghiChu": "tiếng cười thật: VieNeu [cười], VoiceStudio [laughter]",
+   "viDu": "[laughs] Lãi rồi!"
+  },
+  {
+   "ten": "cười khẽ",
+   "nhom": "phanUng",
+   "vi": [
+    "cười khẽ",
+    "khúc khích"
+   ],
+   "en": [
+    "chuckles",
+    "chuckle",
+    "giggles",
+    "giggle",
+    "snickers"
+   ],
+   "caiDat": {
+    "native": "[cười]"
+   },
+   "muc": "gan-dung",
+   "ghiChu": "dùng tiếng cười chung",
+   "viDu": "[chuckles] Ừ thì..."
+  },
+  {
+   "ten": "thở dài",
+   "nhom": "phanUng",
+   "vi": [
+    "thở dài",
+    "tho dai"
+   ],
+   "en": [
+    "sighs",
+    "sigh",
+    "sighing"
+   ],
+   "caiDat": {
+    "native": "[thở dài]"
+   },
+   "muc": "dung",
+   "ghiChu": "tiếng thở dài thật: VieNeu [thở dài], VoiceStudio [sigh]",
+   "viDu": "[sighs] Thôi được."
+  },
+  {
+   "ten": "thở ra",
+   "nhom": "phanUng",
+   "vi": [
+    "thở ra",
+    "thở phào"
+   ],
+   "en": [
+    "exhales",
+    "exhale",
+    "breathes out"
+   ],
+   "caiDat": {
+    "native": "[thở dài]"
+   },
+   "muc": "gan-dung",
+   "ghiChu": "dùng tiếng thở dài",
+   "viDu": "[exhales] May quá."
+  },
+  {
+   "ten": "hắng giọng",
+   "nhom": "phanUng",
+   "vi": [
+    "hắng giọng",
+    "hang giong",
+    "đằng hắng"
+   ],
+   "en": [
+    "clears throat",
+    "clear throat",
+    "clearing throat"
+   ],
+   "caiDat": {
+    "native": "[hắng giọng]"
+   },
+   "muc": "dung",
+   "ghiChu": "VieNeu có tiếng thật; VoiceStudio không có → bỏ qua (báo trong voice-report)",
+   "viDu": "[clears throat] Bắt đầu nhé."
+  },
+  {
+   "ten": "hít hơi",
+   "nhom": "phanUng",
+   "vi": [
+    "hít hơi",
+    "hớp hơi",
+    "há hốc"
+   ],
+   "en": [
+    "gasps",
+    "gasp",
+    "gasping"
+   ],
+   "caiDat": {
+    "native": "[hít hơi]"
+   },
+   "muc": "gan-dung",
+   "ghiChu": "VoiceStudio: âm ngạc nhiên [surprise-ah]; VieNeu không có → bỏ qua (báo trong voice-report). Chế độ auto ưu tiên VoiceStudio cho câu có thẻ này",
+   "viDu": "[gasps] Giá sập!"
+  },
+  {
+   "ten": "nuốt khan",
+   "nhom": "phanUng",
+   "vi": [
+    "nuốt khan",
+    "nuốt nước bọt"
+   ],
+   "en": [
+    "gulps",
+    "gulp",
+    "swallows"
+   ],
+   "caiDat": {
+    "pause": 0.3
+   },
+   "muc": "gan-dung",
+   "ghiChu": "KHÔNG có tiếng nuốt: thay bằng khoảng lặng 0,3 s",
+   "viDu": "[gulps] Vào lệnh à?"
+  },
+  {
+   "ten": "bình thường",
+   "nhom": "dieuKhien",
+   "vi": [
+    "bình thường",
+    "binh thuong",
+    "trung tính"
+   ],
+   "en": [
+    "normal",
+    "neutral",
+    "reset"
+   ],
+   "caiDat": {
+    "reset": true
+   },
+   "muc": "dung",
+   "ghiChu": "bỏ mọi cảm xúc, cách nói, nhịp đang giữ",
+   "viDu": "[vui] Lãi rồi! [normal] Giờ xem tiếp."
+  },
+  {
+   "ten": "nhấn",
+   "nhom": "dieuKhien",
+   "vi": [
+    "nhấn",
+    "nhan"
+   ],
+   "en": [
+    "emph",
+    "emphasis",
+    "stress"
+   ],
+   "caiDat": {
+    "span": "nhấn"
+   },
+   "muc": "dung",
+   "ghiChu": "[nhấn]…[/nhấn]: to hơn 3 dB theo mốc từng chữ",
+   "viDu": "Giá [nhấn]tăng gấp đôi[/nhấn]."
+  },
+  {
+   "ten": "giọng vùng / ngoại",
+   "nhom": "giongVung",
+   "vi": [
+    "giọng bắc",
+    "giọng nam",
+    "giọng trung",
+    "giọng huế"
+   ],
+   "en": [
+    "accent",
+    "british accent",
+    "american accent",
+    "australian accent",
+    "french accent",
+    "strong accent",
+    "singing",
+    "sings"
+   ],
+   "caiDat": {},
+   "muc": "chua-ho-tro",
+   "ghiChu": "giọng vùng do giọng đọc chọn quyết định ('vung' trong voice.json); không có thẻ đổi giọng / hát",
+   "viDu": ""
+  },
+  {
+   "ten": "hiệu ứng âm thanh",
+   "nhom": "sfx",
+   "vi": [
+    "sấm",
+    "sét",
+    "bước chân",
+    "cửa kẽo kẹt",
+    "gõ cửa",
+    "vỗ tay",
+    "nổ",
+    "tiếng nổ",
+    "súng",
+    "mưa",
+    "gió",
+    "chuông",
+    "chuông điện thoại",
+    "đồng xu",
+    "tiền",
+    "máy tính tiền",
+    "gõ phím",
+    "vút",
+    "ting",
+    "thông báo",
+    "kính vỡ",
+    "chó sủa",
+    "còi xe",
+    "đám đông",
+    "tim đập",
+    "chim hót"
+   ],
+   "en": [
+    "thunder",
+    "footsteps",
+    "door creaking",
+    "door creaks",
+    "creaking door",
+    "door knock",
+    "knocking",
+    "knock",
+    "clapping",
+    "applause",
+    "claps",
+    "explosion",
+    "gunshot",
+    "rain",
+    "wind",
+    "bell",
+    "phone ringing",
+    "coin",
+    "coin drop",
+    "cash register",
+    "typing",
+    "whoosh",
+    "ding",
+    "notification",
+    "glass breaking",
+    "dog barking",
+    "car horn",
+    "crowd",
+    "crowd cheering",
+    "heartbeat",
+    "birds"
+   ],
+   "caiDat": {
+    "sfx": true
+   },
+   "muc": "dung",
+   "ghiChu": "không đọc; ghi mốc vào sfx-cues.json. Âm khác: [sfx: mô tả] / [âm thanh: mô tả]",
+   "viDu": "[thunder] Giá sập. [sfx: coin drop]"
+  }
+ ]
+}

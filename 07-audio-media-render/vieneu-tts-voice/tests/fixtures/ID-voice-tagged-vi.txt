@@ -1,0 +1,9 @@
+cau: [vui] Ơ, giá lên rồi kìa! [cười] Lãi rồi!
+cung: [tỉnh bơ] Ừ. [nghỉ 0.5s] Lên được thì xuống được.
+cau: [thì thầm] Thế mình mua thêm [nhấn]một ít[/nhấn] nhé?
+cung: [thở dài] [mỉa] Ừ, giỏi lắm. [nghỉ 0.3s] Lại mua đúng đỉnh.
+cau: [hoảng] Chết rồi, giá rơi kìa!
+cung: [giải thích] [chậm]Mua thấp, bán cao.[/chậm] [nghỉ 1s]
+cau: [buồn] Thôi... lỗ mất rồi.
+cung: [hắng giọng] [giải thích] Là mức giá [nghỉ 0.7s] mà cậu tự bán.
+cau: [hoảng] Hiểu rồi, hiểu rồi! [buồn] Đặt ngay đây.

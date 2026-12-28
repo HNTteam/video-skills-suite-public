@@ -1,0 +1,22 @@
+{
+  "name": "track-02-motion-canvas-tech",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Track 2: Technical Explainer & Code/Diagram Animations (Motion Canvas)",
+  "scripts": {
+    "studio": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@motion-canvas/2d": "^3.17.2",
+    "@motion-canvas/core": "^3.17.2"
+  },
+  "devDependencies": {
+    "@motion-canvas/ffmpeg": "3.17.2",
+    "@motion-canvas/ui": "3.17.2",
+    "@motion-canvas/vite-plugin": "^3.17.2",
+    "typescript": "^5.7.3",
+    "vite": "^5.4.11"
+  }
+}

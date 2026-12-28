@@ -1,0 +1,16 @@
+#!/bin/sh
+# Chặn đẩy lịch sử riêng lên kho công khai: kho có tên kết thúc bằng "-public" chỉ nhận đẩy từ
+# cây công khai (thư mục có file .public-tree do scripts/export-public.mjs tạo).
+# Bật: git config core.hooksPath scripts/git-hooks (install.mjs tự bật).
+url="$2"
+case "$url" in
+  *-public|*-public.git|*-public/|*-public.git/)
+    top=$(git rev-parse --show-toplevel)
+    if [ ! -f "$top/.public-tree" ]; then
+      echo "DỪNG: \"$url\" là kho công khai (-public). Thư mục này chứa lịch sử riêng nên không được đẩy lên đó." >&2
+      echo "      Bản công khai chỉ đẩy từ thư mục do: node scripts/export-public.mjs tạo ra." >&2
+      exit 1
+    fi
+    ;;
+esac
+exit 0

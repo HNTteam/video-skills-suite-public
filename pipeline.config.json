@@ -1,0 +1,389 @@
+{
+  "suite": "Hệ thống Dây chuyền Dựng Video Editor Pro (5 Luật Vàng Editor, 8 Công đoạn, 15 Bộ phận, ~100 Skill, 10 Hướng Edit — Chuẩn Tiếng Việt)",
+  "version": "4.8.1",
+  "skillGroups": [
+    "00-orchestrator",
+    "01-assets-and-design",
+    "02-animation-gsap",
+    "03-animation-motion",
+    "04-animation-vector-interactive",
+    "05-video-engines",
+    "06-3d-graphics",
+    "07-audio-media-render",
+    "08-video-analysis-reverse",
+    "09-editing-craft-specs",
+    "10-talking-head-automation",
+    "11-viral-blueprints",
+    "12-youtube-research-script",
+    "13-hyperframes-ytb-edit",
+    "14-code-animation-styles",
+    "15-community-styles"
+  ],
+  "defaultWorkspacePaths": {
+    "briefs": "./workspace/briefs",
+    "content": "./workspace/content",
+    "delivery": "./workspace/output",
+    "projects": "./projects",
+    "assets": "./workspace/assets"
+  },
+  "tracks": {
+    "remotion-social": {
+      "label": "Hướng 1: Video Social / Shorts / Promo / Kinetic Typography (Remotion + Motion + GSAP)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Video TikTok / Reels / YouTube Shorts (9:16) hoặc YouTube (16:9)",
+        "Video bán hàng, quảng cáo, review, UI demo, phụ đề động word-by-word",
+        "Video dùng React component, motion typography, Lottie/Rive overlay",
+        "Blueprint đọc bình luận trên nền gameplay / nấu ăn (short/long-comments-over-gameplay, comments-over-cooking-broll)"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "01-assets-and-design/svg-satori-assets",
+        "02-animation-gsap/gsap-core",
+        "02-animation-gsap/gsap-timeline",
+        "03-animation-motion/motion-animate",
+        "04-animation-vector-interactive/animejs-effects",
+        "04-animation-vector-interactive/rive-dotlottie-vectors",
+        "05-video-engines/remotion-best-practices",
+        "05-video-engines/remotion-create",
+        "05-video-engines/remotion-markup",
+        "05-video-engines/remotion-captions",
+        "05-video-engines/remotion-multimedia",
+        "05-video-engines/remotion-studio",
+        "05-video-engines/remotion-render",
+        "11-viral-blueprints/short-comments-over-gameplay",
+        "11-viral-blueprints/long-comments-over-gameplay",
+        "11-viral-blueprints/comments-over-cooking-broll",
+        "09-editing-craft-specs/caption-animation",
+        "09-editing-craft-specs/scale-pop-swap",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export",
+        "remotion-motion-recipes",
+        "motion-styles-20"
+      ]
+    },
+    "motion-canvas-tech": {
+      "label": "Hướng 2: Video Giải thích Kỹ thuật / Sơ đồ / Code Walkthrough (Motion Canvas)",
+      "engineDir": "tracks/02-motion-canvas-tech",
+      "bestFor": [
+        "Video giải thích thuật toán, kiến trúc hệ thống, quy trình kinh doanh",
+        "Animation vector kỹ thuật, biểu đồ, code highlight điều khiển từng nhịp bằng TypeScript generator"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "01-assets-and-design/svg-satori-assets",
+        "05-video-engines/motion-canvas-engine",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
+    },
+    "3d-cinematic": {
+      "label": "Hướng 3: Video 3D Product Reveal / 3D Motion Graphics (Remotion + Three.js + R3F + Rapier)",
+      "engineDir": "tracks/03-3d-r3f-cinematic",
+      "bestFor": [
+        "Video giới thiệu sản phẩm 3D, camera bay qua cảnh 3D",
+        "Hiệu ứng vật lý va chạm (Rapier) và hậu kỳ Bloom, Depth of Field (Postprocessing)"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "01-assets-and-design/svg-satori-assets",
+        "05-video-engines/remotion-best-practices",
+        "05-video-engines/remotion-render",
+        "06-3d-graphics/three-r3f-scene",
+        "06-3d-graphics/r3f-physics-postprocessing",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
+    },
+    "fast-media": {
+      "label": "Hướng 4: Edit nhanh / Cắt ghép / Trộn âm thanh / Title Card / Chuyển định dạng (FFmpeg + Mediabunny + Satori)",
+      "engineDir": "tracks/04-ffmpeg-media-pipeline",
+      "bestFor": [
+        "Cắt ghép footage có sẵn, chèn title card/lower-third tạo từ Satori",
+        "Trộn voiceover + nhạc nền (auto ducking + loudnorm), crop dọc 9:16, chuyển đổi định dạng hàng loạt"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "01-assets-and-design/svg-satori-assets",
+        "07-audio-media-render/howler-audio",
+        "07-audio-media-render/mediabunny-js-media",
+        "07-audio-media-render/auto-sound-design",
+        "09-editing-craft-specs/beat-sync-editing",
+        "09-editing-craft-specs/match-cut",
+        "09-editing-craft-specs/cut-on-action",
+        "09-editing-craft-specs/cross-dissolve-opacity",
+        "07-audio-media-render/ffmpeg-render-export",
+        "09-editing-craft-specs/video-delivery-specs"
+      ]
+    },
+    "talking-head-vi": {
+      "label": "Hướng 5: Video Người nói Tiếng Việt / Talking-Head / Viral Blueprint (Python + FFmpeg + Remotion)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Video quay người nói thô cần tự cắt khoảng lặng/ậm ừ, chèn sub karaoke tiếng Việt (Be Vietnam Pro)",
+        "Tự zoom bám mặt diễn giả (SAFE ZONE), chèn SFX, xuất bản so sánh trước/sau",
+        "Dựng theo blueprint viral: N mẹo AI, listicle, đọc bình luận trên nền gameplay/nấu ăn"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "09-editing-craft-specs/beat-sync-editing",
+        "09-editing-craft-specs/caption-animation",
+        "09-editing-craft-specs/video-delivery-specs",
+        "10-talking-head-automation/cut-silence",
+        "10-talking-head-automation/auto-subtitle",
+        "10-talking-head-automation/face-zoom-highlight",
+        "10-talking-head-automation/add-sfx",
+        "10-talking-head-automation/before-after-compare",
+        "11-viral-blueprints/talking-head-remotion-edit",
+        "11-viral-blueprints/ai-tips-talking-head",
+        "11-viral-blueprints/ai-tips-remotion",
+        "11-viral-blueprints/ai-listicle-talking-head",
+        "05-video-engines/remotion-best-practices",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export",
+        "motion-styles-20"
+      ]
+    },
+    "reference-remake": {
+      "label": "Hướng 6: Clone theo Video gốc / Remake (reference-clone + library:learn + rea-video → map sang engine có sẵn → so sánh library:compare)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Khách gửi video mẫu và muốn bản mới giống nhịp/màu/bố cục/nhân vật/âm thanh nhưng nội dung riêng",
+        "Bóc tách shot bằng rea-video (VIDEO.md) rồi chọn engine gần nhất (editorial-mascot, talking-head, anim-*, HyperFrames, FFmpeg)",
+        "Nhân bản nhiều biến thể UGC/bán hàng neo theo từng từ bằng Hypit"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "00-orchestrator/skill-hunter",
+        "08-video-analysis-reverse/reference-clone",
+        "08-video-analysis-reverse/reanimate",
+        "08-video-analysis-reverse/rea-video",
+        "08-video-analysis-reverse/hypit",
+        "09-editing-craft-specs/match-cut",
+        "09-editing-craft-specs/cut-on-action",
+        "09-editing-craft-specs/beat-sync-editing",
+        "09-editing-craft-specs/video-delivery-specs",
+        "12-youtube-research-script/ytb-video-breakdown",
+        "12-youtube-research-script/ytb-hook-machine",
+        "05-video-engines/remotion-best-practices",
+        "07-audio-media-render/vieneu-tts-voice",
+        "11-viral-blueprints/editorial-mascot-reel",
+        "10-talking-head-automation/auto-subtitle",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
+    },
+    "youtube-hyperframes": {
+      "label": "Hướng 7: Nghiên cứu Kịch bản YouTube & Dựng từ Voiceover theo Design System (ytb-research + ytb-edit-kit + HyperFrames)",
+      "engineDir": "tracks/04-ffmpeg-media-pipeline",
+      "bestFor": [
+        "Nghiên cứu kênh đối thủ, tìm video outlier/breakout, viết hook & kịch bản giữ chân người xem trước khi edit",
+        "Đưa file voiceover vào để tự chia beat hình ảnh, duyệt storyboard trước rồi render bằng HyperFrames theo đúng màu/font thương hiệu"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "12-youtube-research-script/ytb-about-me",
+        "12-youtube-research-script/ytb-bullseye",
+        "12-youtube-research-script/ytb-outlier-pulse",
+        "12-youtube-research-script/ytb-breakout-detector",
+        "12-youtube-research-script/ytb-channel-analysis",
+        "12-youtube-research-script/ytb-video-breakdown",
+        "12-youtube-research-script/ytb-hook-machine",
+        "12-youtube-research-script/ytb-script",
+        "13-hyperframes-ytb-edit/ytb-kit-design-system",
+        "13-hyperframes-ytb-edit/ytb-kit-script-and-audio",
+        "13-hyperframes-ytb-edit/ytb-kit-edit",
+        "09-editing-craft-specs/video-delivery-specs",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
+    },
+    "code-reel-animations": {
+      "label": "Hướng 8: Reels/Shorts Hoạt hình thuần Code 9:16 không cần Footage (15 phong cách: PS2, Sims, Roblox, Vox, Kurzgesagt, Zack D...)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Tạo Reels/Shorts dọc 1080x1920 từ 1 câu ý tưởng mà không cần quay footage",
+        "Các phong cách viral: PS2, Sims, Roblox, Low-Poly, Minecraft, Zack D. Films 3D, Stick-Figure, Kurzgesagt, Vox, Dan Koe, Anthropic, Graph, Map Route, Breakdown"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "12-youtube-research-script/ytb-hook-machine",
+        "12-youtube-research-script/ytb-script",
+        "14-code-animation-styles/anim-ps2",
+        "14-code-animation-styles/anim-sims",
+        "14-code-animation-styles/anim-roblox",
+        "14-code-animation-styles/anim-vox",
+        "14-code-animation-styles/anim-kurzgesagt",
+        "14-code-animation-styles/anim-zach-d-films",
+        "14-code-animation-styles/anim-stick-figure",
+        "14-code-animation-styles/anim-dan-koe",
+        "14-code-animation-styles/anim-anthropic",
+        "14-code-animation-styles/anim-low-poly",
+        "14-code-animation-styles/anim-minecraft",
+        "14-code-animation-styles/anim-graph",
+        "14-code-animation-styles/anim-map-route",
+        "14-code-animation-styles/anim-breakdown",
+        "14-code-animation-styles/anim-minimalistic-graphics",
+        "09-editing-craft-specs/video-delivery-specs",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
+    },
+    "editorial-mascot": {
+      "label": "Hướng 9: Editorial Paper + Chibi Mascot 9:16 (nền kem #F5F0E6, Serif+Italic cam đất, 4 tầng, mascot khớp xương 13 pose nhép miệng, SFX/nhạc tự động)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Video chia sẻ mẹo AI, SEO, công cụ, kiến thức ngắn 30–60s không cần lộ mặt",
+        "Bố cục 4 tầng khoá cứng: Header + Tiêu đề Serif/Italic + Thẻ (Compare/Terminal/Stack/Checklist/Stamp) + Sub karaoke + Chibi Mascot đổi pose"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "11-viral-blueprints/editorial-mascot-reel",
+        "08-video-analysis-reverse/reference-clone",
+        "08-video-analysis-reverse/reanimate",
+        "12-youtube-research-script/ytb-hook-machine",
+        "12-youtube-research-script/ytb-script",
+        "01-assets-and-design/svg-satori-assets",
+        "05-video-engines/remotion-best-practices",
+        "05-video-engines/remotion-markup",
+        "05-video-engines/remotion-render",
+        "09-editing-craft-specs/caption-animation",
+        "09-editing-craft-specs/video-delivery-specs",
+        "10-talking-head-automation/cut-silence",
+        "10-talking-head-automation/add-sfx",
+        "07-audio-media-render/vieneu-tts-voice",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
+    },
+    "trading-chart": {
+      "label": "Hướng 10: Trading Chart (biểu đồ nến/chứng khoán/crypto, chữ bám đúng từ trong lời, người nói thật ở góc, kiểm tra số liệu + chặn lời hứa lãi)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Video phân tích kỹ thuật, giải thích mẫu hình nến, hỗ trợ/kháng cự, volume profile, SMC (BOS/CHoCH/FVG/OB)",
+        "Reel 9:16, bài 1:1, video ngang 16:9 với khung người nói quay thật ở góc"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "11-viral-blueprints/trading-chart",
+        "08-video-analysis-reverse/reference-clone",
+        "08-video-analysis-reverse/rea-video",
+        "12-youtube-research-script/ytb-script",
+        "12-youtube-research-script/ytb-hook-machine",
+        "05-video-engines/remotion-best-practices",
+        "05-video-engines/remotion-render",
+        "09-editing-craft-specs/caption-animation",
+        "09-editing-craft-specs/video-delivery-specs",
+        "07-audio-media-render/vieneu-tts-voice",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export",
+        "10-talking-head-automation/add-sfx"
+      ]
+    }
+  },
+  "styleMatrix": {
+    "_note": "Phong cách → hướng edit → engine → preset chuyển động & SFX. Router dùng bảng này để chọn đúng hướng khi người dùng gọi tên phong cách.",
+    "editorial-mascot-paper": {
+      "track": "editorial-mascot",
+      "engine": "Remotion EditorialMascotReel",
+      "motion": "blur-fade headline, spring card, slide-up exit 8f, mascot spring pose",
+      "sfx": "impact hook, whoosh đổi cảnh, pop thẻ, thud dấu, tick/ding checklist, type terminal",
+      "bgm": "lo-fi êm duck 0.07/0.16"
+    },
+    "ai-tips-talking-head": {
+      "track": "talking-head-vi",
+      "engine": "Python+FFmpeg (+Remotion overlay)",
+      "motion": "zoom bám mặt 1.0→1.12 theo nhấn, sub karaoke",
+      "sfx": "whoosh mỗi mẹo, pop số thứ tự",
+      "bgm": "0.08 dưới lời"
+    },
+    "ai-listicle-talking-head": {
+      "track": "talking-head-vi",
+      "engine": "Remotion (khung tròn góc)",
+      "motion": "scale-pop-swap từng mục, khung tròn người nói",
+      "sfx": "pop mỗi mục, ding mục cuối",
+      "bgm": "0.08"
+    },
+    "ai-tips-remotion": {
+      "track": "talking-head-vi",
+      "engine": "Remotion",
+      "motion": "thẻ mẹo spring, highlight quẹt",
+      "sfx": "pop/swipe",
+      "bgm": "0.08"
+    },
+    "talking-head-remotion-edit": {
+      "track": "talking-head-vi",
+      "engine": "cut-silence → auto-subtitle → Remotion",
+      "motion": "jump-cut sạch, logo góc, sub",
+      "sfx": "add-sfx (hook weighting)",
+      "bgm": "0.06–0.1"
+    },
+    "short-comments-over-gameplay": {
+      "track": "remotion-social",
+      "engine": "Remotion/HyperFrames",
+      "motion": "thẻ bình luận bật theo TTS, nền không cắt",
+      "sfx": "pop mỗi thẻ, impact câu chốt",
+      "bgm": "0.1"
+    },
+    "long-comments-over-gameplay": {
+      "track": "remotion-social",
+      "engine": "Remotion/HyperFrames",
+      "motion": "cuộn chữ theo TTS",
+      "sfx": "thưa: chỉ đổi đoạn",
+      "bgm": "0.1"
+    },
+    "comments-over-cooking-broll": {
+      "track": "remotion-social",
+      "engine": "Remotion/HyperFrames",
+      "motion": "chat lộ dần + b-roll nấu",
+      "sfx": "bubble mỗi tin nhắn",
+      "bgm": "0.12"
+    },
+    "anim-*": {
+      "track": "code-reel-animations",
+      "engine": "template.html + build.py của từng skill anim-*",
+      "motion": "theo skill",
+      "sfx": "xuất sfx-cues.json theo bảng auto-sound-design",
+      "bgm": "0.12–0.16"
+    },
+    "youtube-hyperframes": {
+      "track": "youtube-hyperframes",
+      "engine": "HyperFrames window.renderAt(t)",
+      "motion": "thẻ số liệu vật lý, cửa sổ GitHub/Terminal/Web có con trỏ",
+      "sfx": "click con trỏ, pop thẻ, whoosh chương",
+      "bgm": "0.06–0.1"
+    },
+    "trading-chart": {
+      "track": "trading-chart",
+      "skill": "11-viral-blueprints/trading-chart",
+      "engine": "Remotion TradingChartReel",
+      "motion": "nến mọc từng cây, camera lướt/zoom khoảng nến, đường vẽ dần, callout spring, vùng tô mờ",
+      "sfx": "tick nến, whoosh đổi cảnh, pop callout (thêm ở master)",
+      "bgm": "nhạc nền nhẹ duck dưới lời",
+      "keywords": "trading chart candlestick stock crypto forex biểu đồ nến chứng khoán phân tích kỹ thuật giá chỉ báo rsi macd ema volume profile smc bos choch fvg order block hỗ trợ kháng cự"
+    }
+  },
+  "optionalSkillGroups": [
+    "15-community-styles"
+  ]
+}

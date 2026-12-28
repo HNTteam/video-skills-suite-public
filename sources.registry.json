@@ -1,0 +1,539 @@
+{
+  "version": "2.3.0",
+  "description": "Single source of truth for upstream GitHub repositories (9 Agent Skill repos + 20 Library/Engine repos). Enables local stable snapshots AND on-demand upstream sync from GitHub.",
+  "skillsUpstream": [
+    {
+      "id": "mattpocock-skills",
+      "name": "Matt Pocock Curated Orchestrator Skills (grill-me, handoff, writing-beats)",
+      "repo": "https://github.com/mattpocock/skills",
+      "gitUrl": "https://github.com/mattpocock/skills.git",
+      "branch": "main",
+      "targetGroup": "00-orchestrator",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills/productivity/grill-me",
+          "mode": "single",
+          "destName": "grill-me"
+        },
+        {
+          "sourceSubdir": "skills/productivity/handoff",
+          "mode": "single",
+          "destName": "handoff"
+        },
+        {
+          "sourceSubdir": "skills/in-progress/writing-beats",
+          "mode": "single",
+          "destName": "writing-beats"
+        }
+      ],
+      "preserveLocal": [
+        "video-pipeline-router",
+        "editor-workflow-intake-review",
+        "skill-hunter",
+        "feedback-learning",
+        "editor-studio"
+      ]
+    },
+    {
+      "id": "ytb-research-skills",
+      "name": "YouTube Research & Script Skills",
+      "repo": "https://github.com/Mohcen56/ytb-research-skills",
+      "gitUrl": "https://github.com/Mohcen56/ytb-research-skills.git",
+      "branch": "main",
+      "targetGroup": "12-youtube-research-script",
+      "syncRules": [
+        {
+          "sourceSubdir": ".agents/skills",
+          "mode": "children",
+          "prefix": "ytb-",
+          "descriptionAppend": {
+            "ytb-script": "Tiếng Việt: viết kịch bản YouTube/reel theo giọng của tôi, sửa kịch bản cho cuốn hơn."
+          }
+        }
+      ],
+      "preserveLocal": []
+    },
+    {
+      "id": "ytb-edit-kit",
+      "name": "YouTube HyperFrames Edit Kit",
+      "repo": "https://github.com/Mohcen56/ytb-edit-kit",
+      "gitUrl": "https://github.com/Mohcen56/ytb-edit-kit.git",
+      "branch": "main",
+      "targetGroup": "13-hyperframes-ytb-edit",
+      "syncRules": [
+        {
+          "sourceSubdir": ".agents/skills",
+          "mode": "children",
+          "prefix": "ytb-kit-",
+          "exclude": [
+            "ytb-kit-about-me"
+          ]
+        }
+      ],
+      "preserveLocal": []
+    },
+    {
+      "id": "claude-animation-skills",
+      "name": "Code Animation Reel Styles (15 styles)",
+      "repo": "https://github.com/artemnovitckii/claude-animation-skills",
+      "gitUrl": "https://github.com/artemnovitckii/claude-animation-skills.git",
+      "branch": "main",
+      "targetGroup": "14-code-animation-styles",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills",
+          "mode": "children",
+          "prefix": "anim-",
+          "exclude": [
+            "anim-zach-3d-films"
+          ]
+        },
+        {
+          "sourceSubdir": "kit",
+          "mode": "single",
+          "destPath": "kit"
+        },
+        {
+          "sourceSubdir": "LICENSE",
+          "mode": "single",
+          "isFile": true,
+          "destPath": "kit/LICENSE.upstream.txt"
+        }
+      ],
+      "preserveLocal": [],
+      "pin": "e225238a715e5533c0c8f1579eb159a2b849760a",
+      "license": "MIT",
+      "notes": "kit/ (anim.py, words.py, fonts OFL, setup.ps1/sh) đặt ở gốc suite vì 15 skill anim-* tìm <skill>/../../kit. Cài phụ thuộc kit: node install.mjs --with-anim-kit (npm three+playwright, Chromium, GSAP, HyperFrames)."
+    },
+    {
+      "id": "rea-video",
+      "name": "Rea-Video (Reverse Engineer)",
+      "repo": "https://github.com/JuneYaooo/rea-video",
+      "gitUrl": "https://github.com/JuneYaooo/rea-video.git",
+      "branch": "main",
+      "targetGroup": "08-video-analysis-reverse",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills",
+          "mode": "children",
+          "prefix": ""
+        }
+      ],
+      "preserveLocal": [
+        "hypit",
+        "reanimate",
+        "reference-clone"
+      ]
+    },
+    {
+      "id": "hypit",
+      "name": "Hypit (Word-Anchored Remake & Mass Variants)",
+      "repo": "https://github.com/hypit-ai/hypit",
+      "gitUrl": "https://github.com/hypit-ai/hypit.git",
+      "branch": "main",
+      "targetGroup": "08-video-analysis-reverse",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills/hypit",
+          "mode": "single",
+          "destName": "hypit"
+        }
+      ],
+      "preserveLocal": [
+        "rea-video",
+        "reanimate",
+        "reference-clone"
+      ]
+    },
+    {
+      "id": "reanimate",
+      "name": "Reanimate (Clone chuyển động khung-theo-khung, MIT)",
+      "repo": "https://github.com/niazmorshed2007/reanimate",
+      "gitUrl": "https://github.com/niazmorshed2007/reanimate.git",
+      "branch": "main",
+      "pin": "3f7a55a2986a84ca2173e86ee9127eefe31d046d",
+      "license": "MIT",
+      "targetGroup": "08-video-analysis-reverse",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills/reanimate",
+          "mode": "single",
+          "destName": "reanimate"
+        }
+      ],
+      "preserveLocal": [
+        "rea-video",
+        "hypit",
+        "reference-clone"
+      ],
+      "notes": "Chỉ đồng bộ skills/reanimate (kèm LICENSE MIT). KHÔNG tự chạy scripts/setup.sh (~250 MB Bun+Playwright+ffmpeg). Phần quay web cần Bun, tác giả chưa thử trên Windows. Dây chuyền dùng scripts/motion-compare.mjs (Node) để so mp4."
+    },
+    {
+      "id": "remotion-skills",
+      "name": "Remotion Skills",
+      "repo": "https://github.com/remotion-dev/skills",
+      "gitUrl": "https://github.com/remotion-dev/skills.git",
+      "branch": "main",
+      "targetGroup": "05-video-engines",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills",
+          "mode": "children",
+          "prefix": "",
+          "exclude": [
+            "remotion-saas"
+          ]
+        }
+      ],
+      "preserveLocal": [
+        "motion-canvas-engine"
+      ]
+    },
+    {
+      "id": "motion-ai-kit",
+      "name": "Motion AI Kit",
+      "repo": "https://github.com/motiondivision/ai-kit",
+      "gitUrl": "https://github.com/motiondivision/ai-kit.git",
+      "branch": "main",
+      "targetGroup": "03-animation-motion",
+      "syncRules": [
+        {
+          "sourceSubdir": "plugins/motion/skills/motion",
+          "mode": "single",
+          "destName": "motion"
+        },
+        {
+          "sourceSubdir": "skills",
+          "mode": "children",
+          "prefix": "motion-",
+          "exclude": [
+            "motion-add-component",
+            "motion-performance-audit",
+            "motion-upgrade"
+          ]
+        }
+      ],
+      "preserveLocal": []
+    },
+    {
+      "id": "gsap-skills",
+      "name": "GSAP Skills",
+      "repo": "https://github.com/greensock/gsap-skills",
+      "gitUrl": "https://github.com/greensock/gsap-skills.git",
+      "branch": "main",
+      "targetGroup": "02-animation-gsap",
+      "syncRules": [
+        {
+          "sourceSubdir": "skills",
+          "mode": "children",
+          "prefix": ""
+        }
+      ],
+      "preserveLocal": []
+    }
+  ],
+  "librariesUpstream": [
+    {
+      "id": "svgo",
+      "stage": "01-assets-and-design",
+      "name": "SVGO",
+      "repo": "https://github.com/svg/svgo",
+      "npm": [
+        "svgo"
+      ],
+      "tracks": [
+        "root"
+      ],
+      "skill": "01-assets-and-design/svg-satori-assets"
+    },
+    {
+      "id": "satori",
+      "stage": "01-assets-and-design",
+      "name": "Satori",
+      "repo": "https://github.com/vercel/satori",
+      "npm": [
+        "satori",
+        "@resvg/resvg-js"
+      ],
+      "tracks": [
+        "root"
+      ],
+      "skill": "01-assets-and-design/svg-satori-assets"
+    },
+    {
+      "id": "gsap",
+      "stage": "02-animation-gsap",
+      "name": "GSAP",
+      "repo": "https://github.com/greensock/GSAP",
+      "npm": [
+        "gsap"
+      ],
+      "tracks": [
+        "root",
+        "remotion-social"
+      ],
+      "skill": "02-animation-gsap/gsap-core"
+    },
+    {
+      "id": "motion",
+      "stage": "03-animation-motion",
+      "name": "Motion",
+      "repo": "https://github.com/motiondivision/motion",
+      "npm": [
+        "motion"
+      ],
+      "tracks": [
+        "root",
+        "remotion-social"
+      ],
+      "skill": "03-animation-motion/motion"
+    },
+    {
+      "id": "animejs",
+      "stage": "04-animation-vector-interactive",
+      "name": "Anime.js",
+      "repo": "https://github.com/juliangarnier/anime",
+      "npm": [
+        "animejs"
+      ],
+      "tracks": [
+        "root",
+        "remotion-social"
+      ],
+      "skill": "04-animation-vector-interactive/animejs-effects"
+    },
+    {
+      "id": "rive",
+      "stage": "04-animation-vector-interactive",
+      "name": "Rive",
+      "repo": "https://github.com/rive-app/rive-runtime",
+      "webRepo": "https://github.com/rive-app/rive-wasm",
+      "npm": [
+        "@rive-app/react-canvas"
+      ],
+      "tracks": [
+        "remotion-social"
+      ],
+      "skill": "04-animation-vector-interactive/rive-dotlottie-vectors"
+    },
+    {
+      "id": "dotlottie",
+      "stage": "04-animation-vector-interactive",
+      "name": "dotLottie",
+      "repo": "https://github.com/LottieFiles/dotlottie-web",
+      "reactRepo": "https://github.com/LottieFiles/dotlottie-react",
+      "npm": [
+        "@lottiefiles/dotlottie-react"
+      ],
+      "tracks": [
+        "remotion-social"
+      ],
+      "skill": "04-animation-vector-interactive/rive-dotlottie-vectors"
+    },
+    {
+      "id": "remotion",
+      "stage": "05-video-engines",
+      "name": "Remotion",
+      "repo": "https://github.com/remotion-dev/remotion",
+      "npm": [
+        "remotion",
+        "@remotion/cli",
+        "@remotion/captions",
+        "@remotion/transitions",
+        "@remotion/three"
+      ],
+      "tracks": [
+        "remotion-social",
+        "3d-cinematic"
+      ],
+      "skill": "05-video-engines/remotion-best-practices"
+    },
+    {
+      "id": "motion-canvas",
+      "stage": "05-video-engines",
+      "name": "Motion Canvas",
+      "repo": "https://github.com/motion-canvas/motion-canvas",
+      "npm": [
+        "@motion-canvas/core",
+        "@motion-canvas/2d",
+        "@motion-canvas/vite-plugin"
+      ],
+      "tracks": [
+        "motion-canvas-tech"
+      ],
+      "skill": "05-video-engines/motion-canvas-engine"
+    },
+    {
+      "id": "threejs",
+      "stage": "06-3d-graphics",
+      "name": "Three.js",
+      "repo": "https://github.com/mrdoob/three.js",
+      "npm": [
+        "three"
+      ],
+      "tracks": [
+        "3d-cinematic"
+      ],
+      "skill": "06-3d-graphics/three-r3f-scene"
+    },
+    {
+      "id": "react-three-fiber",
+      "stage": "06-3d-graphics",
+      "name": "React Three Fiber",
+      "repo": "https://github.com/pmndrs/react-three-fiber",
+      "npm": [
+        "@react-three/fiber"
+      ],
+      "tracks": [
+        "3d-cinematic"
+      ],
+      "skill": "06-3d-graphics/three-r3f-scene"
+    },
+    {
+      "id": "drei",
+      "stage": "06-3d-graphics",
+      "name": "Drei",
+      "repo": "https://github.com/pmndrs/drei",
+      "npm": [
+        "@react-three/drei"
+      ],
+      "tracks": [
+        "3d-cinematic"
+      ],
+      "skill": "06-3d-graphics/three-r3f-scene"
+    },
+    {
+      "id": "react-three-rapier",
+      "stage": "06-3d-graphics",
+      "name": "React Three Rapier",
+      "repo": "https://github.com/pmndrs/react-three-rapier",
+      "npm": [
+        "@react-three/rapier"
+      ],
+      "tracks": [
+        "3d-cinematic"
+      ],
+      "skill": "06-3d-graphics/r3f-physics-postprocessing"
+    },
+    {
+      "id": "react-postprocessing",
+      "stage": "06-3d-graphics",
+      "name": "React Postprocessing",
+      "repo": "https://github.com/pmndrs/react-postprocessing",
+      "npm": [
+        "@react-three/postprocessing",
+        "postprocessing"
+      ],
+      "tracks": [
+        "3d-cinematic"
+      ],
+      "skill": "06-3d-graphics/r3f-physics-postprocessing"
+    },
+    {
+      "id": "howler",
+      "stage": "07-audio-media-render",
+      "name": "Howler.js",
+      "repo": "https://github.com/goldfire/howler.js",
+      "npm": [
+        "howler"
+      ],
+      "tracks": [
+        "root"
+      ],
+      "skill": "07-audio-media-render/howler-audio"
+    },
+    {
+      "id": "mediabunny",
+      "stage": "07-audio-media-render",
+      "name": "Mediabunny",
+      "repo": "https://github.com/Vanilagy/mediabunny",
+      "npm": [
+        "mediabunny"
+      ],
+      "tracks": [
+        "root"
+      ],
+      "skill": "07-audio-media-render/mediabunny-js-media"
+    },
+    {
+      "id": "ffmpeg",
+      "stage": "07-audio-media-render",
+      "name": "FFmpeg",
+      "repo": "https://github.com/FFmpeg/FFmpeg",
+      "npm": [],
+      "systemBinary": "ffmpeg",
+      "tracks": [
+        "fast-media"
+      ],
+      "skill": "07-audio-media-render/ffmpeg-render-export"
+    },
+    {
+      "id": "vieneu-tts",
+      "stage": "07-audio-media-render",
+      "name": "VieNeu-TTS (Vietnamese 48kHz Offline TTS & Voice Cloning)",
+      "repo": "https://github.com/pnnbao97/VieNeu-TTS",
+      "pip": [
+        "vieneu==3.9.1"
+      ],
+      "tracks": [
+        "editorial-mascot",
+        "talking-head-vi",
+        "remotion-social",
+        "reference-remake"
+      ],
+      "skill": "07-audio-media-render/vieneu-tts-voice",
+      "license": "Apache-2.0",
+      "note": "Ghim 3.9.1 cho máy mới (cùng seed ra y hệt 3.9.0: 9/9 file trùng từng mẫu). Quay lại: vieneu==3.9.0. Fine-tune LoRA: finetune/ của repo, commit e6bb167 — cần ~6 GB VRAM."
+    },
+    {
+      "id": "viet-asr",
+      "stage": "07-audio-media-render",
+      "name": "VietASR (bộ nhận dạng tiếng Việt offline — bộ nghe thứ 2 khi chấm bản đọc)",
+      "repo": "https://pypi.org/project/viet-asr/",
+      "pip": [
+        "viet-asr==0.1.0"
+      ],
+      "license": "Apache-2.0",
+      "optional": true,
+      "install": "venv riêng: <thư mục làm việc>/.tools/viet-asr-0.1.0 (Python 3.12) hoặc biến VSS_VIETASR_PYTHON",
+      "fallback": "không có → chỉ faster-whisper",
+      "skill": "07-audio-media-render/vieneu-tts-voice"
+    },
+    {
+      "id": "uisfx",
+      "stage": "07-audio-media-render",
+      "name": "uisfx — gói tiếng UI 'glass' (SFX cho trading-chart)",
+      "repo": "https://github.com/romainsimon/uisfx",
+      "commit": "9950fe66f993a6660dab9c2651dcbcd899ffd83b",
+      "license": "Âm thanh CC0 1.0, mã MIT",
+      "bundled": "studio-library/sfx/uisfx-glass (7 mp3 + LICENSE-AUDIO.txt + NGUON.md)",
+      "fallback": "SFX tự sinh (npm run sfx:synth)",
+      "skill": "11-viral-blueprints/trading-chart"
+    },
+    {
+      "id": "earshot",
+      "stage": "07-audio-media-render",
+      "name": "earshot (SFX tạo bằng code)",
+      "repo": "https://github.com/Leonxlnx/earshot",
+      "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
+      "license": "MIT",
+      "sha256Tarball": "ccfdb9939d0dc6768926a6e5ca3e556d91e1388ff06ac8c2ef9b738d63e40431",
+      "install": "uv venv .tools/earshot-env (numpy scipy soundfile soxr numba) + gói ở commit ghim; chạy -I, HF_HUB_OFFLINE=1; chỉ dùng lệnh make (không nạp mô hình, không lên mạng)",
+      "tracks": ["root"],
+      "skill": "07-audio-media-render/auto-sound-design"
+    },
+    {
+      "id": "voicestudio",
+      "stage": "07-audio-media-render",
+      "name": "VoiceStudio (chương trình riêng, tùy chọn — bộ đọc OmniVoice GGUF qua API 127.0.0.1)",
+      "repo": "https://github.com/debpalash/VoiceStudio",
+      "version": "0.6.3",
+      "license": "AGPL-3.0 (app — KHÔNG đưa mã vào suite); OmniVoice GGUF: CC-BY-NC-4.0 + Higgs Audio 2 + Meta Llama 3 (cấm thương mại)",
+      "sha256Installer": "6cd58b69818fba0e997756b1059f9c19ca732e6e428f20a919b95593f31f2dab",
+      "install": "bộ cài win-x64 chính thức (chưa ký số, khớp SHA256SUMS, Defender sạch) /S /currentuser vào .tools/voicestudio/app; bộ chạy CPU bằng uv đi kèm (uv sync --frozen --no-default-groups --group cpu) vào .tools/voicestudio/runtime; dữ liệu/mô hình ở .tools/voicestudio/{data,cache,engines}",
+      "tracks": ["root"],
+      "skill": "07-audio-media-render/vieneu-tts-voice"
+    }
+  ],
+  "communitySkills": []
+}

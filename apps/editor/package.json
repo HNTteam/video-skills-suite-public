@@ -1,0 +1,20 @@
+{
+  "name": "video-skills-suite-editor",
+  "private": true,
+  "version": "4.1.0",
+  "description": "Trình dựng timeline cục bộ của video-skills-suite (Xưởng Dựng)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server/server.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/player": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "esbuild": "0.25.10",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  }
+}

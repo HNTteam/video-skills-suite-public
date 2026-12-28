@@ -1,0 +1,40 @@
+node_modules/
+projects/
+dist/
+workspace/
+workspace.local.json
+*.log
+out/
+.DS_Store
+Thumbs.db
+
+# Sinh lại tự động khi cài / khi chạy
+.cache/
+__pycache__/
+*.pyc
+/studio-library/sfx/*.wav
+/studio-library/bgm/bed-*.wav
+
+# Dữ liệu riêng của chủ kênh: KHÔNG đưa lên GitHub
+/studio-library/voices/*
+!/studio-library/voices/README.md
+/studio-library/BRAND_SYSTEM.md
+/studio-library/voice-use.json
+/studio-library/learned/keyframes/
+
+# Khoá bí mật
+.env
+.env.*
+*.pem
+*.key
+
+# Sao lưu khi chạy cap-nhat.cmd
+_cap-nhat-sao-luu/
+
+# Bản công khai: dữ liệu học của từng máy, không đưa lên kho
+/style-library/*
+!/style-library/README.md
+/studio-library/learned/
+/studio-library/LESSONS.md
+**/references/lessons.md
+/upstream.lock.json

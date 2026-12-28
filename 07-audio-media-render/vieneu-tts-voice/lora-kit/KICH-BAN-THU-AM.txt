@@ -1,0 +1,157 @@
+# Kịch bản thu âm để fine-tune LoRA một giọng (VieNeu v3 Turbo) — 150 câu.
+# Mỗi dòng một câu (dòng bắt đầu bằng # bỏ qua). Đọc tự nhiên như khi quay video, giữ đúng chữ và dấu câu.
+# Nhóm A: kể chuyện, chia sẻ thường ngày
+Chào mọi người, hôm nay mình kể một chuyện nhỏ.
+Có một điều mà tôi đã mất gần năm năm mới hiểu được.
+Buổi sáng mình thường uống một ly cà phê rồi mới mở máy.
+Đừng vội, cứ đọc hết video này rồi hãy quyết định.
+Ngày đầu tiên đi làm, mình chẳng biết bắt đầu từ đâu.
+Thật ra chuyện này đơn giản hơn bạn nghĩ rất nhiều.
+Mình đã thử cách đó và kết quả khá bất ngờ.
+Nếu bạn mới bắt đầu, hãy học chậm mà chắc.
+Sai thì sửa, quan trọng là không lặp lại lỗi cũ.
+Cảm ơn bạn đã xem đến đây, hẹn gặp lại ở video sau.
+Trời hôm nay mưa nhẹ, đường phố vắng hơn mọi ngày.
+Mẹ mình hay nói, việc nhỏ làm kỹ thì việc lớn mới thành.
+Mình không phải chuyên gia, chỉ là người đi trước một chút.
+Cuối tuần này, cả nhà mình về quê thăm ông bà.
+Bạn có bao giờ tự hỏi vì sao mình lại chọn con đường này không?
+Thói quen tốt được xây từ những ngày rất bình thường.
+Có những lúc mệt mỏi, mình chỉ muốn tắt điện thoại đi ngủ.
+Hãy viết ra kế hoạch, đừng chỉ giữ nó trong đầu.
+Chiếc xe cũ của bố vẫn chạy tốt sau mười lăm năm.
+Mình xin phép nói thẳng, cách làm đó không hiệu quả.
+Một cuốn sách hay có thể thay đổi cách bạn nhìn mọi thứ.
+Lần sau, mình sẽ chuẩn bị kỹ hơn trước khi lên hình.
+Đôi khi im lặng là câu trả lời tốt nhất.
+Học từ thất bại của người khác rẻ hơn tự mình vấp ngã.
+Mỗi ngày dành ra hai mươi phút để đọc, bạn sẽ thấy khác biệt.
+Đi chậm cũng được, miễn là đừng dừng lại.
+Hôm qua có bạn nhắn tin hỏi mình một câu rất hay.
+Mình sẽ trả lời câu hỏi đó ngay trong video này.
+Bạn nghĩ sao về chuyện này? Hãy để lại bình luận nhé.
+Nói thì dễ, làm mới khó, nhưng không phải là không thể.
+Thành phố về đêm có một vẻ đẹp rất riêng.
+Giữ sức khỏe là khoản đầu tư quan trọng nhất.
+Mình đã ghi lại mọi thứ vào một cuốn sổ nhỏ.
+Quan trọng không phải bạn bắt đầu ở đâu, mà là bạn đi về đâu.
+Hãy kiên nhẫn với chính mình, ai cũng cần thời gian.
+Mình chia sẻ để bạn tham khảo, không phải để bạn làm theo y hệt.
+Có ba điều mình ước biết sớm hơn khi còn hai mươi tuổi.
+Câu chuyện bắt đầu từ một buổi chiều cuối tháng mười.
+Không ai sinh ra đã giỏi, tất cả đều nhờ luyện tập.
+Nếu thấy hữu ích, bạn chia sẻ cho bạn bè cùng xem nhé.
+# Nhóm B: thuật ngữ giao dịch (đọc theo cách bạn vẫn nói trên video)
+Giá đi lên, đỉnh sau cao hơn đỉnh trước.
+Đường trung bình hai mươi phiên đang đỡ giá rất tốt.
+Rồi giá phá vỡ cấu trúc, để lại vùng lệnh lớn.
+Khối lượng giao dịch dồn nhiều nhất ở vùng này.
+Giá quay về hỗ trợ, chỉ số sức mạnh dưới năm mươi.
+Kịch bản mẫu: vào lệnh ở hỗ trợ, cắt lỗ dưới đáy gần nhất.
+Rủi ro mỗi lệnh chỉ nên một đến hai phần trăm tài khoản.
+Cây nến đỏ thủng đáy cũ, phe bán chưa rời đi.
+Giao dịch thế nào khi thị trường đi ngang quá lâu?
+Đặt chốt lời ở đỉnh cũ, cắt lỗ ngay dưới vùng cầu.
+Đường EMA hai mươi cắt lên EMA năm mươi.
+Chỉ báo RSI vượt bảy mươi, cẩn thận vùng quá mua.
+MACD vừa cắt lên đường tín hiệu trên khung bốn giờ.
+Giá lấp khoảng trống giá trị hợp lý rồi bật lên.
+Vùng order block này từng đẩy giá đi rất xa.
+Thanh khoản nằm ngay trên hai đỉnh bằng nhau.
+Phá vỡ giả thường xảy ra trước tin tức lớn.
+Kháng cự cũ, sau khi bị phá, trở thành hỗ trợ mới.
+Đừng đuổi theo giá khi cây nến đã chạy quá xa.
+Xu hướng tăng vẫn còn, miễn là giá giữ trên đáy gần nhất.
+Biên độ dao động hôm nay hẹp hơn hẳn mọi ngày.
+Nến búa xuất hiện ở đáy, phe mua bắt đầu quay lại.
+Tỷ lệ rủi ro trên lợi nhuận tối thiểu là một trên hai.
+Thị trường sideway thì đứng ngoài cũng là một vị thế.
+Breakout có khối lượng lớn đáng tin hơn breakout yếu.
+Volume giảm dần trong nhịp hồi là tín hiệu tốt.
+Đây là ví dụ minh họa, không phải lời khuyên đầu tư.
+Tâm lý quan trọng hơn bất kỳ chỉ báo nào.
+Hãy ghi nhật ký giao dịch sau mỗi lệnh, thắng hay thua đều ghi.
+Khung ngày cho bức tranh lớn, khung giờ để tìm điểm vào.
+Giá đang tích lũy trong một tam giác thu hẹp.
+Mô hình hai đỉnh chỉ hoàn thành khi thủng đường viền cổ.
+Bitcoin vừa chạm lại vùng giá cao nhất của tháng trước.
+Cổ phiếu ngân hàng dẫn dắt thị trường phiên sáng nay.
+Vàng tăng mạnh khi đồng đô la suy yếu.
+Lãi suất là yếu tố mà mọi nhà đầu tư cần theo dõi.
+Không có hệ thống nào thắng mọi lúc.
+Quản lý vốn giúp bạn sống sót qua chuỗi thua.
+Giá chạm dải trên Bollinger rồi quay đầu.
+Phe bán áp đảo từ đầu phiên đến giờ.
+Mình chờ một cây nến xác nhận rồi mới vào.
+Chốt một nửa vị thế ở mục tiêu đầu tiên.
+Dời điểm cắt lỗ về hòa vốn khi giá đi đúng hướng.
+Đỉnh mới không đi kèm khối lượng, cẩn thận phân kỳ.
+Đáy sau thấp hơn đáy trước, xu hướng giảm vẫn tiếp diễn.
+Vùng giá trị cao nằm quanh một trăm mười lăm.
+Điểm kiểm soát khối lượng là nơi giá hay quay về.
+Cấu trúc thị trường đổi chiều khi phá đáy gần nhất.
+Kiên nhẫn chờ giá về vùng của mình, đừng vào vội.
+Một lệnh đẹp là lệnh đúng kế hoạch, dù kết quả thế nào.
+# Nhóm C: số, giá, ngày tháng
+Giá hiện tại là một trăm mười phẩy năm.
+Mục tiêu đầu tiên ở một trăm mười tám phẩy chín.
+Cắt lỗ tại một trăm linh tám phẩy tám.
+Tài khoản mười triệu đồng, mỗi lệnh rủi ro một trăm nghìn.
+Phiên hôm qua tăng hai phẩy ba phần trăm.
+Cổ phiếu này đã tăng gấp đôi trong sáu tháng.
+Giá giảm còn một nửa so với đỉnh năm ngoái.
+Một phần ba vị thế đã được chốt lời.
+Ngày hai mươi bốn tháng mười hai năm hai nghìn không trăm hai mươi sáu.
+Lúc chín giờ mười lăm phút, thị trường mở cửa.
+Chỉ số tăng mười hai điểm, lên một nghìn hai trăm năm mươi điểm.
+Khối lượng đạt ba triệu năm trăm nghìn cổ phiếu.
+Lãi suất giữ nguyên ở mức bốn phẩy năm phần trăm.
+Đồng đô la đổi được hai mươi lăm nghìn bốn trăm đồng.
+Mình mất ba năm và gần năm mươi triệu để học bài học này.
+Tỷ lệ một trên ba nghĩa là rủi ro một, kỳ vọng ba.
+Sau bảy phiên, giá đã hồi lại sáu mươi phần trăm.
+Khung bốn giờ và khung một giờ đang cùng chiều.
+Một triệu rưỡi là con số mình đặt cho tháng đầu.
+Giá vàng lên tám mươi tư triệu một lượng.
+Thứ hai tuần sau có tin lạm phát lúc bảy giờ rưỡi tối.
+Chỉ cần đúng bốn trên mười lệnh vẫn có thể có lãi nếu quản lý tốt.
+Hai trăm năm mươi nghìn là phí cho cả khóa học.
+Tổng cộng mười một bước, mình đi từng bước một.
+Năm hai nghìn hai mươi, thị trường giảm rất sâu rồi hồi mạnh.
+# Nhóm D: câu hỏi, cảm xúc, nhấn mạnh
+Vậy rốt cuộc nên mua hay nên chờ?
+Bạn có chắc là mình đã hiểu đúng chưa?
+Thật không thể tin được, giá chạy đúng như kịch bản!
+Ôi, mình lại quên đặt cắt lỗ rồi.
+Khoan đã, đừng bấm nút vội!
+Tại sao người mới hay thua lỗ ở tháng đầu tiên?
+Bình tĩnh nào, thị trường không chạy đi đâu cả.
+Tuyệt vời, đúng là một phiên giao dịch đáng nhớ!
+Có ai giống mình, từng gồng lỗ cả tuần không?
+Nghe thì hấp dẫn, nhưng hãy tự hỏi rủi ro ở đâu.
+Câu trả lời là: còn tùy vào kế hoạch của bạn.
+Chà, phiên hôm nay biến động mạnh thật đấy.
+Đây mới là điều quan trọng nhất, nhớ kỹ nhé.
+Bạn sẽ làm gì nếu giá thủng đáy ngay sau khi vào lệnh?
+Nói thật, mình cũng từng sợ hãi như bạn.
+Dừng lại một chút, nhìn lại toàn bộ bức tranh.
+Vui thì vui, nhưng đừng quên chốt lời.
+Hỏi nhanh: bạn đang giao dịch khung thời gian nào?
+Thôi được, mình sẽ giải thích lại từ đầu.
+Rất đơn giản, chỉ ba bước thôi!
+# Nhóm E: câu dài, đọc liền mạch
+Khi thị trường đi ngang quá lâu, phần lớn người mới mất kiên nhẫn và vào lệnh bừa, trong khi người có kinh nghiệm lại đứng ngoài chờ một điểm phá vỡ rõ ràng.
+Mình luôn chia vốn thành nhiều phần nhỏ, mỗi lệnh chỉ dùng một phần, để một chuỗi thua không làm mình mất bình tĩnh.
+Trước mỗi phiên, mình xem lại khung ngày, đánh dấu hỗ trợ và kháng cự, rồi mới xuống khung nhỏ để tìm điểm vào.
+Nếu bạn chỉ nhớ một điều từ video này, hãy nhớ rằng bảo toàn vốn luôn quan trọng hơn kiếm lời nhanh.
+Có những ngày thị trường rất xấu, và cách tốt nhất để thắng trong những ngày đó là không giao dịch.
+Bài học lớn nhất của mình không đến từ lệnh thắng đẹp nhất, mà từ lệnh thua đau nhất năm hai nghìn hai mươi hai.
+Mình ghi lại lý do vào lệnh, điểm cắt lỗ, mục tiêu và cảm xúc lúc đó, để cuối tháng nhìn lại xem mình sai ở đâu.
+Đừng so sánh kết quả của mình với người khác trên mạng, vì bạn chỉ thấy phần họ muốn cho bạn thấy.
+Một kế hoạch giao dịch tốt phải trả lời được ba câu hỏi: vào ở đâu, sai thì thoát ở đâu, và đúng thì chốt ở đâu.
+Khi tin tức lớn sắp ra, biên độ có thể giãn rất mạnh, nên mình thường giảm khối lượng hoặc đứng ngoài hẳn.
+Thị trường luôn có cơ hội mới, vì vậy bỏ lỡ một lệnh không phải là chuyện đáng tiếc.
+Mình mất gần năm năm để hiểu rằng kỷ luật mới là thứ tạo ra lợi nhuận, không phải chỉ báo hay phần mềm đắt tiền.
+Nếu giá giữ được trên vùng hỗ trợ này thêm vài phiên, khả năng cao xu hướng tăng sẽ tiếp tục.
+Hãy thử nghiệm mọi chiến lược trên tài khoản nhỏ trước, rồi mới tăng dần khi bạn đã thật sự tự tin.
+Cảm ơn mọi người đã đồng hành cùng kênh suốt thời gian qua, mình sẽ tiếp tục chia sẻ những gì mình học được.

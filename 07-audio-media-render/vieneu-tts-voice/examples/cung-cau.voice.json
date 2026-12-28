@@ -1,0 +1,55 @@
+{
+ "_ghiChu": "Cặp giọng chính của Cung và Cầu (chủ kênh chọn giữ ngày 2026-12-27). Cặp tham khảo, KHÔNG dùng mặc định: Cầu = trộn Adam bựa 0.5 + Minh Đức 0.5, Cung = Thiền Tâm Đức.",
+ "vung": "bac",
+ "tenRieng": [
+  "Cung",
+  "Cầu"
+ ],
+ "nghiCau": 0.1,
+ "voices": {
+  "cau": {
+   "preset": "Hải Đăng",
+   "mauCamXuc": {
+    "vui": "Ôi vui quá, lãi rồi, lãi thật rồi!",
+    "hoảng": "Ối, giá tăng vọt rồi! Nhanh lên, nhanh lên!",
+    "ngạc nhiên": "Ơ, thật thế à? Sao lại thế được?",
+    "bực": "Ơ hay, nói mãi mà chẳng chịu nghe gì cả!",
+    "thì thầm": "Khẽ thôi... đừng để ai nghe thấy nhé...",
+    "buồn": "Thôi... lỗ mất rồi. Buồn quá.",
+    "hỏi": "Thế bây giờ mình làm gì tiếp đây?"
+   },
+   "tamNhan": 1.15,
+   "nhipNghi": 0.7
+  },
+  "cung": {
+   "preset": "Xuân Vĩnh",
+   "mauCamXuc": {
+    "tỉnh bơ": "Ừ. Thế à. Cũng bình thường thôi.",
+    "mỉa": "Ừ, giỏi lắm. Mua đúng đỉnh, không lệch một đồng.",
+    "giải thích": "Khi người cần mua đông hơn người bán... thì giá sẽ lên.",
+    "vui": "Ừ... thế cũng được. Vui là được rồi."
+   },
+   "tamNhan": 0.6,
+   "nhipNghi": 1.5
+  }
+ },
+ "thamKhao": {
+  "cau": {
+   "blend": [
+    {
+     "name": "Adam bựa",
+     "w": 0.5,
+     "codes": true
+    },
+    {
+     "name": "Minh Đức",
+     "w": 0.5
+    }
+   ],
+   "mauGiongToiThieu": 0.7
+  },
+  "cung": {
+   "preset": "Thiền Tâm Đức"
+  }
+ }
+}

@@ -1,0 +1,6 @@
+# Gói Python cho video-skills-suite (install.mjs tự chạy: python -m pip install -r requirements.txt)
+# faster-whisper : khớp giọng từng từ (ms) → sceneBounds (npm run pipe:align)
+# vieneu         : TTS tiếng Việt 48 kHz + clone giọng, bản CPU/ONNX (skill vieneu-tts-voice)
+faster-whisper>=1.1
+# vieneu ghim 3.9.1 (24/12/2026: cùng seed ra y hệt 3.9.0 trên 3 giọng × 3 câu; 3.9.1 chỉ khoá thêm tokenizers<1). Quay lại: vieneu==3.9.0
+vieneu==3.9.1

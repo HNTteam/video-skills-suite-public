@@ -1,0 +1,10 @@
+{
+  "name": "track-04-ffmpeg-media-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Track 4: Fast Cut, Audio Ducking/Mixing, Satori Title Cards & FFmpeg/Mediabunny Export",
+  "scripts": {
+    "mix-export": "node scripts/mix-and-export.mjs"
+  }
+}
