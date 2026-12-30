@@ -12,6 +12,7 @@
  *   - phong cách khác         → StyleDemo: đúng khung hình, bảng màu, độ dài shot, kiểu chuyển cảnh của phong cách
  * File ra: workspace/style-demos/<style-id>.mp4. Demo chỉ để xem nhanh phong cách, không phải bản dựng.
  */
+import { readableInk } from '../tracks/01-remotion-social/src/templates/style-demo/palette.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -32,11 +33,6 @@ if (args.includes('--list') || (!argOf('--style') && !args.includes('--all'))) {
   process.exit(styles.length ? 0 : 1);
 }
 
-const lum = (hex) => {
-  const n = parseInt(String(hex || '#000000').replace('#', ''), 16);
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-};
 const dims = (ar) => (ar === '16:9' ? [1280, 720] : ar === '1:1' ? [960, 960] : ar === '4:5' ? [864, 1080] : [720, 1280]);
 const kindOf = (s) => s.demoKind
   || (s.id === 'editorial-mascot-paper' || s.visualSystem?.layout?.startsWith('4 tầng') ? 'editorial'
@@ -61,7 +57,7 @@ function styleProps(s) {
   const soft = /cross-dissolve|soft|mềm/.test(JSON.stringify([s.motionRules, s.paramHistory]));
   const bg = s.visualSystem?.background || '#F5F0E6';
   const accent = s.visualSystem?.accent || '#C95A2E';
-  const ink = s.visualSystem?.primaryInk || (lum(bg) > 0.35 ? '#1A1917' : '#F4F1EA');
+  const ink = readableInk(bg, s.visualSystem?.primaryInk);
   return {
     width, height, fps: 30, bg, accent, ink, label: s.id,
     transition: fast ? 'cut' : soft ? 'soft' : 'slide',

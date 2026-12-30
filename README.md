@@ -1,4 +1,7 @@
-# Hệ thống Dây chuyền Dựng Video AI Editor Pro (Chuẩn Tiếng Việt — 8 Công đoạn, 15 Bộ phận, ~100 Skill, 10 Hướng Edit)
+# Hệ thống Dây chuyền Dựng Video AI Editor Pro (Chuẩn Tiếng Việt — 8 Công đoạn, 15 Bộ phận, ~100 Skill, 11 Hướng Edit)
+
+[Nguồn GitHub của từng skill và cơ chế cập nhật an toàn](./NGUON-GITHUB.md)
+
 
 ## Dành cho AI Agent
 
@@ -11,7 +14,7 @@
 > - **Sổ tay vận hành chi tiết 15 bộ phận & 8 công đoạn:** [SYSTEM_GUIDE_VI.md](./SYSTEM_GUIDE_VI.md)
 > - **Giao diện làm việc:** Mọi yêu cầu cần xác nhận đều hiển thị dạng **lựa chọn click chuột (`ask_question`)** thay vì hỏi đoạn dài trên chat.
 
-Bộ hệ thống nghiên cứu kịch bản & dựng video tự động đa nền tảng (**Windows / macOS / Linux**) cho AI Agent (**Antigravity, Claude Code, OpenAI Codex, Cursor**), gồm **~100 skill độc lập** chia thành **15 bộ phận** + **10 hướng edit (Tracks)** + **dây chuyền 8 công đoạn**, **không phụ thuộc đường dẫn cố định**, hỗ trợ **bản cố định tại local + tự đồng bộ 10 nguồn GitHub**.
+Bộ hệ thống nghiên cứu kịch bản & dựng video tự động đa nền tảng (**Windows / macOS / Linux**) cho AI Agent (**Antigravity, Claude Code, OpenAI Codex, Cursor**), gồm **~100 skill độc lập** chia thành **15 bộ phận** + **11 hướng edit (Tracks)** + **dây chuyền 8 công đoạn**, **không phụ thuộc đường dẫn cố định**, hỗ trợ **bản cố định tại local + tự đồng bộ 10 nguồn GitHub**.
 
 ```text
 Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talking-Head (09-11) -> Animation & Code Styles (02/03/04/14) -> Video Engine (05/13) -> 3D (06) -> Audio & Export (07)
@@ -37,7 +40,7 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 
 ## Có gì mới ở bản 4.8.1 — sẵn sàng cài từ kho công khai
 
-- **Không tự kéo skill bên thứ ba bản mới nhất nữa** (chưa qua rà): `install` và `pipe:new` / `pipe:run` chỉ kéo khi thêm `--sync`.
+Mặc định kiểm tra nguồn khi cài và khi chạy công việc, tối đa một lần mỗi giờ. Chỉ tài liệu đạt kiểm tra được tự thay. Tắt bằng --no-auto-sync khi cài hoặc dùng --offline cho một lần chạy.
 - **Skill không có giấy phép chia sẻ lại rõ ràng** (`remotion-*`, `motion*`, `hypit`) không nằm trong kho công khai: bộ cài tải đúng commit ghim từ repo gốc
   (`pinned-skills.json`); `--offline` bỏ qua; `doctor` báo thiếu là INFO kèm lệnh tải.
 - **Đủ giấy phép gốc trong từng thư mục** (MIT / Apache-2.0 / OFL) cho skill và font lấy từ nơi khác. Mục "Giấy phép và nguồn bên thứ ba" bên dưới ghi cả giấy phép công ty của Remotion.
@@ -222,15 +225,15 @@ node install.mjs --briefs "./Brief" --delivery "./Exports"
 
 ## Cơ chế 2 lớp: Bản ổn định tại Local + Đồng bộ cập nhật từ GitHub
 
-Toàn bộ **20 đường dẫn GitHub chính chủ** (3 bộ Agent Skills + 17 thư viện/engine) được khai báo tập trung tại `sources.registry.json`, kèm file khóa phiên bản `upstream.lock.json`:
+Các nguồn được khai báo trong sources.registry.json. Phiên bản đã nhận có trong upstream.lock.json.
 
 - **Bản cố định tại local (Local Stable Snapshot):** Luôn sẵn sàng trong thư mục suite, chạy được ngay kể cả khi không có mạng hoặc khi bản mới trên GitHub có thay đổi đột ngột.
-- **Bản đồng bộ từ GitHub (tùy chọn, mặc định TẮT):** Bản mới của tác giả chưa qua rà, nên chỉ kéo về khi chính bạn chạy (hoặc thêm `--sync` khi cài / chạy `pipe:new`, `pipe:run`):
+- **Đồng bộ an toàn** chỉ thay tài liệu đủ điều kiện. Bản ghim, tệp có mã mới, liên kết cần rà hoặc chỉnh sửa riêng trên máy được giữ lại.
 
 ```bash
-npm run skills:sources    # Xem toàn bộ 20 link GitHub chính chủ
+npm run skills:sources    # Xem danh sách nguồn GitHub
 npm run skills:check      # Kiểm tra xem GitHub có bản skill mới hơn bản local không (chỉ đọc)
-npm run skills:sync       # Tự động kéo bản skill mới nhất từ GitHub & cập nhật lại kết nối nền tảng
+npm run skills:sync       # Rà lại nguồn và chỉ nhận thay đổi đủ điều kiện
 npm run deps:check        # Kiểm tra các gói npm của Root & 4 Tracks có bản mới hơn không
 npm run deps:upgrade      # Cập nhật gói npm lên phiên bản tương thích mới nhất
 ```
@@ -249,7 +252,7 @@ Kết quả nằm trong `dist/video-skills-suite-v<phiên-bản>-portable.zip` (
 
 ---
 
-## 10 Hướng Edit (Tracks)
+## 11 Hướng Edit (Tracks)
 
 | Mã Track (`--track`) | Hướng Edit | Bộ công cụ & Skill chính |
 |---|---|---|
@@ -263,6 +266,7 @@ Kết quả nằm trong `dist/video-skills-suite-v<phiên-bản>-portable.zip` (
 | `code-reel-animations` | Reels/Shorts Hoạt hình thuần Code 9:16 | `claude-animation-skills` (15 phong cách: PS2, Sims, Roblox, Vox, Kurzgesagt, Zack D, Dan Koe...) |
 | `editorial-mascot` | Editorial Paper + Chibi Mascot 9:16 | `editorial-mascot-reel` (Remotion) |
 | `trading-chart` | Biểu đồ giao dịch: nến, chứng khoán, crypto, phân tích kỹ thuật | `trading-chart` (Remotion `TradingChartReel` + bộ kiểm tra `trading:check`) |
+| `cartoon-edutainment` | Hoạt hình kể chuyện Na & Mít 9:16 (mặc định) & 16:9 | `cartoon-edutainment` (Remotion) + `rhubarb-lipsync-2d` + `cutout-rig-2d` |
 
 ### Lệnh Dây chuyền 7 Công đoạn (chạy từ thư mục `video-skills-suite`)
 
@@ -284,7 +288,7 @@ npm run skills:hunt -- --project <du-an> --style "<phong cách>"   # Phong cách
 npm run pipe:revise -- --project <du-an> --note "[00:12] ..."     # Khách sửa → tự học → dựng vòng kế tiếp
 npm run library:motion -- --ref <goc.mp4> --video <ban-dung.mp4>  # So chuyển động với gốc (sai số ms, đoạn lệch nhất)
 npm run feedback:list                                             # Xem bài học tự học
-npm run track:list                                                # Xem 10 hướng edit & skill tương ứng
+npm run track:list                                                # Xem 11 hướng edit & skill tương ứng
 npm run media:probe -- <duong-dan-video.mp4>                      # Kiểm tra chuẩn xuất yuv420p
 ```
 

@@ -77,7 +77,12 @@
     "deps:dedupe": "node scripts/deps-dedupe.mjs",
     "render:trading": "npm --prefix tracks/01-remotion-social run render:trading",
     "render:offer": "npm --prefix tracks/01-remotion-social run render:offer --",
-    "render:plot": "npm --prefix tracks/01-remotion-social run render:plot --"
+    "render:plot": "npm --prefix tracks/01-remotion-social run render:plot --",
+    "mascot:setup": "node scripts/setup-rhubarb.mjs",
+    "mascot:pack": "python scripts/mascot-packer.py",
+    "mascot:lipsync": "node scripts/lipsync-vi.mjs",
+    "render:cartoon": "npm --prefix tracks/01-remotion-social run render:cartoon --",
+    "render:cartoon:16x9": "npm --prefix tracks/01-remotion-social run render:cartoon:16x9 --"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

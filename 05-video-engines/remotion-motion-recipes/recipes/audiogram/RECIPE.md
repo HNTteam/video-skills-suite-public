@@ -99,7 +99,7 @@ Make the clip **playable on mute and on sound**: the waveform + captions must te
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
+> Tile your stills (same height) with `ffmpeg -i f-hook.png -i f-mid.png -i f-end.png -filter_complex hstack=inputs=3 sheet.png`, then check the encode (size, fps, pixel format) with `npm run media:probe -- out.mp4` from `video-skills-suite`.
 
 This is HEAVY tier: the deliverable is a real **MP4** (audio muxed in), and the waveform must be *data-driven* — its shape at any frame must match the audio at that time. Verify a few frames as stills before paying for the full encode.
 

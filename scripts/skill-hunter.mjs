@@ -20,6 +20,7 @@
  * Token: dùng GITHUB_TOKEN / GH_TOKEN nếu có (hoặc `gh auth token`), không có thì gọi ẩn danh (giới hạn ~10 lượt tìm/phút).
  * An toàn: KHÔNG BAO GIỜ chạy file tải về. Mã thực thi bị cách ly ở 15-community-styles/_quarantine/<ten>/ và không được nối vào agent.
  */
+import {inspect,inside} from './lib/safe-github.mjs';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -185,8 +186,10 @@ class RateLimitError extends Error {}
 
 async function gh(url, { raw = false } = {}) {
   const headers = { 'User-Agent': 'video-skills-suite-skill-hunter', Accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json' };
-  if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
-  const res = await fetch(url, { headers });
+  const host=new URL(url);
+  if(host.protocol!=='https:'||!['api.github.com','raw.githubusercontent.com'].includes(host.host))throw Error('Nguồn không hợp lệ');
+  if (TOKEN && host.host==='api.github.com') headers.Authorization = `Bearer ${TOKEN}`;
+  const res = await fetch(url, { headers,redirect:'error',signal:AbortSignal.timeout(20000) });
   if (res.status === 403 || res.status === 429) {
     const reset = Number(res.headers.get('x-ratelimit-reset') || 0);
     const when = reset ? new Date(reset * 1000).toLocaleTimeString() : 'vài phút nữa';
@@ -503,7 +506,7 @@ async function adopt() {
       if (kind !== 'asset') {
         for (const fl of scanText(buf.toString('utf8'))) flags.push({ file: rel, ...fl, inQuarantine: kind === 'quarantine' });
       }
-      const target = kind === 'quarantine' ? path.join(staging, '__q', rel) : path.join(staging, 'skill', rel);
+      const target = inside(staging,(kind === 'quarantine' ? '__q/' : 'skill/') + rel);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, buf);
       if (kind === 'quarantine') quarantined.push(rel);
@@ -551,6 +554,7 @@ async function adopt() {
   fs.writeFileSync(skillMdPath, md, 'utf8');
 
   fs.mkdirSync(communityDir, { recursive: true });
+  inspect(path.join(staging, 'skill'));
   fs.renameSync(path.join(staging, 'skill'), destDir);
   if (fs.existsSync(path.join(staging, '__q'))) {
     fs.mkdirSync(quarantineRoot, { recursive: true });

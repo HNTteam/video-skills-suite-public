@@ -84,18 +84,6 @@ def main():
             "   Chay lenh nay:\n"
             "       pip install numpy"))
 
-    # 3) onnxruntime
-    try:
-        onnxruntime = quiet_import("onnxruntime")
-        row("OK", "onnxruntime", onnxruntime.__version__)
-    except ImportError:
-        row("THIEU", "onnxruntime", "chua cai")
-        missing.append((
-            "Chua cai thu vien onnxruntime (de chay model nhan dien mat)",
-            "   Chay lenh nay:\n"
-            "       pip install onnxruntime\n"
-            "   Ban CPU nay du dung, khong can card do hoa."))
-
     # 3b) --resources: skill nay KHONG bat buoc co, nhung neu nguoi dung da dua
     # thi phai noi ro no co dung duoc hay khong - khong duoc im lang bo qua.
     res_note = None
@@ -136,6 +124,19 @@ def main():
 
     # 4) model det_10g.onnx
     model, source, tried = F.find_model(a.resources)
+    if model and not model.lower().endswith(".xml"):
+        # 3) onnxruntime
+        try:
+            onnxruntime = quiet_import("onnxruntime")
+            row("OK", "onnxruntime", onnxruntime.__version__)
+        except ImportError:
+            row("THIEU", "onnxruntime", "chua cai")
+            missing.append((
+                "Chua cai thu vien onnxruntime (de chay model nhan dien mat)",
+                "   Chay lenh nay:\n"
+                "       pip install onnxruntime\n"
+                "   Ban CPU nay du dung, khong can card do hoa."))
+
     if model:
         size_mb = os.path.getsize(model) / 1e6
         row("OK", "model mat", "%s (%.1f MB) - nguon: %s"

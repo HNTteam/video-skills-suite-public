@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "base": "c1a7b1970faf74ff",
+  "skillsUpstream": {
+    "remotion-skills": {
+      "repo": "https://github.com/remotion-dev/skills",
+      "commit": "f5a5c35113cc558a1cadb5c2c1201adbdba368e3"
+    },
+    "motion-ai-kit": {
+      "repo": "https://github.com/motiondivision/ai-kit",
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6"
+    },
+    "gsap-skills": {
+      "repo": "https://github.com/greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760"
+    },
+    "rea-video": {
+      "repo": "https://github.com/JuneYaooo/rea-video",
+      "commit": "fc2879f92e7392311aa312bbba2fe5c1a7c30362"
+    },
+    "ytb-research-skills": {
+      "repo": "https://github.com/Mohcen56/ytb-research-skills",
+      "commit": "5eff6f2b9dfe09455c89cf42677b9f7473662240"
+    },
+    "ytb-edit-kit": {
+      "repo": "https://github.com/Mohcen56/ytb-edit-kit",
+      "commit": "f9e2cc67632f16fb48a06de957427c2f9711c09d"
+    },
+    "claude-animation-skills": {
+      "repo": "https://github.com/artemnovitckii/claude-animation-skills",
+      "commit": "e225238a715e5533c0c8f1579eb159a2b849760a"
+    },
+    "hypit": {
+      "repo": "https://github.com/hypit-ai/hypit",
+      "commit": "11ddf34c5a5f20cc17e82e9277fc879d2c371fd3"
+    },
+    "mattpocock-skills": {
+      "repo": "https://github.com/mattpocock/skills",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194"
+    },
+    "reanimate": {
+      "repo": "https://github.com/niazmorshed2007/reanimate",
+      "commit": "3f7a55a2986a84ca2173e86ee9127eefe31d046d"
+    }
+  }
+}

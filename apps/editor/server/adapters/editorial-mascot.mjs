@@ -80,6 +80,10 @@ export const editorialMascot = {
       // khớp kiểu phụ đề của template (CartoonReel): BVP 74px, viền 16px #0B0F1A, từ đang đọc #FFD23F
       capStyle = { ...capStyle, font: 'BVP', size: 74, weight: 400, color: '#ffffff', active: '#FFD23F', stroke: '#0B0F1A', strokeWidth: 16, y: 0.793 };
     }
+    // CartoonReel safeZone uses a top coordinate. The timeline stores the line centre.
+    if (config.safeZone && config.scenes.every(s => s.stage?.type === 'cartoon')) {
+      capStyle = { ...capStyle, size: 70, marginX: 135, wordGap: 20 / 70, y: (1364 + 70 * 0.6) / 1920 };
+    }
     // 2) cảnh + 3) phụ đề
     const logic = await engineLogic(info.engine);
     let from = 0;

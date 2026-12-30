@@ -7,10 +7,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SHOTS, CAPTIONS, DURATION, FADES } from './shots.js';
 
-const W = 720, H = 1280;
+const factor = window.__previewScale === .5 ? .5 : 1;
+const W = 720 * factor, H = 1280 * factor;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(1);
 renderer.setSize(W, H);
+renderer.domElement.style.width = '720px';
+renderer.domElement.style.height = '1280px';
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
@@ -69,7 +72,7 @@ export function makeStage({ shadowSize = 3, sunDir = [-3, 6, 4], sun = 2.3 } = {
   const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x7f93ad, 0.75); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xfff3e6, sun);
   key.position.set(...sunDir); key.castShadow = true;
-  key.shadow.mapSize.set(1536, 1536);
+  key.shadow.mapSize.set(1536 * factor, 1536 * factor);
   const c = key.shadow.camera; c.left = c.bottom = -shadowSize; c.right = c.top = shadowSize; c.near = 0.5; c.far = 30;
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
   scene.add(key, key.target);
@@ -79,7 +82,7 @@ export function makeStage({ shadowSize = 3, sunDir = [-3, 6, 4], sun = 2.3 } = {
 }
 
 // ---------- post ----------
-const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const rt = new THREE.WebGLRenderTarget(W, H, { samples: factor === 1 ? 4 : 0, type: THREE.HalfFloatType });
 const composer = new EffectComposer(renderer, rt);
 const dummyScene = new THREE.Scene(), dummyCam = new THREE.PerspectiveCamera();
 const renderPass = new RenderPass(dummyScene, dummyCam);

@@ -90,7 +90,7 @@ if (reduce) dl.addEventListener("load", () => dl.setFrame(dl.totalFrames - 1));
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `scripts/seek-shot.sh anim.html 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `scripts/contact-sheet.sh sheet.png frame-*.png` tiles them for one-glance review. See `scripts/README.md`.
+> Open the `?t=N` harness at each moment (for example 0, 1.5 and 3) and screenshot it as `frame-1.png`, `frame-2.png`, `frame-3.png`, then tile them for one-glance review: `ffmpeg -i frame-1.png -i frame-2.png -i frame-3.png -filter_complex hstack=inputs=3 sheet.png`.
 
 Logo animation spans web/SVG/Lottie, video, and app splash. **For web/SVG/Lottie delivery use this standalone-HTML loop; for a video logo sting, render via the remotion-video verify loop instead.**
 

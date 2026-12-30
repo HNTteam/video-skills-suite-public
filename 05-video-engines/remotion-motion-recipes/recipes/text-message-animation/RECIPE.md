@@ -178,7 +178,7 @@ Run the live conversation in the band between the header and the compose bar. La
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
+> Tile your stills (same height) with `ffmpeg -i f-hook.png -i f-mid.png -i f-end.png -filter_complex hstack=inputs=3 sheet.png`, then check the encode (size, fps, pixel format) with `npm run media:probe -- out.mp4` from `video-skills-suite`.
 
 Ships as a Remotion composition (`<Composition>` + zod `schema` + `defaultProps`) whose props are the messages array. Every bubble entrance, typing pulse, scroll offset, and sound cue is frame-driven off `useCurrentFrame()` — never `Date.now()` / `Math.random()` / CSS-animation timers — so any frame renders identically headless. Deliverable = `out/*.mp4` + the project (re-render with a new script). 9:16 vertical (1080×1920) is the default. Duration is data-dependent, so compute `durationInFrames` in `calculateMetadata` from the timeline cursor, never by hand.
 

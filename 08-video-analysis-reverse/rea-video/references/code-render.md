@@ -9,18 +9,9 @@
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML 视频框架，写 HTML / CSS 动画渲染成 MP4 | 免费（Apache-2.0），本地渲染，需要 Node.js 22 以上；它的 Studio 应用另有付费套餐，只重做代码类镜头用不到 |
 | [Remotion](https://www.remotion.dev) | 用 React 组件写视频，逐帧渲染成 MP4 | 个人和小团队免费，公司使用要买许可；需要 Node.js |
 
-## 怎么装
+## Cài đặt
 
-HyperFrames，Claude Code 里：
-
-```bash
-claude plugin marketplace add heygen-com/hyperframes
-claude plugin install hyperframes@hyperframes
-```
-
-其他编程助手（Codex、Cursor 等）运行一次 `npx hyperframes skills update`。装完以后按它的 skill 让助手写视频。
-
-Remotion：`npx create-video@latest` 建一个工程，让助手在里面写。
+Dùng Remotion hoặc HyperFrames đã được kiểm tra trong dự án. Không tự tải bản mới nhất, thêm chợ plugin hoặc chạy trình cài bên ngoài.
 
 ## 给它什么
 

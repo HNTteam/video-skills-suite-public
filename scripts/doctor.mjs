@@ -42,7 +42,7 @@ const pyCheck = checkCmd(pythonBin, ['--version']);
 const py3Check = pyCheck.ok ? pyCheck : checkCmd('python3', ['--version']);
 console.log(`  ${py3Check.ok ? 'OK  ' : 'INFO'} python   -> ${py3Check.info}`);
 const reaCheck = checkCmd('rea-video', ['--help']);
-console.log(`  ${reaCheck.ok ? 'OK  ' : 'INFO'} rea-video -> ${reaCheck.ok ? 'installed' : 'not installed (optional: pip install git+https://github.com/JuneYaooo/rea-video.git)'}`);
+console.log(`  ${reaCheck.ok ? 'OK  ' : 'INFO'} rea-video -> ${reaCheck.ok ? 'installed' : 'not installed (optional: node install.mjs --with-rea-video)'}`);
 
 const pyBin = pyCheck.ok ? pythonBin : 'python3';
 const fw = spawnSync(pyBin, ['-c', 'import faster_whisper'], { encoding: 'utf8' });

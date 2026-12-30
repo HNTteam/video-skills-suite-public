@@ -1,6 +1,6 @@
 ---
 name: face-zoom-highlight
-description: Zoom/punch-in bám đúng vùng MẶT diễn giả trong video talking-head, và báo SAFE ZONE đo được để skill khác đặt overlay không đè lên mặt. Input là 1 video có người nói (--video) + nơi lưu kết quả (--out); output là video đã có các cú punch-in mượt (ramp vào/giữ/ramp ra), kèm track.json (vị trí mặt theo thời gian) và plan.json (từng đoạn punch, zoom, tâm, khung crop). Vị trí mặt luôn ĐO bằng model det_10g.onnx trên frame thật, không bao giờ giả định mặt ở giữa khung. Trigger '/face-zoom-highlight', hoặc các câu như 'zoom vào mặt cho video này', 'thêm punch-in vào mấy chỗ nhấn mạnh', 'video phẳng quá, đẩy máy vào gần mặt', 'cho tôi biết chỗ nào đặt chữ mà không đè lên mặt', 'đo hộp mặt để đặt overlay'.
+description: Zoom/punch-in bám đúng vùng MẶT diễn giả trong video talking-head, và báo SAFE ZONE đo được để skill khác đặt overlay không đè lên mặt. Input là 1 video có người nói (--video) + nơi lưu kết quả (--out); output là video đã có các cú punch-in mượt (ramp vào/giữ/ramp ra), kèm track.json (vị trí mặt theo thời gian) và plan.json (từng đoạn punch, zoom, tâm, khung crop). Vị trí mặt luôn ĐO trên frame thật bằng det_10g.onnx hoặc OpenCV, không bao giờ giả định mặt ở giữa khung. Trigger '/face-zoom-highlight', hoặc các câu như 'zoom vào mặt cho video này', 'thêm punch-in vào mấy chỗ nhấn mạnh', 'video phẳng quá, đẩy máy vào gần mặt', 'cho tôi biết chỗ nào đặt chữ mà không đè lên mặt', 'đo hộp mặt để đặt overlay'.
 ---
 
 # face-zoom-highlight
@@ -10,7 +10,7 @@ Zoom (punch-in) mượt bám đúng mặt người nói ở các chỗ nhấn m�
 ## Cần có
 
 - ffmpeg, ffprobe, Python 3.8+, `pip install numpy onnxruntime`.
-- Model `det_10g.onnx` (InsightFace, gói buffalo_l) bộ này không kèm. Tự tải, đặt vào `<thư-mục>/models/` rồi gọi `--resources "<thư-mục>"`, hoặc đặt biến `FACE_MODEL_ONNX` trỏ tới file.
+- Nếu thiếu mô hình ONNX, bộ đo dùng OpenCV Haar có sẵn trong Python hoặc môi trường rea-video-env. Chạy preflight để kiểm tra khả năng nhận diện mặt chính diện. Nếu dùng `det_10g.onnx` (InsightFace, gói buffalo_l), đặt vào `<thư-mục>/models/` rồi gọi `--resources "<thư-mục>"`, hoặc đặt biến `FACE_MODEL_ONNX` trỏ tới file.
   - Nguồn: gói `buffalo_l` của InsightFace (tự tải khi chạy `FaceAnalysis(name='buffalo_l')`, hoặc trang model-zoo của InsightFace trên GitHub). File det_10g.onnx ≈ 16,9 MB; cả gói buffalo_l ≈ 326 MB.
   - **Giấy phép:** mã InsightFace là MIT, nhưng model huấn luyện sẵn (kể cả buffalo_l) chỉ cho **nghiên cứu phi thương mại**. Dùng cho video kinh doanh thì phải xin giấy phép thương mại từ InsightFace. Agent KHÔNG tự tải model — người dùng tự quyết.
 - Thiếu model: `preflight.py` / `track.py` dừng (exit 1) và in cách lấy file; không có bước nào tự đoán vị trí mặt. `apply.py` từ chối kế hoạch zoom không có `track.json` đo thật (vd plan viết tay) — chỉ chạy khi thêm `--allow-unmeasured` (zoom giữa khung, in CẢNH BÁO); Xưởng Dựng cũng ghi rõ "không đo mặt" trên giao diện.

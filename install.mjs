@@ -17,7 +17,7 @@
  *   --content <rel-or-abs>  Custom content folder path
  *   --delivery <rel-or-abs> Custom final output/delivery folder path
  *   --offline               Không lên mạng lấy skill: bỏ tải skill ghim còn thiếu (pinned-skills.json) và bỏ sync
- *   --sync                  Kéo bản MỚI NHẤT của skill bên thứ ba từ GitHub (chưa qua rà; mặc định TẮT)
+ *   --sync                  Kiểm tra ngay, vẫn phải qua kiểm tra bảo mật. --no-auto-sync để tắt.
  *   --skip-npm              Skip npm install steps (wire skills & configs only)
  *   --skip-system           Bỏ qua bước tự cài phụ thuộc hệ thống (ffmpeg/ffprobe, Python, pip requirements.txt)
  *   --skip-python           Chỉ cài ffmpeg, bỏ qua Python + pip
@@ -32,6 +32,7 @@
  *   Windows : install.cmd   (hoặc: node D:\\path\\video-skills-suite\\install.mjs)
  *   macOS/Linux: ./install.sh
  */
+import {installPartner} from './scripts/lib/safe-github.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -105,27 +106,28 @@ const selectedTracks = tracksArg === 'all'
     ? []
     : tracksArg.split(',').map((s) => s.trim()).filter((id) => baseConfig.tracks[id]);
 
-const skipNpm = hasFlag('--skip-npm');
+const skipNpm = hasFlag('--skip-npm') || hasFlag('--offline');
 const skipSystem = hasFlag('--skip-system');
 const assumeYes = hasFlag('--yes') || hasFlag('-y');
 const offline = hasFlag('--no-sync') || hasFlag('--offline');
-const noSync = offline || !hasFlag('--sync');
+const savedSync = (()=>{try{return JSON.parse(fs.readFileSync(path.join(suiteRoot,'workspace.local.json'),'utf8')).autoSync}catch{return true}})();
+const autoSync = !hasFlag('--no-auto-sync') && (hasFlag('--auto-sync') || savedSync!==false);
+const noSync = offline || (!autoSync && !hasFlag('--sync'));
 
 if (!offline) {
   console.log('[0/5] Tải skill bên thứ ba còn thiếu, đúng commit ghim (pinned-skills.json; thêm --offline để bỏ qua)...');
   const fp = spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'fetch-pinned-skills.mjs')], { stdio: 'inherit' });
   if (fp.status !== 0) console.warn('Cảnh báo: chưa tải đủ skill ghim — các skill khác vẫn dùng được.\n');
-  // Chỉ báo repo gốc có bản mới hơn ghim hay không (không tải gì; lỗi mạng thì bỏ qua).
-  if (noSync) spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'skill-pins.mjs'), '--quiet'], { stdio: 'inherit', timeout: 120000 });
+
 }
 
 if (!noSync) {
-  console.log('[0/5] --sync: kéo bản skill mới nhất từ GitHub (chưa qua rà)...\n');
-  const syncRes = spawnSync('node', [path.join(suiteRoot, 'scripts', 'sync-upstream.mjs'), 'sync'], {
+  console.log('[0/5] Kiểm tra nguồn và quét bản cập nhật GitHub...\n');
+  const syncRes = spawnSync('node', [path.join(suiteRoot, 'scripts', 'sync-upstream.mjs'), hasFlag('--sync')?'sync':'auto', '--installing'], {
     stdio: 'inherit',
   });
   if (syncRes.status !== 0) {
-    console.warn('Cảnh báo: Không kết nối được GitHub — tự động dùng bản ổn định local.\n');
+    console.warn('Cảnh báo: Có nguồn chưa cập nhật, xem thông báo ở trên. Giữ bản đang dùng.\n');
   }
 }
 
@@ -134,7 +136,7 @@ const prevLocalPath = path.join(suiteRoot, 'workspace.local.json');
 let prevLocal = {};
 try { prevLocal = fs.existsSync(prevLocalPath) ? JSON.parse(fs.readFileSync(prevLocalPath, 'utf8')) : {}; } catch { prevLocal = {}; }
 let sysDeps = { binPaths: prevLocal.binPaths || [], pythonBin: prevLocal.pythonBin || null };
-if (skipSystem) {
+if (skipSystem || hasFlag('--offline')) {
   console.log('[0b/5] Bỏ qua tự cài phụ thuộc hệ thống (--skip-system) — giữ đường dẫn công cụ đã ghi trước đó.\n');
 } else {
   console.log('[0b/5] Kiểm tra & tự cài phụ thuộc hệ thống (ffmpeg/ffprobe, Python, faster-whisper, vieneu)...');
@@ -156,7 +158,7 @@ if (skipSystem) {
 }
 
 // Phụ thuộc TUỲ CHỌN (không nằm trong cài mặc định — tải nặng, chỉ chạy khi người dùng bật cờ)
-if (hasFlag('--with-anim-kit')) {
+if (!hasFlag('--offline') && hasFlag('--with-anim-kit')) {
   const kitDir = path.join(suiteRoot, 'kit');
   console.log('[0c/5] Cài phụ thuộc kit/ cho 15 skill anim-* ...');
   if (!fs.existsSync(path.join(kitDir, 'anim.py'))) {
@@ -169,7 +171,7 @@ if (hasFlag('--with-anim-kit')) {
   }
   console.log('');
 }
-if (hasFlag('--with-web-capture')) {
+if (!hasFlag('--offline') && hasFlag('--with-web-capture')) {
   console.log('[0d/5] Cài phụ thuộc quay web (reanimate) ...');
   const r = spawnSync('node', [path.join(suiteRoot, 'scripts', 'web-capture.mjs'), 'setup'], { stdio: 'inherit' });
   console.log(r.status === 0 ? '' : '  WARN web-capture setup lỗi (cần Bun: winget install Oven-sh.Bun) — chạy lại: npm run web:setup\n');
@@ -223,6 +225,7 @@ const localConfig = {
   workspaceRoot: relPosix(suiteRoot, workspaceRoot),
   platforms,
   selectedTracks,
+  autoSync,
   workspacePaths,
   binPaths: sysDeps.binPaths || [],
   ...(sysDeps.pythonBin ? { pythonBin: sysDeps.pythonBin } : {}),
@@ -312,7 +315,7 @@ alwaysApply: true
 Khi xử lý mọi yêu cầu nghiên cứu kịch bản, dựng video, hoạt hình, 3D, âm thanh hoặc FFmpeg trong workspace này:
 1. Luôn giao tiếp, lập kế hoạch và báo cáo tiến độ bằng **Tiếng Việt thống nhất**.
 2. Đọc \`AGENTS.md\` ở thư mục gốc và sổ tay vận hành \`${guidePath}\`.
-3. Kích hoạt \`${routerPath}\` trước tiên, chọn đúng 1 trong 9 hướng edit trong \`${suiteRelFromWorkspace === '.' ? 'pipeline.config.json' : `${suiteRelFromWorkspace}/pipeline.config.json`}\` và chỉ nạp các skill thuộc hướng đó.
+3. Kích hoạt \`${routerPath}\` trước tiên, chọn đúng 1 trong 11 hướng edit trong \`${suiteRelFromWorkspace === '.' ? 'pipeline.config.json' : `${suiteRelFromWorkspace}/pipeline.config.json`}\` và chỉ nạp các skill thuộc hướng đó.
 `;
   fs.writeFileSync(path.join(cursorRulesDir, 'video-pipeline.mdc'), mdc, 'utf8');
   console.log('  OK  Cursor -> .cursor/rules/video-pipeline.mdc');
@@ -342,7 +345,7 @@ const agentsMd = `# Quy tắc Vận hành Hệ thống Dựng Video (Chuẩn Ti�
 - **Master Prompt khởi chạy nhanh công việc:** \`${masterPromptRel}\`
 - **Ngôn ngữ thống nhất:** AI Agent luôn lập kế hoạch, đặt mô tả công đoạn, phân tích và phản hồi bằng **Tiếng Việt thống nhất** (giữ nguyên tên kỹ thuật, lệnh CLI, đường dẫn file).
 - **Giao diện hỏi–đáp dạng Click chuột (Bắt buộc):** Mọi câu hỏi cần người dùng chọn/xác nhận (chọn Hướng Edit, Phong cách, Tỉ lệ khung hình, Chế độ bù nguyên liệu, Duyệt Demo v1/v2) **bắt buộc dùng công cụ câu hỏi lựa chọn click chuột (\`ask_question\` / \`AskUserQuestion\`)** kèm phương án đề xuất ở đầu — không viết đoạn câu hỏi dài trên khung chat.
-- **Skill bên thứ ba:** dùng bản đã ghim trong kho (và \`pinned-skills.json\`). Không tự kéo bản mới; chỉ khi người dùng thêm \`--sync\` (cài đặt hoặc \`pipe:new\` / \`pipe:run\`) hoặc chạy \`skills:sync\`.
+- **Skill bên thứ ba:** Kiểm tra GitHub khi cài, khi tạo dự án và chạy dựng, tối đa một lần mỗi giờ. Chỉ nhận tài liệu đủ điều kiện sau khi quét. Dùng --offline để bỏ qua.
 - **Thư mục trung tâm điều phối quy trình dựng video:** ${suiteLabel}.
 
 ## Bản đồ thư mục của Workspace này
@@ -357,7 +360,7 @@ const agentsMd = `# Quy tắc Vận hành Hệ thống Dựng Video (Chuẩn Ti�
 
 1. **Đọc Brief & Chọn Hướng Edit (Track):**
    - Kiểm tra nguyên liệu/brief trong \`${briefsRelFromWorkspace}\` và \`${contentRelFromWorkspace}\` (nếu có).
-   - Xác định đúng **1 trong 9 hướng edit** trong \`${configRel}\`:
+   - Xác định đúng **1 trong 11 hướng edit** trong \`${configRel}\`:
      - \`remotion-social\`: Video Social/Shorts/Promo/UI/Captions (Remotion + Motion + GSAP + Lottie/Rive)
      - \`motion-canvas-tech\`: Video giải thích kỹ thuật, sơ đồ, code (Motion Canvas)
      - \`3d-cinematic\`: Video 3D Product Reveal, vật lý, hậu kỳ (Remotion + Three.js + R3F + Drei + Rapier + Postprocessing)
@@ -367,6 +370,8 @@ const agentsMd = `# Quy tắc Vận hành Hệ thống Dựng Video (Chuẩn Ti�
      - \`youtube-hyperframes\`: Nghiên cứu kênh/hook/kịch bản (\`ytb-research-skills\`) + dựng video từ voiceover theo Design System bằng HyperFrames (\`ytb-edit-kit\`)
      - \`code-reel-animations\`: Dựng Reels/Shorts 9:16 hoạt hình thuần code không cần footage theo 15 phong cách viral (\`claude-animation-skills\`)
      - \`editorial-mascot\`: Mẫu sẵn Editorial Paper + Chibi Mascot 9:16 (nền kem \`#F5F0E6\`, Serif+Italic cam đất, 4 tầng, 5 loại thẻ, sub karaoke theo từng từ, mascot khớp xương 13 pose có nhép miệng + SFX/nhạc tự động)
+     - \`trading-chart\`: Trading Chart (biểu đồ nến/chứng khoán/crypto, chữ bám đúng từ trong lời, người nói thật ở góc)
+     - \`cartoon-edutainment\`: Hoạt hình kể chuyện **9:16 Reels/TikTok (mặc định chuẩn Safe Zone)** & **16:9 YouTube** kiểu hai nhân vật đối thoại 100% tự động với Mascot Na & Mít (\`mascot:pack\` + \`mascot:lipsync\` + \`render:cartoon\` / \`render:cartoon:16x9\`)
    - Có video gốc cần làm giống → đọc thêm skill \`reference-clone\` (clone nhịp/màu/âm/bố cục, so sánh \`library:compare\` + \`library:motion\` trước khi gửi duyệt; \`pipe:demo\` tự chạy cả hai khi dự án có video gốc).
    - Mọi hướng có render → đọc thêm skill \`auto-sound-design\` (SFX theo sự kiện hình + nhạc duck dưới giọng + master -14 LUFS).
    - Phong cách video mẫu CHƯA có trong bộ skill → skill \`skill-hunter\`: \`${suitePrefixCmd} run skills:hunt -- --project <ten-du-an> --style "<mô tả phong cách>"\` (đã có → dùng luôn; chưa có → tìm trên GitHub công khai → hiện danh sách ứng viên → người dùng XÁC NHẬN từng skill → \`skills:adopt\`).
@@ -431,17 +436,19 @@ if (skipNpm) {
 
   for (const target of installTargets) {
     console.log(`  -> Installing ${target.label} (${target.dir})...`);
-    // Có package-lock.json mà chưa có node_modules (cài mới) → npm ci: cài đúng bản khoá, không ghi lại file khoá.
+    // Cài mới dùng npm ci. Không chạy script do gói npm khai báo.
     // Đã có node_modules (cập nhật) → npm install; nếu npm vẫn viết lại file khoá thì trả nguyên bản của kho,
     // để git status sạch và `git pull` / cap-nhat không bị chặn.
     const lockFile = path.join(target.dir, 'package-lock.json');
     const lockBefore = fs.existsSync(lockFile) ? fs.readFileSync(lockFile) : null;
     const useCi = Boolean(lockBefore) && !fs.existsSync(path.join(target.dir, 'node_modules'));
-    let res = spawnCmd('npm', ['--prefix', target.dir, useCi ? 'ci' : 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
-    if (useCi && res.status !== 0) {
-      console.log(`  (npm ci không khớp file khoá của ${target.label} — chạy npm install)`);
-      res = spawnCmd('npm', ['--prefix', target.dir, 'install', '--no-audit', '--no-fund'], { stdio: 'inherit' });
+    if (!lockBefore) throw Error('Thiếu package-lock.json của '+target.label);
+    const packages=JSON.parse(lockBefore.toString('utf8')).packages;
+    for(const [key,dep] of Object.entries(packages)) {
+      if(!key)continue;
+      if(!dep.resolved?.startsWith('https://registry.npmjs.org/') || !/^sha(256|384|512)-/.test(dep.integrity||'')) throw Error('Phụ thuộc ngoài nguồn hoặc thiếu mã kiểm tra: '+key);
     }
+    const res = spawnCmd('npm', ['--prefix',target.dir,useCi?'ci':'install','--no-audit','--no-fund','--ignore-scripts','--registry=https://registry.npmjs.org/'],{stdio:'inherit'});
     if (lockBefore && fs.existsSync(lockFile) && !fs.readFileSync(lockFile).equals(lockBefore)) {
       fs.writeFileSync(lockFile, lockBefore);
       console.log(`  (giữ nguyên package-lock.json của ${target.label} như trong kho)`);
@@ -464,12 +471,28 @@ if (!fs.existsSync(path.join(suiteRoot, 'studio-library', 'bgm', 'bed-lofi-90bpm
   spawnSync('node', [path.join(suiteRoot, 'scripts', 'sfx-synth.mjs')], { stdio: 'inherit' });
 }
 
+// 5b2. Tự động đóng gói kho Mascot Reference (V3.0, V3.1 và mọi ảnh mascot mới thêm) — incremental, không chặn cài nếu chưa có thư mục Ref
+const mascotPacker = path.join(suiteRoot, 'scripts', 'mascot-packer.py');
+if (fs.existsSync(mascotPacker)) {
+  console.log('  -> Tự động đồng bộ kho Mascot Reference (mascot:pack)...');
+  const pyBin = sysDeps.pythonBin || 'python';
+  const mp = spawnSync(pyBin, [mascotPacker], { stdio: 'inherit' });
+  if (mp.status !== 0) {
+    console.warn('  WARN Chưa đồng bộ được kho Mascot (chưa có thư mục Ref hoặc thiếu Pillow/numpy) — bỏ qua.');
+  }
+}
+if (!offline && !skipSystem && fs.existsSync(path.join(suiteRoot, 'scripts', 'setup-rhubarb.mjs'))) {
+  console.log('  -> Kiểm tra / cài đặt Rhubarb Lip-Sync CLI (mascot:setup)...');
+  const rhubarb = spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'setup-rhubarb.mjs')], { stdio: 'inherit' });
+  if(rhubarb.status!==0)console.warn('Chưa cài được Rhubarb, xem thông báo kiểm tra phía trên.');
+}
+
 // 5c. --with-content: bộ Content Creator nằm cạnh bộ này (không gọi ngược --with-edit, nên không lặp).
 const CONTENT_REPO = 'https://github.com/HNTteam/content-creator-suite-public.git';
 const CONTENT_PKG = 'hct-content-creator-suite';
 const isContent = (d) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).name === CONTENT_PKG; } catch { return false; } };
 let contentFailed = false;
-if (hasFlag('--with-content')) {
+if (hasFlag('--with-content') && !offline) {
   console.log('\n[5c] Bộ Content Creator (--with-content)...');
   const parent = path.dirname(suiteRoot);
   const fromPointer = readPointer().content;
@@ -491,9 +514,10 @@ if (hasFlag('--with-content')) {
       contentFailed = true;
     } else {
       console.log(`  Tải ${CONTENT_REPO} -> ${contentDir}`);
-      const c = spawnSync('git', ['clone', '-c', 'core.longpaths=true', CONTENT_REPO, contentDir], { stdio: 'inherit' });
-      if (c.status !== 0) { console.log('  LỖI: không tải được bộ Content (mạng?).'); contentFailed = true; }
-      else contentFailed = spawnSync(process.execPath, [path.join(contentDir, 'install.mjs'), '--offline', ...(skipSystem ? ['--skip-system'] : [])], { cwd: contentDir, stdio: 'inherit' }).status !== 0;
+      try {
+        installPartner(CONTENT_REPO,'content-creator',contentDir);
+        contentFailed = spawnSync(process.execPath, [path.join(contentDir,'install.mjs'),'--offline',...(skipSystem?['--skip-system']:[])],{cwd:contentDir,stdio:'inherit'}).status!==0;
+      } catch(e) {console.error('DỪNG:',e.message);contentFailed=true}
     }
   }
   if (contentDir && isContent(contentDir)) writePointer('content', contentDir);

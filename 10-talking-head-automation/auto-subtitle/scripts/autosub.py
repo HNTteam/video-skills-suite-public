@@ -2,7 +2,7 @@
 """Chay ca day: preflight -> nhan dang -> sua tu -> xuat .ass -> ve -> kiem.
 
     python scripts/autosub.py --video <video> --out <video_ra.mp4> \
-        [--resources <thu-muc>] [--y 1536] [--safe "0-12:1100,12-30:1536"] \
+        [--resources <thu-muc>] [--y 1421] [--safe "0-12:1100,12-30:1421"] \
         [--fixes luat.json] [--max-words 4] [--dry-run]
 
 Bat ky buoc nao that bai la DUNG NGAY, khong chay tiep.

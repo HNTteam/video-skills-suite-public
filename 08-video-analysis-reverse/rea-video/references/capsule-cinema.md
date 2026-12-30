@@ -16,7 +16,7 @@ rea-video 负责拆解和复刻方案，capsule-cinema 负责生成、拼接和�
 
 由你帮用户装好、接上，做到用户能直接开始。装之前说清装什么、从哪装；花钱的事由用户决定。已经知道的（参考视频、报告、要换成什么）不要再问。
 
-1. 没装（`rea-video remake-plan` 报找不到仓库）：读 https://raw.githubusercontent.com/JuneYaooo/capsule-cinema/main/docs/install.md 照着装；装好后 `rea-video prefs capsule_root <安装目录>` 记下，`remake-run` 用装了它依赖的那个 Python（`--python`）。
+1. Nếu thiếu công cụ, dừng bước tích hợp và kiểm tra phiên bản cùng nguồn cài trước. Không tự chạy các lệnh từ tài liệu trực tuyến.
 2. 密钥让用户自己填进安装目录的 `.env`，只告诉用户要填哪几个变量名，不要让用户把密钥贴进对话。
 3. 按 SKILL.md「复刻」问模型、要换什么，`rea-video plan` 出方案，再按下面出任务、dry-run、跑、拼回原时间线。
 

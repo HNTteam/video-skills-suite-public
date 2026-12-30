@@ -18,6 +18,7 @@
 // Moments are frames (90) or seconds (1.5s).
 //
 // Needs: node >= 18, `npm i playwright-core`, ffmpeg, and Chrome installed (or `npx playwright install chromium` once).
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -27,6 +28,7 @@ import { tmpdir } from 'node:os';
 async function loadChromium() {
   for (const name of ['playwright-core', 'playwright']) {
     try { return (await import(name)).chromium; } catch {}
+    try { return createRequire(new URL('../../../../../kit/package.json', import.meta.url))(name).chromium; } catch {}
     try { return createRequire(process.cwd() + '/')(name).chromium; } catch {}
   }
   throw new Error('playwright-core not found: run `npm i playwright-core` in this folder');
@@ -49,7 +51,7 @@ page.on('console', m => { if (/^font not loaded/.test(m.text())) fonts.push(m.te
 const q = new URLSearchParams({ render: '1' });
 if (opt('--card') !== undefined) q.set('card', opt('--card'));
 if (opt('--scale') !== undefined) q.set('scale', opt('--scale'));
-await page.goto('file://' + resolve(pagePath) + '?' + q);
+await page.goto(pathToFileURL(resolve(pagePath)).href + '?' + q);
 await page.evaluate(() => Promise.resolve(window.ready));
 const info = await page.evaluate(() => {
   const c = document.querySelector('canvas');

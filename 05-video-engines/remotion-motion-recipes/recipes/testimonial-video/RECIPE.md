@@ -147,7 +147,7 @@ Keep colors/fonts/quote-mark/layout in one theme object so 50 testimonials stay 
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
+> Tile your stills (same height) with `ffmpeg -i f-hook.png -i f-mid.png -i f-end.png -filter_complex hstack=inputs=3 sheet.png`, then check the encode (size, fps, pixel format) with `npm run media:probe -- out.mp4` from `video-skills-suite`.
 
 **Output contract:**
 - A Remotion `Testimonial` registered as `<Composition>` (+ zod `schema` + `defaultProps`), every value frame-driven (no CSS transitions / JS timers / `Date.now()` / `Math.random()`).

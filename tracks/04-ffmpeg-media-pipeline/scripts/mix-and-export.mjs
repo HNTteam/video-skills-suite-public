@@ -133,11 +133,13 @@ cues.forEach((c, i) => {
 let videoMap = '0:v';
 // Remotion ra yuvj420p (dải full) — chỉ ép -pix_fmt yuv420p thì ffmpeg mới vẫn giữ cờ full range (ffprobe báo yuvj420p → QC trượt)
 // → đổi hẳn về dải tv chuẩn giao nộp. Video vốn dải tv thì không đổi gì.
-const vinfo = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt,color_range', '-of', 'csv=p=0', video], { encoding: 'utf8' }).stdout || '';
+const vinfo = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt,color_range,color_space', '-of', 'csv=p=0', video], { encoding: 'utf8' }).stdout || '';
 const fullRange = /yuvj|,pc/.test(vinfo);
+// Remotion JPEG frames use the BT.601 matrix. Convert the matrix as well as the range.
+const remotion601 = fullRange && /bt470bg|smpte170m/.test(vinfo);
 const vf = [];
 if (vertical) vf.push('scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920');
-if (fullRange) vf.push('scale=in_range=pc:out_range=tv');
+if (fullRange) vf.push(remotion601 ? 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709' : 'scale=in_range=pc:out_range=tv');
 // (chuỗi hình chỉ ghép vào lệnh xuất cuối — các lượt đo loudness chỉ dùng phần tiếng)
 const vChain = vf.length ? `[0:v]${vf.join(',')}[vout]` : null;
 if (vChain) videoMap = '[vout]';
@@ -182,6 +184,7 @@ finalArgs.push('-map', videoMap);
 if (haveAudio) finalArgs.push('-map', '[aout]');
 finalArgs.push(
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', ...(fullRange ? ['-color_range', 'tv'] : []),
+  ...(remotion601 ? ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'] : []),
   '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
   '-movflags', '+faststart',
   '-t', duration > 0 ? duration.toFixed(3) : '600',

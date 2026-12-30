@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def check_setup(three):
 
 
 def load_spec(path, defaults):
-    spec = json.loads(Path(path).read_text(encoding='utf-8'))
+    spec = json.loads(Path(path).read_text(encoding='utf-8-sig'))
     for k, v in defaults.items():
         spec.setdefault(k, v)
     unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template'})
@@ -65,6 +66,8 @@ def prepare(template, spec, dur, work, three=False):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     html = Path(template).read_text(encoding='utf-8')
+    if os.environ.get('ANIM_PREVIEW') == '1':
+        html = html.replace('<html ', '<html data-preview="1" ', 1)
     data = json.dumps(spec, ensure_ascii=False).replace('</', '<\\/')
     (work / 'index.html').write_text(html.replace('__SPEC__', data).replace('__DURATION__', f'{dur:.3f}'), encoding='utf-8')
     for f in (KIT / 'fonts').glob('*.woff2'):
@@ -83,14 +86,35 @@ def hyperframes(*args):
                           capture_output=True, text=True, errors='replace')
 
 
-def render(work, out):
+def verify_scene_frames(video, seconds):
+    # Only for scenes whose background must remain visible on every frame.
+    size = 32 * 32
+    pixels = run(['ffmpeg', '-v', 'error', '-xerror', '-i', video, '-an',
+                  '-vf', 'scale=32:32:flags=area,format=gray', '-fps_mode', 'passthrough',
+                  '-f', 'rawvideo', 'pipe:1'], stdout=subprocess.PIPE).stdout
+    count = len(pixels) // size
+    if not count or abs(count - seconds * FPS) > 1:
+        raise ValueError(f'Unexpected frame count: {count} for {seconds}s at {FPS} fps')
+    for index in range(count):
+        frame = pixels[index * size:(index + 1) * size]
+        if max(frame) - min(frame) < 6:
+            raise ValueError(f'Blank frame {index + 1} at {index / FPS:.3f}s. Previous video preserved.')
+
+
+def render(work, out, *, scene_seconds=None):
     out = Path(out)
-    if out.exists():
-        out.unlink()
+    # Keep a previous good render if HyperFrames fails or leaves a partial file.
+    tmp = out.with_name(f'{out.stem}.{os.getpid()}.tmp{out.suffix}')
     print(f'rendering {out.name} ...', flush=True)
-    r = hyperframes('render', work, '-o', out, '--fps', FPS, '-q', 'high')
-    if not out.exists():
-        sys.exit(f'render failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
+    try:
+        r = hyperframes('render', work, '-o', tmp, '--fps', FPS, '-q', 'high')
+        if r.returncode or not tmp.is_file() or not tmp.stat().st_size or not duration(tmp) > 0:
+            sys.exit(f'render failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
+        if scene_seconds is not None:
+            verify_scene_frames(tmp, scene_seconds)
+        tmp.replace(out)
+    finally:
+        tmp.unlink(missing_ok=True)
     print('\n'.join(l.strip() for l in r.stdout.splitlines() if 'rendered in' in l))
 
 
@@ -98,11 +122,19 @@ def snapshots(work, times, out_dir):
     """quick PNG frames at the given times, without a full render"""
     r = hyperframes('snapshot', work, '--at', ','.join(f'{t:g}' for t in times))
     shots = sorted((work / 'snapshots').glob('frame-*.png'))
-    if not shots:
+    if r.returncode or not shots:
         sys.exit(f'snapshot failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
     out_dir.mkdir(parents=True, exist_ok=True)
     for f in shots:
         shutil.copy(f, out_dir / f.name)
+    # A duration change gives the same snapshot index a different timestamp.
+    # Preserve obsolete generated frames outside the current frame-*.png set.
+    current = {f.name for f in shots}
+    stale = [p for p in out_dir.glob('frame-*-at-*s.png') if p.is_file() and p.name not in current]
+    if stale:
+        archive = Path(tempfile.mkdtemp(prefix='.previous-', dir=out_dir))
+        for p in stale:
+            p.rename(archive / p.name)
     print(f'wrote {len(shots)} snapshots to {out_dir}')
 
 
@@ -121,7 +153,7 @@ def still(video, t, out):
     run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', video, '-frames:v', '1', out])
 
 
-def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None):
+def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None, reject_blank=False):
     """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2]  ->  <spec>.mp4 + <spec>.sheet.jpg"""
     args = sys.argv[1:]
     if not args or args[0] in ('-h', '--help'):
@@ -145,7 +177,10 @@ def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None
     if snap:
         snapshots(work, snap, out.with_suffix('.snaps'))
         return
-    render(work, out)
+    if reject_blank and not spec.get('template'):
+        render(work, out, scene_seconds=dur)
+    else:
+        render(work, out)
     sh = out.with_suffix('.sheet.jpg')
     sheet(out, sh)
     print(f'done: {out}\nsheet: {sh}')

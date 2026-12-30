@@ -1,3 +1,4 @@
+import { readableInk, soften } from './palette.mjs';
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 
@@ -22,11 +23,6 @@ export type StyleDemoProps = {
 
 export const styleDemoFrames = (p: StyleDemoProps) => Math.max(1, p.shots.reduce((a, s) => a + Math.round(s.sec * p.fps), 0));
 
-const soften = (hex: string, amt: number) => {
-  const n = parseInt(hex.replace('#', ''), 16);
-  const ch = (s: number) => Math.round(((n >> s) & 255) * (1 - amt) + 255 * amt);
-  return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
-};
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
@@ -57,13 +53,15 @@ const ShotView: React.FC<{ shot: StyleDemoShot; p: StyleDemoProps; dur: number; 
   const slide = p.transition === 'slide' ? (1 - inT) * width * 0.08 - outT * width * 0.08 : 0;
   const titleIn = spring({ frame: frame - 2, fps, config: { damping: 16, stiffness: 140 } });
   const portrait = height > width;
+  const background = index % 2 ? soften(p.bg, 0.05) : p.bg;
+  const ink = readableInk(background, p.ink);
   const cardBg = soften(p.bg, 0.12);
   const body = (() => {
     if (shot.kind === 'list' && shot.items) {
       return shot.items.map((it, i) => {
         const t = spring({ frame: frame - 6 - i * 6, fps, config: { damping: 18 } });
         return (
-          <div key={it} style={{ display: 'flex', alignItems: 'center', gap: unit * 0.02, opacity: t, transform: `translateX(${(1 - t) * 40}px)`, fontSize: unit * 0.045, color: p.ink, margin: `${unit * 0.012}px 0` }}>
+          <div key={it} style={{ display: 'flex', alignItems: 'center', gap: unit * 0.02, opacity: t, transform: `translateX(${(1 - t) * 40}px)`, fontSize: unit * 0.045, color: ink, margin: `${unit * 0.012}px 0` }}>
             <span style={{ width: unit * 0.03, height: unit * 0.03, borderRadius: '50%', background: p.accent, display: 'inline-block' }} />{it}
           </div>
         );
@@ -71,20 +69,20 @@ const ShotView: React.FC<{ shot: StyleDemoShot; p: StyleDemoProps; dur: number; 
     }
     if (shot.kind === 'number') {
       const v = Math.round(interpolate(frame, [4, Math.max(5, dur * 0.6)], [0, Number(shot.sub || 0)], { ...clamp, easing: ease }));
-      return <div style={{ fontSize: unit * 0.2, fontWeight: 800, color: p.accent, lineHeight: 1 }}>{v}%</div>;
+      return <div style={{ fontSize: unit * 0.2, fontWeight: 800, color: readableInk(background, p.accent, 3), lineHeight: 1 }}>{v}%</div>;
     }
     if (shot.kind === 'card') {
       return (
-        <div style={{ background: cardBg, border: `4px solid ${p.accent}`, borderRadius: unit * 0.03, padding: unit * 0.04, fontSize: unit * 0.045, color: p.ink, maxWidth: width * 0.8, transform: `scale(${0.9 + 0.1 * titleIn})` }}>{shot.sub}</div>
+        <div style={{ background: cardBg, border: `4px solid ${p.accent}`, borderRadius: unit * 0.03, padding: unit * 0.04, fontSize: unit * 0.045, color: readableInk(cardBg, p.ink), maxWidth: width * 0.8, transform: `scale(${0.9 + 0.1 * titleIn})` }}>{shot.sub}</div>
       );
     }
-    return shot.sub ? <div style={{ fontSize: unit * 0.045, color: p.ink, opacity: 0.8 * titleIn }}>{shot.sub}</div> : null;
+    return shot.sub ? <div style={{ fontSize: unit * 0.045, color: ink, opacity: titleIn }}>{shot.sub}</div> : null;
   })();
   return (
     <AbsoluteFill style={{ opacity: inT * (1 - outT), transform: `translateX(${slide}px)` }}>
-      <AbsoluteFill style={{ background: index % 2 ? soften(p.bg, 0.05) : p.bg }} />
+      <AbsoluteFill style={{ background }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: portrait ? '18%' : '14%', padding: `0 ${width * 0.08}px`, display: 'flex', flexDirection: 'column', gap: unit * 0.03, alignItems: 'flex-start' }}>
-        <div style={{ fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', fontWeight: 800, fontSize: unit * (shot.kind === 'title' ? 0.09 : 0.07), lineHeight: 1.15, color: p.ink, opacity: titleIn, transform: `translateY(${(1 - titleIn) * 30}px)` }}>
+        <div style={{ fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', fontWeight: 800, fontSize: unit * (shot.kind === 'title' ? 0.09 : 0.07), lineHeight: 1.15, color: ink, opacity: titleIn, transform: `translateY(${(1 - titleIn) * 30}px)` }}>
           {shot.title}
         </div>
         <div style={{ width: unit * 0.16 * titleIn, height: unit * 0.012, background: p.accent, borderRadius: 99 }} />
@@ -123,10 +121,10 @@ export const StyleDemo: React.FC<StyleDemoProps> = (p) => {
       ))}
       {p.character && (
         <div style={{ position: 'absolute', left: width * x - size / 2, bottom: height * 0.06 }}>
-          <Buddy size={size} accent={p.accent} ink={p.ink} frame={frame} />
+          <Buddy size={size} accent={p.accent} ink={readableInk(p.accent, p.ink, 3)} frame={frame} />
         </div>
       )}
-      <div style={{ position: 'absolute', left: unit * 0.04, top: unit * 0.04, padding: `${unit * 0.01}px ${unit * 0.025}px`, borderRadius: 99, background: p.accent, color: p.bg, fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', fontWeight: 700, fontSize: unit * 0.028 }}>
+      <div style={{ position: 'absolute', left: unit * 0.04, top: unit * 0.04, padding: `${unit * 0.01}px ${unit * 0.025}px`, borderRadius: 99, background: p.accent, color: readableInk(p.accent, p.bg), fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', fontWeight: 700, fontSize: unit * 0.028 }}>
         DEMO · {p.label}
       </div>
     </AbsoluteFill>

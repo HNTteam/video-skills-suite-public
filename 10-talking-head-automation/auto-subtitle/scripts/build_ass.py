@@ -3,7 +3,7 @@
 
     python scripts/build_ass.py --video <video> --out <video_ra.mp4> \
         [--max-words 4] [--max-chars 22] [--gap 0.35] \
-        [--y 1536] [--safe "0-12:1100,12-30:1536"] \
+        [--y 1421] [--safe "0-12:1100,12-30:1421"] \
         [--font-size 80] [--outline 7] \
         [--active-color "#FFD600"] [--base-color "#FFFFFF"]
 
@@ -74,8 +74,8 @@ def parse_safe(spec, video_h):
                          r"\s*(-?[0-9]+)\s*", part)
         if not m:
             C.die("--safe sai dang o doan '%s'.\n"
-                  '  Dung dang:  --safe "0-12:1100,12-30:1536"\n'
-                  "  nghia la: giay 0..12 dat sub o y=1100, giay 12..30 dat o y=1536"
+                  '  Dung dang:  --safe "0-12:1100,12-30:1421"\n'
+                  "  nghia la: giay 0..12 dat sub o y=1100, giay 12..30 dat o y=1421"
                   % part)
         a, b, y = float(m.group(1)), float(m.group(2)), int(m.group(3))
         if b <= a:
@@ -261,9 +261,9 @@ def main():
     ap.add_argument("--gap", type=float, default=0.35,
                     help="khoang nghi (giay) thi tach cum")
     ap.add_argument("--y", type=int, default=None,
-                    help="vi tri DAY cua khoi chu, tinh bang pixel (mac dinh 0.80*cao)")
+                    help="vi tri DAY cua khoi chu, tinh bang pixel (mac dinh 0.74*cao)")
     ap.add_argument("--safe", default=None,
-                    help='doi cho theo doan: "0-12:1100,12-30:1536"')
+                    help='doi cho theo doan: "0-12:1100,12-30:1421"')
     ap.add_argument("--font-size", type=int, default=None,
                     help="mac dinh = cao_video/24")
     ap.add_argument("--outline", type=float, default=None,
@@ -316,7 +316,7 @@ def main():
     size = a.font_size or max(24, int(round(H / 24.0)))
     outline = a.outline if a.outline is not None else max(3.0, round(size * 0.09, 1))
     margin = a.margin if a.margin is not None else int(round(W * 0.06))
-    y_def = a.y if a.y is not None else int(round(H * 0.80))
+    y_def = a.y if a.y is not None else int(round(H * 0.74))
     if not (0 <= y_def <= H):
         C.die("--y %d nam ngoai khung cao %d px" % (y_def, H))
     base_c = to_ass_color(a.base_color, "--base-color")

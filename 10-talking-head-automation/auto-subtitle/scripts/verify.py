@@ -170,7 +170,7 @@ def main():
                       C.read_text(ass_path), re.M)
         size = int(m.group(1)) if m else max(24, dst["height"] // 24)
         ys = [e["y"] for e in evs if e["y"] is not None]
-        default_y = ys[0] if ys else int(dst["height"] * 0.80)
+        default_y = ys[0] if ys else int(dst["height"] * 0.74)
         spans = spans_from_events(evs, default_y)
         print("  [OK]     ke hoach sub          doc tu %s (%d doan)"
               % (os.path.basename(ass_path), len(spans)))

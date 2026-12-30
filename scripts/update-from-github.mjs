@@ -16,6 +16,7 @@
  * An toàn: chỉ fast-forward; file skill máy này tự đổi được cất bằng `git stash` (không xoá);
  * file trùng tên với file mới được chép vào _cap-nhat-sao-luu/ trước khi ghi đè.
  */
+import {approvedOrigin,fetchMain,scanRevision} from './lib/safe-github.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -174,10 +175,22 @@ function unrelatedSteps(name, dir) {
 function update(name, dir, capture, merge) {
   console.log(`\n=== ${name}: ${dir}`);
   if (!fs.existsSync(path.join(dir, '.git'))) { console.log('  LỖI: thư mục này không phải bản tải bằng git clone.'); return false; }
-  const fetched = git(dir, 'fetch', 'origin', 'main');
-  if (!fetched.ok) { console.log(`  LỖI: không tải được từ GitHub (mạng hoặc quyền truy cập).\n  ${fetched.err}`); return false; }
-  const head = git(dir, 'rev-parse', 'HEAD').out;
-  const remote = git(dir, 'rev-parse', 'FETCH_HEAD').out;
+  const url=git(dir,'remote','get-url','origin').out;
+  let remote;
+  try {
+    const mode=approvedOrigin(dir,name==='Bộ Edit'?'video-skills':'content-creator',url,argvAll.includes('--offline'));
+    if(mode==='owner') {
+      console.log('Máy chính dùng kho riêng. Giữ mọi thay đổi trên máy.');
+      if(!argvAll.includes('--offline') && !args.includes('--skip-install')) {
+        const r=spawnSync(process.execPath,[path.join(dir,'scripts','sync-upstream.mjs'),'auto'],{cwd:dir,stdio:'inherit'});
+        if(r.status!==0)return false;
+      }
+      return true;
+    }
+    if(mode!=='local'&&argvAll.includes('--offline'))return true;
+    remote=fetchMain(dir,url,mode==='local');
+  } catch(e){console.error('DỪNG:',e.message);return false}
+  const head=git(dir,'rev-parse','HEAD').out;
   if (head === remote) { console.log('  Đã là bản mới nhất.'); return true; }
   const base = git(dir, 'merge-base', head, remote);
   if (!base.ok || !base.out) { unrelatedSteps(name, dir); return false; }
@@ -185,6 +198,9 @@ function update(name, dir, capture, merge) {
     console.log('  DỪNG: máy này có commit riêng chưa có trên GitHub. Không đổi gì. Nhờ Claude trên máy này gộp giúp.');
     return false;
   }
+  try {
+    scanRevision(dir,head,remote,argvAll.includes('--reviewed-commit')?argvAll[argvAll.indexOf('--reviewed-commit')+1]:null);
+  } catch(e) {console.error('DỪNG:',e.message);return false}
   const learned = capture();
   const ownLearned = name === 'Bộ Edit' ? captureLearned(dir) : new Map();
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -227,7 +243,7 @@ const done = [];
 let contentOwn = null; // bộ Content tự cập nhật bằng updater của nó
 if (!onlyContent) {
   const sysFlag = args.includes('--skip-system') ? ['--skip-system'] : [];
-  if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes', ...new Set([...sysFlag, ...editInstallExtra])]]); else ok = false;
+  if (update('Bộ Edit', editRoot, () => editFiles.map((f) => readJson(f)), mergeEdit)) done.push([editRoot, ['--yes', ...new Set([...sysFlag, ...editInstallExtra,...(args.includes('--offline')?['--offline']:[])])]]); else ok = false;
 }
 if (calledByContent) console.log('\n(Bộ Content gọi sang: chỉ cập nhật bộ Edit, bộ Content do bên gọi tự lo.)');
 else if (onlySelf) { /* npm run update: chỉ bộ Edit */ }
@@ -243,7 +259,7 @@ if (!args.includes('--skip-install')) {
 }
 if (contentOwn) {
   console.log(`\n=== Bộ Content: ${contentOwn} (updater của bộ Content)`);
-  const r = spawnSync(process.execPath, [path.join(contentOwn, 'scripts', 'update.mjs'), '--only-self', ...(args.includes('--skip-install') ? ['--skip-install'] : [])], { cwd: contentOwn, stdio: 'inherit', env: { ...process.env, SUITE_UPDATE_RUNNING: '1' } });
+  const r = spawnSync(process.execPath, [path.join(contentOwn, 'scripts', 'update.mjs'), '--only-self', ...(argvAll.includes('--offline')?['--offline']:[]), ...(args.includes('--skip-install') ? ['--skip-install'] : [])], { cwd: contentOwn, stdio: 'inherit', env: { ...process.env, SUITE_UPDATE_RUNNING: '1' } });
   if (r.status !== 0) { ok = false; console.log('  LỖI: updater của bộ Content báo lỗi ở trên.'); }
 }
 console.log(ok ? '\nXONG. Mở lại Claude Code để nạp skill mới.' : '\nCHƯA XONG HẾT. Xem dòng LỖI hoặc DỪNG ở trên.');

@@ -14,6 +14,7 @@
  *
  * Máy người dùng: bộ cài chỉ dùng đúng ghim đi kèm bộ (đã rà); --sync mới kéo bản mới nhất chưa rà.
  */
+import { openSource,materialize,inspect,validateRegistry,validatePacks,inside } from './lib/safe-github.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,6 +32,9 @@ const readJson = (f, d = null) => { try { return JSON.parse(fs.readFileSync(f, '
 const pinnedFile = path.join(root, 'pinned-skills.json');
 const pinned = readJson(pinnedFile, { packs: [] });
 const registry = readJson(path.join(root, 'sources.registry.json'), { skillsUpstream: [] });
+validateRegistry(registry.skillsUpstream);
+validatePacks(pinned.packs);
+const localLock=readJson(path.join(root,'upstream.lock.json'),{}).skillsUpstream||{};
 const ownerRepo = (u) => (u || '').replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
 const UA = { 'User-Agent': 'video-skills-suite', Accept: 'application/vnd.github+json' };
 
@@ -43,7 +47,7 @@ const sources = [
   })),
   ...registry.skillsUpstream.filter((s) => !pinnedIds.has(s.id)).map((s) => ({
     id: s.id, kind: 'có sẵn trong kho', repo: ownerRepo(s.repo), url: s.repo, license: s.license || '?',
-    commit: s.pinnedCommit || null, branch: s.branch || 'main', paths: s.syncRules.map((r) => r.sourceSubdir).filter(Boolean),
+    commit: localLock[s.id]?.commit || s.pinnedCommit || null, branch: s.branch || 'main', paths: s.syncRules.map((r) => r.sourceSubdir).filter(Boolean),
     installTo: [s.targetGroup],
   })),
 ];
@@ -52,7 +56,7 @@ async function gh(url) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15000);
   try {
-    const r = await fetch(url, { headers: UA, signal: ctl.signal });
+    const r = await fetch(url, { headers: UA, redirect:'error', signal: ctl.signal });
     if (r.status === 403 || r.status === 429) throw new Error('GitHub giới hạn lượt hỏi (không đăng nhập: 60 lượt/giờ) — thử lại sau');
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
@@ -98,7 +102,7 @@ async function list() {
     console.log('Skill bên thứ ba (link · giấy phép · commit ghim · chỗ cài · tình trạng):');
     for (const r of rows) console.log(`  ${r.id.padEnd(24)} ${r.url}\n  ${''.padEnd(24)} ${r.license} · ${r.commit ? r.commit.slice(0, 7) : 'chưa ghim'} · ${r.kind} → ${r.installTo.join(', ')} · ${r.state}`);
   }
-  if (newer) console.log(`  ${newer} skill bên thứ ba có bản mới hơn ghim. Máy này vẫn dùng bản ghim đã rà; muốn lấy bản mới nhất chưa rà: cài lại với --sync. Chủ bộ dời ghim: npm run pins:bump`);
+  if (newer) console.log(`  ${newer} skill bên thứ ba có bản mới hơn ghim. Máy này vẫn dùng bản ghim đã rà; bản mới phải được rà trước khi dời ghim. Chủ bộ dời ghim: npm run pins:bump`);
   else if (!offline && !failed && quiet) console.log('  OK  skill bên thứ ba: ghim đang là bản mới nhất');
   return rows;
 }
@@ -129,13 +133,11 @@ async function bump() {
     console.log(`\n=== ${pack.id}: ${pack.commit.slice(0, 7)} -> ${r.latest.slice(0, 7)}`);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `vss-bump-${pack.id}-`));
     try {
-      const res = await fetch(`https://codeload.github.com/${pack.repo}/tar.gz/${r.latest}`, { headers: { 'User-Agent': 'video-skills-suite' } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      fs.writeFileSync(path.join(tmp, 'src.tgz'), Buffer.from(await res.arrayBuffer()));
-      const out = path.join(tmp, 'x');
-      fs.mkdirSync(out);
-      const t = spawnSync('tar', ['-xzf', '../src.tgz', '--strip-components=1'], { cwd: out, encoding: 'utf8' });
-      if (t.status !== 0) throw new Error(`giải nén lỗi: ${t.stderr}`);
+      const repo=path.join(tmp,'source'),out=path.join(tmp,'package');
+      openSource(repo,'https://github.com/'+pack.repo+'.git',r.latest);
+      materialize(repo,r.latest,pack.copy.map(c=>c.from));
+      for(const c of pack.copy)fs.cpSync(inside(repo,c.from),inside(out,c.from),{recursive:true});
+      inspect(out);
       const problems = [];
       for (const c of pack.copy) {
         const src = path.resolve(out, c.from);
@@ -153,6 +155,10 @@ async function bump() {
       if (problems.length) { console.log(`  GIỮ GHIM CŨ — chưa đạt:\n    ${problems.join('\n    ')}`); continue; }
       console.log(`  ĐẠT: ${pack.copy.length} mục có đủ, SKILL.md hợp lệ, không có dấu hiệu nguy hiểm.`);
       if (dry) { console.log('  (--dry-run: không ghi)'); continue; }
+      if(!only || !args.includes('--reviewed-commit') || args[args.indexOf('--reviewed-commit')+1]!==r.latest) {
+        console.log('  Giữ ghim. Rà thay đổi trước khi chỉ định --reviewed-commit '+r.latest);
+        continue;
+      }
       pack.commit = r.latest;
       moved += 1;
     } catch (e) { console.log(`  GIỮ GHIM CŨ — ${e.message}`); }

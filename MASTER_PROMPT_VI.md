@@ -1,6 +1,6 @@
 # Master Prompt — Dựng video bằng `video-skills-suite` (4.9.1)
 
-> Dây chuyền 8 công đoạn · 10 hướng edit · hỏi người dùng bằng nút click. Prompt này chỉ giữ **thứ tự, ngưỡng và điểm duyệt**;
+> Dây chuyền 8 công đoạn · 11 hướng edit · hỏi người dùng bằng nút click. Prompt này chỉ giữ **thứ tự, ngưỡng và điểm duyệt**;
 > lệnh chi tiết nằm trong SKILL.md của skill được nêu tên. Phần ghi **(tùy chọn)** chỉ chạy khi máy đã cài và người dùng đồng ý.
 
 ## Luật chung (mọi prompt bên dưới)
@@ -50,7 +50,7 @@ B. Đọc — một lệnh:
 
 1. KÍCH HOẠT: đọc `video-pipeline-router` → `SYSTEM_GUIDE_VI.md` → `editor-workflow-intake-review` + bài học (luật 7).
    `BRAND_SYSTEM.md` chưa có → hỏi 5 nút (B1), lưu theo `studio-library/BRAND_SYSTEM.template.md`.
-   Hỏi nút: Hướng edit (bảng router; biểu đồ nến → `trading-chart`; mọi hướng + `auto-sound-design`) | Tỉ lệ | Mức giống gốc (nếu clone).
+   Hỏi nút: Hướng edit (bảng router; biểu đồ nến → `trading-chart`; hoạt hình Na & Mít → `cartoon-edutainment`; mọi hướng + `auto-sound-design`) | Tỉ lệ | Mức giống gốc (nếu clone).
 2. KIỂM KÊ: `npm run pipe:new -- --name <du-an> --track <huong> --title "<tiêu đề>" [--ref <goc.mp4>]` → thả nguyên liệu vào `00-intake/`
    → `npm run pipe:intake -- --project <du-an>`. Có video gốc → B2. Phong cách chưa có → B8. Map từng shot sang component CÓ SẴN.
 3. KỊCH BẢN & GIỌNG: `01-research-style/episode.json` (< 400 dòng; mỗi cảnh `voiceText`, headline ≤ 10 chữ lớn, `stage`, mascot pose + beat);
@@ -94,7 +94,7 @@ Tách lớp được: `editorial-mascot`, `remotion-social` (MainVideo), `talkin
 Lệnh đầu vào chạy nhiều lần được: Windows `setup.cmd [--with-content]` · macOS/Linux `bash setup.sh [--with-content]` → dòng cuối `KẾT QUẢ: …`.
 Chỉ cập nhật bộ Edit: `npm run update`; cả hai bộ: `cap-nhat.cmd`. Cài thẳng (cũ, vẫn dùng được): `install.cmd --yes` / `bash install.sh --yes`.
 Bộ cài tự lo Node, ffmpeg, Python ≥ 3.10 + gói pip, tải skill bên thứ ba còn thiếu đúng commit ghim, nối skill vào `.claude/skills`,
-sinh `AGENTS.md`/`CLAUDE.md`, npm install, `npm run doctor`. `--offline` = không tải skill; `--sync` = kéo bản skill mới nhất (chưa qua rà).
+sinh `AGENTS.md`/`CLAUDE.md`, npm install, `npm run doctor`. `--offline` = không tải skill; `--sync` = kiểm tra ngay, cùng điều kiện an toàn như khi tự đồng bộ.
 Phần nặng **(tùy chọn, hỏi trước)**: `--with-anim-kit`, `--with-web-capture`, `--with-rea-video`, VietASR, VoiceStudio. Báo kết quả doctor.
 Skill bên thứ ba: `npm run pins` (link, giấy phép, commit ghim, có bản mới không). Máy người dùng giữ ghim; chủ bộ dời ghim bằng `npm run pins:bump`.
 

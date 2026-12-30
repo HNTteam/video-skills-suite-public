@@ -55,18 +55,45 @@ def cv():
     return m
 
 
-def listen(video, script, res):
+def compare_words(m, script, segments):
+    # Align against independent ASR. Never substitute script tokens for unheard words.
+    a, b, tm = m.norm(script).split(), [], []
+    for seg in segments:
+        # Normalize a whole phrase for Vietnamese compound numbers, then locate it in time.
+        tokens = m.norm(seg.text).split()
+        b.extend(tokens)
+        words = seg.words or []
+        tm.extend(words[min(len(words)-1, round(i * len(words) / len(tokens)))].start if words else seg.start
+                  for i in range(len(tokens)))
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    diff = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op != "equal":
+            diff.append({"kichBan": " ".join(a[i1:i2]), "ngheRa": " ".join(b[j1:j2]),
+                         "quanh": round(tm[min(j1, len(tm) - 1)], 1) if tm else None, "soTu": max(i2-i1, j2-j1)})
+    same = sum(n.size for n in sm.get_matching_blocks())
+    return dict(khop=round(same / max(1, len(a), len(b)), 3),
+                lech=sorted(diff, key=lambda d: -d["soTu"])[:15])
+
+
+def listen(video, script, res, model="auto"):
     try:
-        m = cv(); from faster_whisper import WhisperModel
-        x = m.decode(video); w = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=max(2, (os.cpu_count() or 4) // 2))
-        segs = [(s.start, s.end, s.text.strip()) for s in w.transcribe(x, language="vi", beam_size=1)[0]]
-        a, b = m.norm(script).split(), m.norm(" ".join(t for _, _, t in segs)).split()
-        tm = [s for s, _, t in segs for _ in m.norm(t).split()]
-        sm = difflib.SequenceMatcher(None, a, b, autojunk=False); diff = []
-        for op, i1, i2, j1, j2 in sm.get_opcodes():
-            if op != "equal": diff.append({"kichBan": " ".join(a[i1:i2]), "ngheRa": " ".join(b[j1:j2]), "quanh": round(tm[min(j1, len(tm) - 1)], 1) if tm else None, "soTu": max(i2 - i1, j2 - j1)})
-        same = sum(n.size for n in sm.get_matching_blocks())
-        res.update(khop=round(same / max(1, len(a)), 3), lech=sorted(diff, key=lambda d: -d["soTu"])[:15])
+        m = cv()
+        from faster_whisper import WhisperModel
+        x = m.decode(video)
+        opts = dict(device="cpu", compute_type="int8", cpu_threads=max(2, (os.cpu_count() or 4) // 2))
+        if model == "auto":
+            # Prefer a cached medium model. No extra model downloads for an existing installation.
+            try:
+                w = WhisperModel("medium", local_files_only=True, **opts)
+                model = "medium"
+            except (OSError, ValueError, RuntimeError):
+                model = "small"
+                w = WhisperModel(model, **opts)
+        else:
+            w = WhisperModel(model, **opts)
+        segs = w.transcribe(x, language="vi", beam_size=5, word_timestamps=True, condition_on_previous_text=False)[0]
+        res.update(model=model, **compare_words(m, script, segs))
     except Exception as e:
         res["loi"] = str(e)
 
@@ -74,6 +101,7 @@ def listen(video, script, res):
 def main():
     for s in (sys.stdout, sys.stderr): s.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(); p.add_argument("--video", required=True); p.add_argument("--clean"); p.add_argument("--script"); p.add_argument("--out", default="."); p.add_argument("--no-listen", action="store_true")
+    p.add_argument("--model", default="auto", choices=["auto", "tiny", "base", "small", "medium", "large-v3"])
     a = p.parse_args(); os.makedirs(a.out, exist_ok=True); items = []
     add = lambda lv, name, msg, fix="", at=None: items.append({"muc": lv, "ten": name, "noiDung": msg, "cachSua": fix, **({"luc": at} if at else {})})
     heard, au, pic, store = {}, {}, {}, {}
@@ -86,14 +114,27 @@ def main():
         au["lufs"], au["peak"] = g(r"I:\s+(-?[\d.]+) LUFS"), g(r"Peak:\s+(-?[\d.]+) dBFS")
 
     def picture():
-        t = ff(["-i", a.video, "-an", "-vf", "scale=180:-1,blackdetect=d=0.05:pix_th=0.06,freezedetect=n=0.0008:d=2", "-f", "null", "-"]).stderr.decode("utf8", "ignore")
-        pic["den"] = [float(x) for x in re.findall(r"black_start:([\d.]+)", t)]; pic["dung"] = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", t)]
+        # Blackdetect's default can mark a whole title on a navy background as black.
+        # Keep those candidates for review. Only block on a near-empty, black image.
+        filters = ("scale=180:-2:in_range=auto:out_range=tv,format=yuv420p,"
+                   "blackdetect@dark=d=0.05:pix_th=0.06,"
+                   "blackdetect@blank=d=0.05:pix_th=0.04:pic_th=0.999,"
+                   "freezedetect=n=0.0008:d=2")
+        result = ff(["-i", a.video, "-an", "-vf", filters, "-f", "null", "-"])
+        if result.returncode:
+            raise RuntimeError(result.stderr.decode("utf8", "ignore")[-800:])
+        t = result.stderr.decode("utf8", "ignore")
+        for key, tag in (("den", "blank"), ("toi", "dark")):
+            pic[key] = [float(x) for x in re.findall(r"blackdetect@" + tag + r"[^\n]*?black_start:([\d.]+)", t)]
+        pic["dung"] = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", t)]
 
     th = [threading.Thread(target=f) for f in (audio, picture, lambda: store.update(v=frames(a.video)))]
     if a.clean and os.path.exists(a.clean): th.append(threading.Thread(target=lambda: store.update(c=frames(a.clean))))
-    if script and not a.no_listen: th.append(threading.Thread(target=listen, args=(a.video, script, heard)))
+    if script and not a.no_listen: th.append(threading.Thread(target=listen, args=(a.video, script, heard, a.model)))
     [t.start() for t in th]; [t.join() for t in th]
 
+    if not len(store.get("v", [])) or not pic or not au:
+        raise RuntimeError("Không đọc được video hoặc không hoàn tất phép đo")
     V = store["v"]; n = len(V)
     # lớp đứng yên suốt video (logo, tên kênh): điểm ảnh gần như không đổi ở ≥ 88% số khung
     S = V[:: max(1, n // 90)].astype(np.int16); med = np.median(S, 0); st = (np.abs(S - med) < 9).mean(0) > .88
@@ -125,12 +166,13 @@ def main():
         if r: add("CẢNH BÁO", "phu-de-de-hinh", f"{len(r)} đoạn phụ đề nằm trên vùng hình nhiều chi tiết", "Dời đạo cụ/nhân vật khỏi dải phụ đề", r[:8])
     else: add("CẢNH BÁO", "phu-de", "Chưa có bản hình sạch nên chưa đo vị trí phụ đề")
     if pic["den"]: add("CHƯA ĐẠT", "khung-den", f"{len(pic['den'])} chỗ có khung đen", "Xem lại chỗ nối cảnh", pic["den"][:8])
+    elif pic["toi"]: add("CẢNH BÁO", "nen-toi", "Nền tối chiếm ít nhất 98% khung", "Xem lại chữ và độ tương phản", pic["toi"][:8])
     if pic["dung"]: add("CẢNH BÁO", "hinh-dung", "Hình đứng yên từ 2 giây", "Thêm chuyển động", pic["dung"][:8])
     if au["lufs"] is None: add("CHƯA ĐẠT", "am-thanh", "Video không có tiếng")
     else:
         if au["peak"] is not None and au["peak"] > -0.5: add("CẢNH BÁO", "am-thanh", f"Đỉnh âm {au['peak']} dBFS", "Master sẽ hạ; kiểm tra lại sau master")
         if au["lang"]: add("CẢNH BÁO", "khoang-lang", "Có đoạn lặng từ 1,5 giây", "Rút khoảng nghỉ hoặc để nhạc lấp", au["lang"][:6])
-    if heard.get("loi"): add("CẢNH BÁO", "nghe-lai", "Chưa nghe lại được: " + heard["loi"])
+    if heard.get("loi"): add("CHƯA ĐẠT", "nghe-lai", "Chưa nghe lại được: " + heard["loi"])
     elif heard:
         big = [d for d in heard["lech"] if d["soTu"] >= 3]; lv = "CHƯA ĐẠT" if heard["khop"] < .75 else "CẢNH BÁO" if heard["khop"] < .88 or big else None
         if lv: add(lv, "nghe-lai", f"Máy nghe khớp {heard['khop'] * 100:.0f}% số từ kịch bản. Máy có thể nghe nhầm, hãy nghe lại các mốc này", "Đọc lại câu lệch hoặc giảm nhạc/SFX", [f"{d['quanh']}s: «{d['kichBan']}» nghe ra «{d['ngheRa']}»" for d in (big or heard["lech"])[:6]])

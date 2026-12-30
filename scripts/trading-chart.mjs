@@ -143,13 +143,12 @@ async function build(pd) {
 
 function remotion(argv) {
   const entry = path.join(trackDir, 'src', 'index.ts');
-  const full = ['remotion', ...argv.slice(0, 1), entry, ...argv.slice(1), '--log=error'];
+  const full = ['remotion', ...argv.slice(0, 1), entry, ...argv.slice(1), '--log=error', '--timeout=90000'];
   if (process.env.REMOTION_BROWSER_EXECUTABLE) full.push(`--browser-executable=${process.env.REMOTION_BROWSER_EXECUTABLE}`);
   const r = spawnCmd('npx', full, { cwd: trackDir, stdio: 'inherit' });
   return r.status ?? 1;
 }
 
-const q = (s) => (process.platform === 'win32' ? `"${s}"` : s);
 
 if (cmd === 'check') {
   const e = opt('episode'); if (!e) die('Thiếu --episode <tap.json>');
@@ -167,10 +166,10 @@ if (cmd === 'check') {
   if (fmt) { const p = readJSON(props); p.episode.format = fmt; propsFile = props.replace(/\.json$/, `.${fmt.replace(':', 'x')}.json`); fs.writeFileSync(propsFile, JSON.stringify(p)); }
   if (still !== undefined) {
     const o = opt('out', path.join(pd, '04-build-render', `still-${(fmt ?? 'auto').replace(':', 'x')}-${still}s.png`));
-    process.exit(remotion(['still', 'TradingChartReel', q(o), `--props=${q(propsFile)}`, `--public-dir=${q(pub)}`, `--frame=${Math.round(Number(still) * 30)}`]));
+    process.exit(remotion(['still', 'TradingChartReel', o, `--props=${propsFile}`, `--public-dir=${pub}`, `--frame=${Math.round(Number(still) * 30)}`]));
   }
   const o = opt('out', path.join(pd, '04-build-render', 'rendered.mp4'));
-  process.exit(remotion(['render', 'TradingChartReel', q(o), `--props=${q(propsFile)}`, `--public-dir=${q(pub)}`, ...(flag('fast') ? ['--concurrency=50%'] : [])]));
+  process.exit(remotion(['render', 'TradingChartReel', o, `--props=${propsFile}`, `--public-dir=${pub}`, ...(flag('fast') ? ['--concurrency=50%'] : [])]));
 } else if (cmd === 'new') {
   const pd = projectDir(); const dst = path.join(pd, '01-research-style', 'trading-episode.json');
   if (fs.existsSync(dst) && !flag('force')) die(`${dst} đã có (thêm --force để ghi đè — bản cũ được đổi tên .bak)`);

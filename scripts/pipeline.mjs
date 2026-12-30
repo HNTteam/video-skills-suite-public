@@ -15,6 +15,9 @@
  *   npm run pipe:new     -- --name <du-an> --track <huong-edit> [--style <style-id>] [--title "..."] [--ref <video.mp4>]
  *   npm run pipe:intake  -- --project <du-an>
  *   npm run pipe:align   -- --project <du-an> [--force] [--model small|medium] [--device auto|cpu|cuda]   (faster-whisper → sceneBounds → 04-build-render/props.json)
+ *   pipe:run --stage render --input-render <video.mp4> nhận bản ngoài (Python / Code Reel / Remake).
+ *   pipe:run --stage render --rebuild dựng lại Motion Canvas hoặc HyperFrames khi đã có MP4.
+ *   pipe:run --stage demo --clean <video.mp4> so phụ đề với hình cùng timeline trước khi chèn chữ.
  *   npm run pipe:status  -- --project <du-an>
  *   npm run pipe:demo    -- --project <du-an>
  *   npm run pipe:revise  -- --project <du-an> --note "[00:12] ...; [01:05] ..." [--skill <ten>]   (ghi feedback + tự học + mở vòng vN+1)
@@ -24,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { prepareCartoon } from './lib/cartoon.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { pythonBin, readLocalConfig } from './lib/env.mjs';
 import { spawnCmd } from './lib/run-cmd.mjs';
@@ -83,6 +87,7 @@ function setStage(state, key, status, note = '') {
 
 function runCmd(cmd, args, cwd = suiteRoot) {
   const res = spawnCmd(cmd, args, { cwd, stdio: 'inherit' });
+  if (res.error) console.error(`[pipeline] ${cmd}: ${res.error.message}`);
   return res.status ?? 1;
 }
 
@@ -97,9 +102,10 @@ function resolveStyleAlias(id) {
 }
 
 function maybeAutoUpdateSkills() {
-  // Mặc định TẮT: kéo skill bên thứ ba bản mới nhất chỉ khi người dùng thêm --sync.
-  if (!hasFlag('--sync') || hasFlag('--offline') || hasFlag('--no-sync')) return;
-  runCmd('node', [path.join(suiteRoot, 'scripts', 'sync-upstream.mjs'), 'auto', '--cooldown-min', '60']);
+  if (hasFlag('--offline') || hasFlag('--no-sync') || (readLocalConfig()?.autoSync===false && !hasFlag('--sync'))) return;
+  const r=spawnSync(process.execPath,[path.join(suiteRoot,'scripts/sync-upstream.mjs'),'auto','--cooldown-min','60',...(hasFlag('--sync')?['--force']:[])],{stdio:'inherit'});
+  if(r.status!==0) console.warn('Không cập nhật được, tiếp tục với skill đã cài.');
+
 }
 
 // Bài học tự học từ feedback (studio-library/learned/lessons.json) liên quan tới hướng edit đang dùng
@@ -217,7 +223,7 @@ function runIntakeScan(projectDir, state) {
       runCmd('node', [
         path.join(suiteRoot, 'scripts', 'style-learner.mjs'),
         'learn',
-        '--video', `"${refFile}"`,
+        '--video', refFile,
         '--style', learnedStyleId,
         '--track', state.track,
       ]);
@@ -258,7 +264,7 @@ function runIntakeScan(projectDir, state) {
 }
 
 function generateClientDemo(projectDir, state) {
-  const renderIn = path.join(projectDir, STAGE_DIRS.render, 'rendered.mp4');
+  let renderIn = path.join(projectDir, STAGE_DIRS.render, 'rendered.mp4');
   if (!fs.existsSync(renderIn)) {
     console.error(`Chưa có video render tại ${renderIn}. Hãy chạy công đoạn render trước.`);
     process.exit(1);
@@ -275,6 +281,23 @@ function generateClientDemo(projectDir, state) {
   const meta = probeVideo(renderIn);
   const durationSec = Number(meta?.format?.duration || 3);
 
+  // Hear the project's mix in the demo even when the animation engine only renders frames.
+  if (!meta?.streams?.some(s => s.codec_type === 'audio')) {
+    const voice = findVoice(projectDir);
+    const bgm = findFirstFile(path.join(projectDir, STAGE_DIRS.audio), ['bgm.mp3', 'bgm.wav', 'bgm.m4a']) ||
+      findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'sound'), ['.mp3', '.wav', '.m4a']);
+    if (voice || bgm) {
+      const preview = path.join(demoDir, 'mix-' + verTag + '.mp4');
+      const code = runCmd(process.execPath, [
+        path.join(suiteRoot, 'tracks/04-ffmpeg-media-pipeline/scripts/mix-and-export.mjs'),
+        '--video', renderIn, '--out', preview, '--lufs', '-14',
+        ...(voice ? ['--voice', voice] : []), ...(bgm ? ['--bgm', bgm, '--bgm-vol', '0.14'] : []),
+      ]);
+      if (code) process.exit(code);
+      renderIn = preview;
+    }
+  }
+
   // Locate fallback font for drawtext watermark + timecode
   const fontCandidates = [
     path.join(studioLibDir, 'fonts', 'BeVietnamPro-ExtraBold.ttf'),
@@ -285,7 +308,7 @@ function generateClientDemo(projectDir, state) {
   const fontFile = fontCandidates.find((p) => fs.existsSync(p));
   const ffFont = fontFile ? fontFile.replace(/\\/g, '/').replace(':', '\\:') : '';
 
-  const vfParts = ['scale=540:-2'];
+  const vfParts = ['scale=540:-2:out_range=tv', 'format=yuv420p'];
   if (ffFont) {
     vfParts.push(
       `drawtext=fontfile='${ffFont}':text='DEMO ${verTag.toUpperCase()} - CHUA CHOT':fontsize=26:fontcolor=white@0.75:box=1:boxcolor=black@0.45:boxborderw=8:x=20:y=20`,
@@ -295,23 +318,26 @@ function generateClientDemo(projectDir, state) {
 
   console.log(`\n[Stage 5: client-demo] Xuất bản Demo ${verTag} (540p + watermark + timecode)...`);
   const code = runCmd('ffmpeg', [
-    '-y', '-v', 'error', '-i', `"${renderIn}"`,
-    '-vf', `"${vfParts.join(',')}"`,
+    '-y', '-v', 'error', '-i', renderIn,
+    '-vf', vfParts.join(','),
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '26', '-pix_fmt', 'yuv420p',
-    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart',
-    `"${demoOut}"`,
+    '-color_range', 'tv', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart',
+    demoOut,
   ]);
   if (code !== 0) process.exit(code);
 
   // Generate 3x3 storyboard contact sheet for quick visual sign-off
-  const step = Math.max(0.5, durationSec / 9);
-  runCmd('ffmpeg', [
-    '-y', '-v', 'error', '-i', `"${renderIn}"`,
-    '-vf', `"fps=1/${step.toFixed(2)},scale=320:-1,tile=3x3"`,
+  const step = Math.max(1 / 30, durationSec / 9);
+  const boardCode = runCmd('ffmpeg', [
+    '-y', '-v', 'error', '-i', renderIn,
+    '-vf', `fps=1/${step.toFixed(2)},scale=320:-1,tile=3x3`,
     '-frames:v', '1', '-update', '1',
-    `"${boardOut}"`,
+    boardOut,
   ]);
 
+  if (boardCode !== 0 || !fs.existsSync(boardOut) || !fs.statSync(boardOut).size) {
+    throw new Error('Không xuất được storyboard: ' + boardOut);
+  }
   if (!fs.existsSync(fbOut)) {
     fs.writeFileSync(
       fbOut,
@@ -323,18 +349,18 @@ function generateClientDemo(projectDir, state) {
   if (state.refVideo && fs.existsSync(path.join(projectDir, state.refVideo))) {
     runCmd('node', [
       path.join(suiteRoot, 'scripts', 'style-learner.mjs'), 'compare',
-      '--ref', `"${path.join(projectDir, state.refVideo)}"`,
-      '--video', `"${renderIn}"`,
-      '--out', `"${path.join(demoDir, `compare-vs-ref-${verTag}.jpg`)}"`,
+      '--ref', path.join(projectDir, state.refVideo),
+      '--video', renderIn,
+      '--out', path.join(demoDir, `compare-vs-ref-${verTag}.jpg`),
     ]);
     // v2.7: so CHUYỂN ĐỘNG khung-theo-khung (ý tưởng từ reanimate) — không đạt chỉ CẢNH BÁO, không chặn dây chuyền
     const motionDir = path.join(demoDir, `motion-vs-ref-${verTag}`);
     console.log(`\n[Stage 5: motion-compare] So nhịp chuyển động bản dựng với video gốc...`);
     const mc = runCmd('node', [
-      `"${path.join(suiteRoot, 'scripts', 'motion-compare.mjs')}"`,
-      '--ref', `"${path.join(projectDir, state.refVideo)}"`,
-      '--video', `"${renderIn}"`,
-      '--out', `"${motionDir}"`,
+      path.join(suiteRoot, 'scripts', 'motion-compare.mjs'),
+      '--ref', path.join(projectDir, state.refVideo),
+      '--video', renderIn,
+      '--out', motionDir,
     ]);
     const motionReport = path.join(motionDir, 'report.md');
     state.motionCompare = state.motionCompare || {};
@@ -364,7 +390,8 @@ function generateClientDemo(projectDir, state) {
   if (mcv) console.log(`Chuyển động: ${mcv.verdict}${mcv.timingErrorMs != null ? ` — sai số ${mcv.timingErrorMs} ms` : ''} (${mcv.report || 'không có báo cáo'})`);
   console.log(`Feedback   : ${fbOut}`);
   const prep = prepareEditorTimeline(projectDir, state);
-  runVideoQc(projectDir, state, renderIn, verTag);
+  const qcCode = runVideoQc(projectDir, state, renderIn, verTag);
+  if (qcCode) process.exit(qcCode);
   console.log(`\nKhách DUYỆT : npm run pipe:approve -- --project ${state.projectName} [--learn-rule "<bài học>"]`);
   console.log(`Khách SỬA   : npm run pipe:revise -- --project ${state.projectName} --note "[00:12] ...; [01:05] ..."   (tự học vào LESSONS.md + skill, rồi dựng v${nextVer + 1})`);
   if (prep.ok) console.log(`CHỈNH TAY   : npm run pipe:edit -- --project ${state.projectName}   (hoặc bấm đúp editor.cmd — dự án này nằm đầu danh sách) → chỉnh → bấm "Xuất hoàn thiện"`);
@@ -375,20 +402,27 @@ function generateClientDemo(projectDir, state) {
 // ============================================================================
 // Kiểm tra hình + phụ đề + nghe lại (scripts/video-qc.py). Chỉ BÁO, không chặn demo; kết quả ở 05-client-demo/qc-<ver>/
 function runVideoQc(projectDir, state, video, verTag) {
-  if (hasFlag('--no-qc')) return;
+  if (hasFlag('--no-qc')) return 0;
   const out = path.join(projectDir, STAGE_DIRS.demo, `qc-${verTag}`);
-  const clean = path.join(projectDir, 'editor', 'media', 'clean-picture.mp4');
+  const suppliedClean = getArg('--clean');
+  const clean = suppliedClean ? path.resolve(suppliedClean) : path.join(projectDir, 'editor', 'media', 'clean-picture.mp4');
+  if (suppliedClean && !fs.existsSync(clean)) throw Error('Thiếu video chưa chèn phụ đề: ' + clean);
   const script = path.join(projectDir, STAGE_DIRS.research, 'voice-script.txt');
   // hình sạch phải thuộc đúng lượt render này, không thì trừ khung sẽ ra số sai
-  const cleanOk = fs.existsSync(clean) && fs.statSync(clean).mtimeMs >= fs.statSync(video).mtimeMs;
+  const cleanOk = fs.existsSync(clean) && (suppliedClean || fs.statSync(clean).mtimeMs >= fs.statSync(video).mtimeMs);
   console.log('\n[Kiểm tra video] Vùng an toàn, phụ đề đè hình, khung đen, khoảng lặng, nghe lại so với kịch bản...');
   const args = [path.join(suiteRoot, 'scripts', 'video-qc.py'), '--video', video, '--out', out];
   if (cleanOk) args.push('--clean', clean);
   if (fs.existsSync(script)) args.push('--script', script);
-  const r = spawnSync('python', args, { cwd: suiteRoot, stdio: 'inherit' });
-  state.videoQc = { ...(state.videoQc || {}), [verTag]: r.status === 0 ? 'ĐẠT/CẢNH BÁO' : r.status === 3 ? 'CHƯA ĐẠT' : 'LỖI ĐO' };
+  const r = spawnSync(pythonBin, args, { cwd: suiteRoot, stdio: 'inherit' });
+  let verdict;
+  try { verdict = JSON.parse(fs.readFileSync(path.join(out, 'qc-video.json'), 'utf8')).ketLuan; } catch {}
+  const code = r.status === 3 || verdict === 'CHƯA ĐẠT' ? 3
+    : r.status === 0 && ['ĐẠT', 'CÓ CẢNH BÁO'].includes(verdict) ? 0 : 1;
+  state.videoQc = { ...(state.videoQc || {}), [verTag]: code === 0 ? verdict : code === 3 ? 'CHƯA ĐẠT' : 'LỖI ĐO' };
   saveState(projectDir, state);
-  if (r.status !== 0) console.warn(`[CẢNH BÁO] ${r.status === 3 ? 'Có mục CHƯA ĐẠT: sửa rồi dựng lại trước khi gửi khách' : 'Chưa kiểm tra được video'} — xem ${out}`);
+  if (code !== 0) console.warn(`[CẢNH BÁO] ${code === 3 ? 'Có mục CHƯA ĐẠT: sửa rồi dựng lại trước khi gửi khách' : 'Chưa kiểm tra được video'} — xem ${out}`);
+  return code;
 }
 
 // Mục đích dùng do chủ kênh khai ở studio-library/voice-use.json ("personal" | "commercial"); không có file = coi như thương mại
@@ -438,6 +472,12 @@ function prepareEditorTimeline(projectDir, state) {
 // ============================================================================
 // GIỌNG ĐỌC → faster-whisper → sceneBounds → props.json (module dữ liệu tập)
 // ============================================================================
+function convertVoice(source, dest) {
+  if (runCmd('ffmpeg', ['-y', '-v', 'error', '-i', source, '-ar', '48000', '-ac', '2', dest])) {
+    throw new Error('Không chuyển được giọng đọc: ' + source);
+  }
+}
+
 function findVoice(projectDir) {
   return (
     findFirstFile(path.join(projectDir, STAGE_DIRS.audio), ['voice.wav', 'voice.mp3', 'voice.m4a']) ||
@@ -448,19 +488,26 @@ function findVoice(projectDir) {
 
 function runAlign(projectDir, state, forceAlign = false) {
   const episode = path.join(projectDir, STAGE_DIRS.research, 'episode.json');
-  if (state.track === 'trading-chart') {
+  if (state.track === 'trading-chart' || state.track === 'cartoon-edutainment') {
     // Trading Chart: chỉ cần words.json (mốc từ); trading:build tự căn kịch bản + giải mốc + kiểm tra
     const audioDir = path.join(projectDir, STAGE_DIRS.audio);
     fs.mkdirSync(audioDir, { recursive: true });
     const voiceSrc = findVoice(projectDir);
     const voiceWav = path.join(audioDir, 'voice.wav');
     const wordsJson = path.join(audioDir, 'words.json');
-    if (voiceSrc && path.resolve(voiceSrc) !== path.resolve(voiceWav)) runCmd('ffmpeg', ['-y', '-v', 'error', '-i', `"${voiceSrc}"`, '-ar', '48000', '-ac', '2', `"${voiceWav}"`]);
+    if (voiceSrc && path.resolve(voiceSrc) !== path.resolve(voiceWav)) convertVoice(voiceSrc, voiceWav);
     state.hasVoice = fs.existsSync(voiceWav);
-    if (state.hasVoice && (forceAlign || !fs.existsSync(wordsJson))) {
+    if (state.hasVoice && (forceAlign || !fs.existsSync(wordsJson) || fs.statSync(wordsJson).mtimeMs < fs.statSync(voiceWav).mtimeMs)) {
       const lc = readLocalConfig();
-      const code = runCmd(pythonBin, [path.join(suiteRoot, 'scripts', 'voice-align.py'), '--audio', `"${voiceWav}"`, '--out', `"${wordsJson}"`, '--model', getArg('--model', lc.whisperModel || 'small'), '--device', getArg('--device', lc.whisperDevice || 'auto')]);
+      const code = runCmd(pythonBin, [path.join(suiteRoot, 'scripts', 'voice-align.py'), '--audio', voiceWav, '--out', wordsJson, '--model', getArg('--model', lc.whisperModel || 'small'), '--device', getArg('--device', lc.whisperDevice || 'auto')]);
+      if (code !== 0 && state.track === 'cartoon-edutainment') {
+        console.warn('[align] Chưa lấy được mốc từ. Track 11 dùng Rhubarb cho khẩu hình.');
+        return null;
+      }
       if (code !== 0) console.warn('[align] faster-whisper lỗi/thiếu → trading:build sẽ dùng mốc ước lượng từ voice-script.txt.');
+    }
+    if (state.track === 'cartoon-edutainment') {
+      return fs.existsSync(wordsJson) ? wordsJson : null;
     }
     console.log(state.hasVoice ? `[align] words.json: ${wordsJson}` : '[align] Chưa có giọng → trading:build ước lượng mốc từ voice-script.txt.');
     return null;
@@ -485,10 +532,10 @@ function runAlign(projectDir, state, forceAlign = false) {
   const wordsJson = path.join(audioDir, 'words.json');
   if (voiceSrc && path.resolve(voiceSrc) !== path.resolve(voiceWav)) {
     // Chỉ đổi định dạng 48 kHz stereo — KHÔNG atempo, KHÔNG nén
-    runCmd('ffmpeg', ['-y', '-v', 'error', '-i', `"${voiceSrc}"`, '-ar', '48000', '-ac', '2', `"${voiceWav}"`]);
+    convertVoice(voiceSrc, voiceWav);
   }
   const hasVoice = fs.existsSync(voiceWav);
-  if (hasVoice && (forceAlign || !fs.existsSync(wordsJson))) {
+  if (hasVoice && (forceAlign || !fs.existsSync(wordsJson) || fs.statSync(wordsJson).mtimeMs < fs.statSync(voiceWav).mtimeMs)) {
     const py = pythonBin;
     // Mô hình mặc định: small (CPU int8, ~0,9× thời lượng giọng trên máy GTX 1050/CPU). Bản chốt/clone: --model medium
     // (~3,3× thời lượng, ít nhận sai hơn). Đặt cố định: workspace.local.json › whisperModel / whisperDevice.
@@ -496,13 +543,13 @@ function runAlign(projectDir, state, forceAlign = false) {
     const model = getArg('--model', lc.whisperModel || 'small');
     const device = getArg('--device', lc.whisperDevice || 'auto');
     console.log(`[align] faster-whisper model=${model} device=${device}...`);
-    const code = runCmd(py, [path.join(suiteRoot, 'scripts', 'voice-align.py'), '--audio', `"${voiceWav}"`, '--out', `"${wordsJson}"`, '--model', model, '--device', device]);
+    const code = runCmd(py, [path.join(suiteRoot, 'scripts', 'voice-align.py'), '--audio', voiceWav, '--out', wordsJson, '--model', model, '--device', device]);
     if (code !== 0) console.warn('[align] faster-whisper lỗi/thiếu (pip install faster-whisper) → dùng ước lượng nhịp đọc.');
   }
   const propsOut = path.join(projectDir, STAGE_DIRS.render, 'props.json');
   const boundsOut = path.join(projectDir, STAGE_DIRS.render, 'sceneBounds.json');
-  const args = [path.join(suiteRoot, 'scripts', 'scene-bounds.mjs'), '--episode', `"${episode}"`, '--out', `"${propsOut}"`, '--bounds', `"${boundsOut}"`];
-  if (hasVoice && fs.existsSync(wordsJson)) args.push('--words', `"${wordsJson}"`);
+  const args = [path.join(suiteRoot, 'scripts', 'scene-bounds.mjs'), '--episode', episode, '--out', propsOut, '--bounds', boundsOut];
+  if (hasVoice && fs.existsSync(wordsJson) && fs.statSync(wordsJson).mtimeMs >= fs.statSync(voiceWav).mtimeMs) args.push('--words', wordsJson);
   else if (hasVoice) args.push('--audio-duration', String(Number(probeVideo(voiceWav)?.format?.duration || 0).toFixed(3)));
   const code = runCmd('node', args);
   if (code !== 0) process.exit(code);
@@ -512,7 +559,7 @@ function runAlign(projectDir, state, forceAlign = false) {
 
 /** Chuẩn bị public/ của engine: SFX + BGM + voice, rồi ghi audio vào props */
 function prepareEngineAudio(projectDir, engineDir, propsPath, state) {
-  runCmd('node', [path.join(suiteRoot, 'tracks', '01-remotion-social', 'scripts', 'sync-public.mjs')], engineDir);
+  if (runCmd('node', [path.join(suiteRoot, 'tracks', '01-remotion-social', 'scripts', 'sync-public.mjs')], engineDir)) throw new Error('Không chuẩn bị được âm thanh.');
   const pub = path.join(engineDir, 'public');
   fs.mkdirSync(path.join(pub, 'audio'), { recursive: true });
   const voiceWav = path.join(projectDir, STAGE_DIRS.audio, 'voice.wav');
@@ -520,7 +567,9 @@ function prepareEngineAudio(projectDir, engineDir, propsPath, state) {
   const clientBgm =
     findFirstFile(path.join(projectDir, STAGE_DIRS.audio), ['bgm.wav', 'bgm.mp3', 'bgm.m4a']) ||
     findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'sound'), ['.mp3', '.wav', '.m4a']);
-  if (clientBgm) runCmd('ffmpeg', ['-y', '-v', 'error', '-i', `"${clientBgm}"`, '-ar', '48000', '-ac', '2', `"${path.join(pub, 'audio', 'bgm.wav')}"`]);
+  if (clientBgm && runCmd('ffmpeg', ['-y', '-v', 'error', '-i', clientBgm, '-ar', '48000', '-ac', '2', path.join(pub, 'audio', 'bgm.wav')])) {
+    throw new Error('Không chuyển được nhạc nền: ' + clientBgm);
+  }
   const sfxDir = path.join(pub, 'sfx');
   const availableSfx = fs.existsSync(sfxDir) ? fs.readdirSync(sfxDir).filter((f) => f.endsWith('.wav')).map((f) => f.replace(/\.wav$/, '')) : [];
   const props = JSON.parse(fs.readFileSync(propsPath, 'utf8'));
@@ -530,7 +579,7 @@ function prepareEngineAudio(projectDir, engineDir, propsPath, state) {
     bgmDuckVolume: 0.07,
     autoSfx: true,
     ...(cfg.audio || {}),
-    voiceSrc: fs.existsSync(path.join(pub, 'audio', 'voice.wav')) ? 'audio/voice.wav' : undefined,
+    voiceSrc: fs.existsSync(voiceWav) ? 'audio/voice.wav' : undefined,
     bgmSrc: fs.existsSync(path.join(pub, 'audio', 'bgm.wav')) ? 'audio/bgm.wav' : undefined,
     availableSfx,
   };
@@ -617,7 +666,7 @@ if (command === 'new') {
 
   if (trackId === 'trading-chart') {
     // Tập mẫu trading-episode.json + voice-script.txt (AI chỉ sửa 2 file này, KHÔNG sửa engine)
-    runCmd('node', [`"${path.join(suiteRoot, 'scripts', 'trading-chart.mjs')}"`, 'new', '--project', `"${projectDir}"`]);
+    runCmd('node', [path.join(suiteRoot, 'scripts', 'trading-chart.mjs'), 'new', '--project', projectDir]);
   }
 
   if (trackId === 'editorial-mascot') {
@@ -735,7 +784,7 @@ if (command === 'align') {
   const projectDir = path.join(projectsBase, name);
   const state = loadState(projectDir);
   const out = runAlign(projectDir, state, hasFlag('--force'));
-  if (out) setStage(state, 'audio', 'DONE', `sceneBounds khớp giọng -> 04-build-render/props.json${state.hasVoice ? '' : ' (ước lượng, chưa có voice)'}`);
+  if (out) setStage(state, 'audio', 'DONE', state.track === 'cartoon-edutainment' ? 'Đã đọc 03-audio-voice/words.json' : `sceneBounds khớp giọng -> 04-build-render/props.json${state.hasVoice ? '' : ' (ước lượng, chưa có voice)'}`);
   saveState(projectDir, state);
   process.exit(0);
 }
@@ -794,7 +843,7 @@ if (command === 'revise') {
   const code = runCmd('node', [
     path.join(suiteRoot, 'scripts', 'feedback-learn.mjs'), 'add',
     '--project', name, '--version', ver,
-    ...(noteArg ? ['--note', `"${noteArg.replace(/"/g, "'")}"`] : []),
+    ...(noteArg ? ['--note', noteArg] : []),
     ...(skillArg ? ['--skill', skillArg] : []),
   ]);
   if (code !== 0) process.exit(code);
@@ -877,7 +926,7 @@ if (command === 'approve') {
     runCmd('node', [
       path.join(suiteRoot, 'scripts', 'feedback-learn.mjs'), 'add',
       '--project', name,
-      '--rule', `"${learnRule.replace(/"/g, "'")}"`,
+      '--rule', learnRule,
       ...(skillArg ? ['--skill', skillArg] : []),
     ]);
   }
@@ -969,11 +1018,11 @@ if (command === 'run') {
     const cardOut = path.join(projectDir, STAGE_DIRS.assets, 'cards', 'title-card.png');
     const cardCode = runCmd('node', [
       path.join(suiteRoot, 'scripts', 'generate-card.mjs'),
-      '--title', `"${state.title}"`,
-      '--subtitle', `"${state.track}${state.styleId ? ' • ' + state.styleId : ''}"`,
+      '--title', state.title,
+      '--subtitle', `${state.track}${state.styleId ? ' • ' + state.styleId : ''}`,
       '--width', '1080',
       '--height', '1920',
-      '--out', `"${cardOut}"`,
+      '--out', cardOut,
     ]);
     if (cardCode !== 0) process.exit(cardCode);
     setStage(state, 'assets', 'DONE', `SVGO (${svgFiles.length} svg) + Satori card -> 02-assets/cards/title-card.png`);
@@ -988,7 +1037,7 @@ if (command === 'run') {
       findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'voice'), ['.wav', '.mp3', '.m4a']);
     const aligned = runAlign(projectDir, state);
     if (aligned) {
-      setStage(state, 'audio', 'DONE', `sceneBounds khớp giọng -> 04-build-render/props.json${state.hasVoice ? '' : ' (ước lượng, chưa có voice)'}`);
+      setStage(state, 'audio', 'DONE', state.track === 'cartoon-edutainment' ? 'Đã đọc 03-audio-voice/words.json' : `sceneBounds khớp giọng -> 04-build-render/props.json${state.hasVoice ? '' : ' (ước lượng, chưa có voice)'}`);
     } else if (voiceFound) {
       setStage(state, 'audio', 'DONE', `Đã có âm thanh: ${path.basename(voiceFound)}`);
     } else {
@@ -1002,60 +1051,140 @@ if (command === 'run') {
     const renderOut = path.join(projectDir, STAGE_DIRS.render, 'rendered.mp4');
     const engineDir = path.join(projectDir, STAGE_DIRS.render, 'engine');
     const hasEngineNm = fs.existsSync(path.join(engineDir, 'node_modules'));
-    const runEngineDir = hasEngineNm ? engineDir : path.join(suiteRoot, state.engineDir);
+    const buildDir = path.dirname(renderOut);
+    const mainProps = path.join(buildDir, 'main-video.json');
+    const remake = state.track === 'reference-remake' && !hasFlag('--input-render') && fs.existsSync(mainProps);
+    const cartoon = state.track === 'cartoon-edutainment' && !hasFlag('--input-render');
+    const runEngineDir = remake || (cartoon && !hasEngineNm) ? path.join(suiteRoot, 'tracks/01-remotion-social')
+      : hasEngineNm ? engineDir : path.join(suiteRoot, state.engineDir || '.');
 
     if (state.track === 'fast-media') {
       const rawClip = findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'footage'), ['.mp4', '.mov', '.mkv']);
       const cardImg = path.join(projectDir, STAGE_DIRS.assets, 'cards', 'title-card.png');
+      state.audioEmbedded = false;
+      const narration = findVoice(projectDir);
       if (rawClip) {
         fs.copyFileSync(rawClip, renderOut);
       } else if (fs.existsSync(cardImg)) {
+        // Preview the actual narration. Keep the master mix sourced from the original voice.
+        const duration = narration ? Number(probeVideo(narration)?.format?.duration) : 3;
+        if (!Number.isFinite(duration) || duration <= 0) throw new Error('Không đọc được thời lượng giọng đọc.');
         const code = runCmd('ffmpeg', [
-          '-y', '-loop', '1', '-i', `"${cardImg}"`, '-t', '3',
+          '-y', '-v', 'error', '-loop', '1', '-i', cardImg,
+          ...(narration ? ['-i', narration, '-c:a', 'aac', '-ar', '48000'] : []), '-t', String(duration),
           '-vf', 'scale=1080:1920,format=yuv420p',
           '-c:v', 'libx264', '-r', '30', '-pix_fmt', 'yuv420p',
-          `"${renderOut}"`,
+          renderOut,
         ]);
         if (code !== 0) process.exit(code);
       } else {
         console.error('Cần có video trong 00-intake/footage/ hoặc chạy chặng assets trước.');
         process.exit(1);
       }
+      state.hasVoice = Boolean(narration);
       setStage(state, 'render', 'DONE', 'Đã render clip gốc -> 04-build-render/rendered.mp4');
     } else if (state.track === 'trading-chart') {
       // trading:build = giải mốc từ + bộ kiểm tra (lỗi → dừng) → props.json + public/ riêng của dự án
       const tc = path.join(suiteRoot, 'scripts', 'trading-chart.mjs');
-      const code = runCmd('node', [`"${tc}"`, 'render', '--project', `"${projectDir}"`, '--out', `"${renderOut}"`]);
+      const code = runCmd('node', [tc, 'render', '--project', projectDir, '--out', renderOut]);
       if (code !== 0) process.exit(code);
       state.audioEmbedded = true;
       setStage(state, 'render', 'DONE', 'Đã render Remotion (TradingChartReel) -> 04-build-render/rendered.mp4');
-    } else if (state.track === 'editorial-mascot' || state.track === 'remotion-social' || state.track === '3d-cinematic') {
-      const compId = state.track === 'editorial-mascot' ? 'EditorialMascotReel' : state.track === '3d-cinematic' ? 'Scene3D' : 'MainVideo';
+    } else if (state.track === 'editorial-mascot' || state.track === 'remotion-social' || state.track === '3d-cinematic' || remake || cartoon) {
+      let episode;
+      if (cartoon) {
+        const sync = path.join(suiteRoot,'tracks/01-remotion-social/scripts/sync-public.mjs');
+        if (runCmd('node', [sync, '--cartoon'], runEngineDir)) throw Error('Không đồng bộ được Mascot.');
+        const bgm = findFirstFile(path.join(projectDir, STAGE_DIRS.audio), ['bgm.wav','bgm.mp3','bgm.m4a'])
+          || findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'sound'), ['.wav','.mp3','.m4a']);
+        episode = prepareCartoon(projectDir, runEngineDir, findVoice(projectDir), bgm);
+        state.audioEmbedded = episode.audioEmbedded;
+        state.hasVoice = episode.hasVoice;
+      }
+      const compId = cartoon ? episode.compId : state.track === 'editorial-mascot' ? 'EditorialMascotReel' : state.track === '3d-cinematic' ? 'Scene3D' : 'MainVideo';
       const entryFile = path.join(runEngineDir, 'src', 'index.ts');
-      const renderArgs = ['remotion', 'render', `"${entryFile}"`, compId, `"${renderOut}"`, '--log=error'];
-      if (process.env.REMOTION_BROWSER_EXECUTABLE) renderArgs.push(`--browser-executable="${process.env.REMOTION_BROWSER_EXECUTABLE}"`);
+      const renderArgs = ['render', entryFile, compId, renderOut, '--log=error', '--timeout=90000'];
+      if (cartoon) renderArgs.push('--props=' + episode.file, '--public-dir=' + episode.pub, '--concurrency=2');
+      if (compId === 'MainVideo' && fs.existsSync(mainProps)) renderArgs.push('--props=' + mainProps);
       if (state.track === 'editorial-mascot') {
         let propsPath = path.join(projectDir, STAGE_DIRS.render, 'props.json');
         if (!fs.existsSync(propsPath)) propsPath = runAlign(projectDir, state) || propsPath;
         if (fs.existsSync(propsPath)) {
           const a = prepareEngineAudio(projectDir, runEngineDir, propsPath, state);
           console.log(`[render] Âm thanh tự động: voice=${a.voice} bgm=${a.bgm} sfx=${a.availableSfx} file`);
-          renderArgs.push(`--props="${propsPath}"`);
+          renderArgs.push(`--props=${propsPath}`);
         } else {
           runCmd('node', [path.join(suiteRoot, 'tracks', '01-remotion-social', 'scripts', 'sync-public.mjs')], runEngineDir);
           state.audioEmbedded = true;
           console.log('[render] Chưa có episode.json → render dữ liệu mẫu (sampleData.ts).');
         }
       }
-      const code = runCmd('npx', renderArgs, runEngineDir);
+      const cli = path.join(runEngineDir, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
+      const browser = process.env.REMOTION_BROWSER_EXECUTABLE;
+      const launch = (extra) => {
+        const args = [...renderArgs, ...extra];
+        const usingCli = fs.existsSync(cli);
+        const result = spawnCmd(usingCli ? process.execPath : 'npx', [usingCli ? cli : 'remotion', ...args], {
+          cwd: runEngineDir, encoding: 'utf8', env: { ...process.env, REMOTION_BROWSER_EXECUTABLE: '' }, maxBuffer: 16 * 1024 * 1024,
+        });
+        const log = [result.stdout, result.stderr, result.error?.message].filter(Boolean).join('\n');
+        if (log) console.log(log);
+        return { code: result.status ?? 1, log };
+      };
+      let attempt = launch(browser && fs.existsSync(browser) ? [`--browser-executable=${browser}`] : []);
+      if (attempt.code && browser && fs.existsSync(browser) && /connect to the browser|launch the browser|browser executable|spawn .*ENOENT/i.test(attempt.log)) {
+        console.warn('[render] Trình duyệt chỉ định không khởi động được, thử trình duyệt đi kèm Remotion.');
+        attempt = launch([]);
+      }
+      const { code } = attempt;
       if (code !== 0) process.exit(code);
       setStage(state, 'render', 'DONE', `Đã render Remotion (${compId}) -> 04-build-render/rendered.mp4`);
     } else {
-      if (!fs.existsSync(renderOut)) {
-        setStage(state, 'render', 'PENDING', 'Đang chờ file render từ Motion Canvas / HyperFrames / Python tại 04-build-render/rendered.mp4');
-        saveState(projectDir, state);
-        process.exit(0);
+      const input = getArg('--input-render');
+      const tmp = path.join(buildDir, 'render-' + process.pid + '.mp4');
+      const hf = path.join(buildDir, 'hyperframes');
+      const talkingHead = path.join(buildDir, 'talking-head', 'final.mp4');
+      let source = input ? path.resolve(input) : renderOut;
+      let code = 0;
+      if (hasFlag('--input-render') && !input) throw Error('Thiếu đường dẫn MP4 sau --input-render');
+      if (!input && state.track === 'motion-canvas-tech' && (hasFlag('--rebuild') || !fs.existsSync(renderOut)) &&
+          fs.existsSync(path.join(runEngineDir, 'src/project.ts'))) {
+        source = tmp;
+        code = runCmd(process.execPath, [path.join(suiteRoot, 'scripts/motion-canvas-export.mjs'), runEngineDir, tmp]);
+      } else if (!input && state.track === 'youtube-hyperframes' && fs.existsSync(path.join(hf, 'index.html')) &&
+                 (hasFlag('--rebuild') || !fs.existsSync(renderOut))) {
+        source = tmp;
+        const args = [...(hasFlag('--offline') ? ['--offline'] : []), '--yes', 'hyperframes@0.8.179'];
+        code = runCmd('npx', [...args, 'check', hf]);
+        if (!code) code = runCmd('npx', [...args, 'render', hf, '-o', tmp, '--fps', '30', '-q', 'high']);
+      } else if (!input && state.track === 'talking-head-vi' && (hasFlag('--rebuild') || !fs.existsSync(renderOut))) {
+        source = talkingHead;
+      } else if (!input && hasFlag('--rebuild')) {
+        console.error('Thiếu nguồn dựng lại. Chỉ định MP4 mới bằng --input-render.');
+        code = 1;
       }
+      const info = !code && fs.existsSync(source) && probeVideo(source);
+      if (!info?.streams?.some(v => v.codec_type === 'video' && v.width && v.height) || !(Number(info?.format?.duration) > 0)) {
+        const status = !code && !fs.existsSync(source) ? 'PENDING' : 'FAILED';
+        const msg = (code ? 'Lỗi dựng ' + state.track : 'Thiếu video hoặc video không hợp lệ tại ' + source) +
+          '. Dùng --input-render <file.mp4> để nhận bản đã dựng.';
+        setStage(state, 'render', status, msg);
+        saveState(projectDir, state);
+        console.error(msg);
+        process.exit(status === 'PENDING' ? 2 : 1);
+      }
+      // A truncated faststart MP4 can have valid metadata but unreadable frames.
+      if (source !== renderOut && source !== tmp &&
+          runCmd('ffmpeg', ['-v', 'error', '-xerror', '-i', source, '-map', '0:v:0', '-map', '0:a?', '-f', 'null', '-'])) {
+        setStage(state, 'render', 'FAILED', 'Không giải mã được ' + source);
+        saveState(projectDir, state);
+        process.exit(1);
+      }
+      if (source !== renderOut) {
+        if (source !== tmp) fs.copyFileSync(source, tmp);
+        fs.renameSync(tmp, renderOut);
+      }
+      state.audioEmbedded = info.streams.some(v => v.codec_type === 'audio');
       setStage(state, 'render', 'DONE', 'Đã nhận 04-build-render/rendered.mp4');
     }
     saveState(projectDir, state);
@@ -1112,23 +1241,23 @@ if (command === 'run') {
     const masterOut = path.join(projectDir, STAGE_DIRS.master, 'master.mp4');
     const mixArgs = [
       path.join(suiteRoot, 'tracks', '04-ffmpeg-media-pipeline', 'scripts', 'mix-and-export.mjs'),
-      '--video', `"${renderIn}"`,
-      '--out', `"${masterOut}"`,
+      '--video', renderIn,
+      '--out', masterOut,
       '--lufs', '-14',
     ];
     if (state.audioEmbedded || usingEdited) {
       // Engine (hoặc Xưởng Dựng) đã trộn voice + BGM (duck) + SFX theo frame → master chỉ chuẩn hóa, không trộn trùng
       mixArgs.push('--keep-audio');
     } else {
-      if (voice) mixArgs.push('--voice', `"${voice}"`);
-      if (bgm) mixArgs.push('--bgm', `"${bgm}"`, '--bgm-vol', '0.14');
+      if (voice) mixArgs.push('--voice', voice);
+      if (bgm) mixArgs.push('--bgm', bgm, '--bgm-vol', '0.14');
       // talking-head: tiếng máy quay (đã cắt + SFX) nằm trong rendered.mp4 → luôn giữ, chỉ trộn THÊM nhạc nền/whoosh
       if (state.track === 'talking-head-vi' || (!voice && !bgm)) mixArgs.push('--keep-audio');
       const addSfxReport = state.track === 'talking-head-vi' ? findAddSfxReport(projectDir) : null;
       if (addSfxReport) console.log(`  SFX đã có sẵn từ add-sfx (${path.relative(projectDir, addSfxReport)}) → không tự thêm whoosh ở điểm cắt (tránh 2 lần).`);
-      else if (!state.noAutoSfx) mixArgs.push('--auto-sfx-cuts', `"${path.join(studioLibDir, 'sfx')}"`);
+      else if (!state.noAutoSfx) mixArgs.push('--auto-sfx-cuts', path.join(studioLibDir, 'sfx'));
       const cues = path.join(projectDir, STAGE_DIRS.audio, 'sfx-cues.json');
-      if (fs.existsSync(cues)) mixArgs.push('--sfx-cues', `"${cues}"`);
+      if (fs.existsSync(cues)) mixArgs.push('--sfx-cues', cues);
     }
 
     const mixCode = runCmd('node', mixArgs);
@@ -1139,14 +1268,14 @@ if (command === 'run') {
     const aStream = (meta?.streams || []).find((s) => s.codec_type === 'audio');
     const duration = Number(meta?.format?.duration || 0);
     const loudness = aStream ? measureLoudness(masterOut) : { integratedLufs: null, truePeakDbfs: null };
-    const loudnessOk = !aStream || loudness.integratedLufs === null
-      ? true
-      : (loudness.integratedLufs >= -16 && loudness.integratedLufs <= -13 && (loudness.truePeakDbfs === null || loudness.truePeakDbfs <= -0.5));
+    const loudnessOk = !aStream || (Number.isFinite(loudness.integratedLufs)
+      && loudness.integratedLufs >= -16 && loudness.integratedLufs <= -13
+      && Number.isFinite(loudness.truePeakDbfs) && loudness.truePeakDbfs <= -0.5);
 
     const qcReport = {
       checkedAt: new Date().toISOString(),
       file: masterOut,
-      passed: Boolean(vStream && vStream.pix_fmt === 'yuv420p' && duration > 0),
+      passed: Boolean(vStream && vStream.pix_fmt === 'yuv420p' && duration > 0 && loudnessOk && (!state.hasVoice || aStream)),
       loudnessTarget: '-14 LUFS (chấp nhận -16..-13) / True Peak <= -0.5 dBFS',
       loudnessPassed: loudnessOk,
       video: vStream ? { codec: vStream.codec_name, width: vStream.width, height: vStream.height, pix_fmt: vStream.pix_fmt, fps: vStream.r_frame_rate } : null,
@@ -1164,7 +1293,7 @@ if (command === 'run') {
     };
     fs.writeFileSync(path.join(projectDir, STAGE_DIRS.master, 'qc-report.json'), JSON.stringify(qcReport, null, 2) + '\n', 'utf8');
     if (!qcReport.passed) {
-      console.error('QC GATE FAILED: File phải đạt chuẩn yuv420p và duration > 0.');
+      console.error('QC GATE FAILED: Kiểm tra hình, tiếng và mức âm trong qc-report.json.');
       process.exit(1);
     }
     const loudNote = aStream && loudness.integratedLufs !== null
@@ -1187,6 +1316,10 @@ if (command === 'run') {
       process.exit(1);
     }
 
+    const report = JSON.parse(fs.readFileSync(qcIn, 'utf8'));
+    if (!report.passed || !report.loudnessPassed || fs.statSync(qcIn).mtimeMs < fs.statSync(masterIn).mtimeMs) {
+      throw new Error('Bản master chưa có kết quả QC hợp lệ. Hãy chạy lại bước master.');
+    }
     fs.copyFileSync(masterIn, path.join(projectDir, STAGE_DIRS.deliver, `${state.projectName}.mp4`));
     if (fs.existsSync(qcIn)) {
       fs.copyFileSync(qcIn, path.join(projectDir, STAGE_DIRS.deliver, `${state.projectName}.qc.json`));

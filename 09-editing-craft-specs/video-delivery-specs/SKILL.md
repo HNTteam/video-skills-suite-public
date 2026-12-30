@@ -1,6 +1,7 @@
 ---
 name: video-delivery-specs
-description: This skill should be used when the user asks "what are the specs for Instagram Reels / TikTok / YouTube / broadcast", "export settings for social", "what aspect ratio and bitrate", "how do I repurpose 16:9 to 9:16", "safe area / title-safe for vertical", "pre-delivery checklist", or "collect files for handover". It outputs per-platform spec sheets, a cutdown matrix, captioning/accessibility notes, and a QC + collect-files checklist. Tiếng Việt: thông số xuất video cho TikTok, Reels, Shorts, YouTube (tỉ lệ, độ phân giải, bitrate, fps, vùng an toàn).
+description: >-
+  This skill should be used when the user asks "what are the specs for Instagram Reels / TikTok / YouTube / broadcast", "export settings for social", "what aspect ratio and bitrate", "how do I repurpose 16:9 to 9:16", "safe area / title-safe for vertical", "pre-delivery checklist", or "collect files for handover". It outputs per-platform spec sheets, a cutdown matrix, captioning/accessibility notes, and a QC + collect-files checklist. Tiếng Việt: thông số xuất video cho TikTok, Reels, Shorts, YouTube (tỉ lệ, độ phân giải, bitrate, fps, vùng an toàn).
 version: 0.1.0
 ---
 

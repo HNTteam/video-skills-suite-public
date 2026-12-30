@@ -16,6 +16,7 @@ export const SAMPLE_SCRIPT = [
 export const SAMPLE_EPISODE: TradingEpisode = {
   format: '9:16',
   theme: 'dark',
+  paneValues: false,
   title: 'Đọc biểu đồ nến',
   data: {
     source: 'illustrative', seed: 7, startPrice: 100, symbol: 'MẪU/USD', timeframe: 'H4',
@@ -59,7 +60,7 @@ export const SAMPLE_EPISODE: TradingEpisode = {
     {
       id: 'ke-hoach', at: 'Kịch bản', headline: 'KỊCH BẢN MẪU', view: { from: 24, to: 52 }, panes: ['volume'],
       overlays: [
-        { type: 'position', at: 'vào ở', side: 'long', entry: 110.5, sl: 108.8, tp: 118.9, from: 44, to: 52 },
+        { type: 'position', showPrices: false, showRR: false, at: 'vào ở', side: 'long', entry: 110.5, sl: 108.8, tp: 118.9, from: 44, to: 52 },
         { type: 'stat', at: 'rủi ro', label: 'Rủi ro mỗi lệnh', value: '1%', tone: 'warn' },
       ],
     },

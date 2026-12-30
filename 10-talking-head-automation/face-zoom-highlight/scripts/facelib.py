@@ -279,6 +279,27 @@ def frames_at_indices(path, idxs, sw, sh):
 
 
 # ------------------------------------------------------------- tim file model
+def _opencv():
+    """Prefer the active interpreter, then the workspace's existing rea-video environment."""
+    try:
+        import cv2
+    except ModuleNotFoundError as exc:
+        if exc.name != "cv2":
+            raise
+        from pathlib import Path
+        env = Path(SKILL_DIR).parents[2] / ".tools" / "rea-video-env"
+        lib = env / "Lib" if os.name == "nt" else env / "lib" / ("python%d.%d" % sys.version_info[:2])
+        packages = str(lib / "site-packages")
+        if not os.path.isdir(os.path.join(packages, "cv2")):
+            raise
+        sys.path.append(packages)
+        try:
+            import cv2
+        finally:
+            sys.path.remove(packages)
+    return cv2
+
+
 def find_model(resources=None):
     """Thu tu uu tien theo hop dong muc 4.3:
       1. --resources cua nguoi dung (tim de quy, uu tien <resources>/models/)
@@ -317,6 +338,14 @@ def find_model(resources=None):
     if os.path.isfile(HOME_MODEL):
         return HOME_MODEL, "~/.insightface/models/buffalo_l/", tried
 
+    # Optional fallback supplied with opencv-python-headless. No guessed face boxes.
+    try:
+        cv2 = _opencv()
+        xml = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+        if os.path.isfile(xml):
+            return xml, "OpenCV frontal face (fallback)", tried
+    except (ImportError, AttributeError):
+        pass
     return None, None, tried
 
 
@@ -367,6 +396,13 @@ class Detector(object):
     def __init__(self, model_path, thr=DEFAULT_THR):
         require_numpy()
         require_onnxruntime()
+        self.cascade = None
+        if model_path.lower().endswith(".xml"):
+            cv2 = _opencv()
+            self.cascade = cv2.CascadeClassifier(model_path)
+            if self.cascade.empty():
+                die("Cannot load OpenCV face detector")
+            return
         import onnxruntime as ort
         if not os.path.isfile(model_path):
             die("khong thay file model: %s" % model_path)
@@ -382,6 +418,14 @@ class Detector(object):
     def __call__(self, img, sw, sh, scale):
         """img: sh x sw x 3 RGB da thu nho. Tra list (box, score) theo TOA DO GOC,
         sap xep dien tich giam dan."""
+        if self.cascade is not None:
+            cv2 = _opencv()
+            gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
+            hits, _, weights = self.cascade.detectMultiScale3(
+                gray, scaleFactor=1.1, minNeighbors=6, minSize=(48, 48), outputRejectLevels=True)
+            # Haar weights are margins, not ONNX posterior probabilities.
+            return sorted([([float(v / scale) for v in (x,y,x+w,y+h)], float(weight))
+                           for (x,y,w,h), weight in zip(hits,weights)], key=lambda d: -box_area(d[0]))
         pad = np.zeros((IN_SIZE, IN_SIZE, 3), np.uint8)
         pad[:sh, :sw] = img
         blob = ((pad.astype(np.float32) - 127.5) / 128.0).transpose(2, 0, 1)[None]

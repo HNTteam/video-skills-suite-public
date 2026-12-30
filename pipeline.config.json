@@ -1,5 +1,5 @@
 {
-  "suite": "Hệ thống Dây chuyền Dựng Video Editor Pro (5 Luật Vàng Editor, 8 Công đoạn, 15 Bộ phận, ~100 Skill, 10 Hướng Edit — Chuẩn Tiếng Việt)",
+  "suite": "Hệ thống Dây chuyền Dựng Video Editor Pro (5 Luật Vàng Editor, 8 Công đoạn, 15 Bộ phận, ~100 Skill, 11 Hướng Edit — Chuẩn Tiếng Việt)",
   "version": "4.9.1",
   "skillGroups": [
     "00-orchestrator",
@@ -302,6 +302,35 @@
         "07-audio-media-render/ffmpeg-render-export",
         "10-talking-head-automation/add-sfx"
       ]
+    },
+    "cartoon-edutainment": {
+      "label": "Hướng 11: Hoạt hình kể chuyện 9:16 Reels/TikTok & 16:9 kiểu hai nhân vật đối thoại (Mascot Na & Mít V3.0/V3.1 tự tách sprite + Lip-Sync 6 khẩu hình tiếng Việt + 6 Scene Primitives + SFX/BGM tự động)",
+      "engineDir": "tracks/01-remotion-social",
+      "bestFor": [
+        "Video hoạt hình kể chuyện kiến thức/tài chính 9:16 (Reels/TikTok/Shorts, mặc định chuẩn Safe Zone) và 16:9 (YouTube) 100% tự động với Mascot Na & Mít",
+        "Đối thoại 2 nhân vật, cắt cận hài hước, chia khung comic 3 ô dọc/ngang, biểu đồ hàng hóa, chuỗi keypose/I2V và outro CTA"
+      ],
+      "skills": [
+        "00-orchestrator/video-pipeline-router",
+        "00-orchestrator/feedback-learning",
+        "00-orchestrator/editor-studio",
+        "11-viral-blueprints/cartoon-edutainment",
+        "04-animation-vector-interactive/rhubarb-lipsync-2d",
+        "04-animation-vector-interactive/cutout-rig-2d",
+        "08-video-analysis-reverse/reference-clone",
+        "08-video-analysis-reverse/reanimate",
+        "12-youtube-research-script/ytb-hook-machine",
+        "12-youtube-research-script/ytb-script",
+        "05-video-engines/remotion-best-practices",
+        "05-video-engines/remotion-render",
+        "09-editing-craft-specs/caption-animation",
+        "09-editing-craft-specs/video-delivery-specs",
+        "10-talking-head-automation/cut-silence",
+        "10-talking-head-automation/add-sfx",
+        "07-audio-media-render/vieneu-tts-voice",
+        "07-audio-media-render/auto-sound-design",
+        "07-audio-media-render/ffmpeg-render-export"
+      ]
     }
   },
   "styleMatrix": {
@@ -312,6 +341,15 @@
       "motion": "blur-fade headline, spring card, slide-up exit 8f, mascot spring pose",
       "sfx": "impact hook, whoosh đổi cảnh, pop thẻ, thud dấu, tick/ding checklist, type terminal",
       "bgm": "lo-fi êm duck 0.07/0.16"
+    },
+    "cartoon-edutainment": {
+      "track": "cartoon-edutainment",
+      "skill": "11-viral-blueprints/cartoon-edutainment",
+      "engine": "Remotion CartoonEdutainment9x16 / CartoonEdutainment16x9",
+      "motion": "nhép miệng 6 khẩu hình, đổi pose liên tục, closeup punch, comic panel, whip pan",
+      "sfx": "theo sự kiện hình (auto-sound-design)",
+      "bgm": "nhạc nền duck dưới lời, master -14 LUFS",
+      "keywords": "hoạt hình kể chuyện cung cầu bò gấu mascot đối thoại hai nhân vật nhép miệng lip-sync cartoon"
     },
     "ai-tips-talking-head": {
       "track": "talking-head-vi",

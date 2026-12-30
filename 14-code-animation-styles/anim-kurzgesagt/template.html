@@ -50,6 +50,7 @@ const SPEC = __SPEC__;
 document.getElementById('bigt').textContent = SPEC.tag;
 const gsap = window.gsap;
 const tl = gsap.timeline({ paused: true });
+const sceneDuration = Number(document.getElementById('root').dataset.duration);
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 let seed = 11;
@@ -59,7 +60,12 @@ const sg = document.getElementById('stars');
 for (let i = 0; i < 170; i++) {
   const x = rnd() * 1080, y = rnd() * 1920, r = rnd() < .85 ? 1 + rnd() * 2.2 : 3 + rnd() * 1.5;
   const c = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: rnd() < .6 ? '#6f5fd6' : '#d9d2ff', opacity: (.35 + rnd() * .6).toFixed(2) }, sg);
-  if (i % 4 === 0) tl.to(c, { opacity: .12, duration: .5 + rnd() * .6, yoyo: true, repeat: 5, ease: 'sine.inOut' }, rnd() * .6);
+  if (i % 4 === 0) {
+    // Hyperframes also reads the GSAP end time. Keep every twinkle inside the scene.
+    const duration = .5 + rnd() * .6, start = rnd() * .6;
+    const cycles = Math.floor((sceneDuration - start) / duration);
+    tl.to(c, { opacity: .12, duration, yoyo: true, repeat: Math.min(5, cycles - 1), ease: 'sine.inOut' }, start);
+  }
 }
 for (let i = 0; i < 14; i++) {
   const x = rnd() * 1080, y = rnd() * 1920, s = 6 + rnd() * 7;
@@ -154,7 +160,7 @@ tl.fromTo('#planets', { y: 14 }, { y: -10, duration: 4, ease: 'none', immediateR
 tl.set('#c1', { visibility: 'visible' }, .15); tl.set('#c1', { visibility: 'hidden' }, 1.3);
 tl.set('#c2', { visibility: 'visible' }, 1.3); tl.set('#c2', { visibility: 'hidden' }, TP);
 tl.set('#c3', { visibility: 'visible' }, TP);
-tl.set({}, {}, 4.0);
+tl.set({}, {}, sceneDuration);
 window.__timelines = window.__timelines || {};
 window.__timelines["main"] = tl;
 })();

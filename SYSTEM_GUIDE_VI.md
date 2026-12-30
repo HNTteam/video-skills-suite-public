@@ -5,7 +5,7 @@
 ## Nguyên tắc Ngôn ngữ, Giao diện & Vận hành cho AI Agent
 1. **Thống nhất ngôn ngữ:** Mọi bản kế hoạch, báo cáo tiến độ, brief, phân tích video mẫu, mô tả công đoạn và phản hồi tới người dùng đều dùng **Tiếng Việt rõ ràng, mạch lạc** (giữ nguyên tên kỹ thuật, lệnh CLI, tên file, tên biến và từ khóa chuyên ngành như `yuv420p`, `loudnorm`, `Remotion`, `FFmpeg`).
 2. **Giao diện hỏi dạng Click chuột (Bắt buộc):** Khi cần hỏi ý kiến/lựa chọn của người dùng (chọn Hướng Edit, Phong cách, Tỉ lệ, Cách bù nguyên liệu thiếu, Duyệt Demo v1/v2), **bắt buộc hiển thị dạng bảng lựa chọn click chuột (`ask_question` / `AskUserQuestion`)** kèm phương án `(Recommended)` đặt đầu — tuyệt đối không viết 1 đoạn câu hỏi dài trên chat.
-3. **Nạp đúng bộ phận cần thiết:** Không đọc toàn bộ ~100 skill cùng lúc. Dựa vào Brief để chọn **1 trong 10 hướng edit**, sau đó chỉ kích hoạt các bộ phận thuộc hướng đó theo đúng thứ tự công đoạn.
+3. **Nạp đúng bộ phận cần thiết:** Không đọc toàn bộ ~100 skill cùng lúc. Dựa vào Brief để chọn **1 trong 11 hướng edit**, sau đó chỉ kích hoạt các bộ phận thuộc hướng đó theo đúng thứ tự công đoạn.
 4. **Giữ sạch khả năng đồng bộ GitHub:** 10 bộ skill kéo từ GitHub giữ nguyên mã gốc để chạy được `npm run skills:sync`; toàn bộ tầng điều phối, định nghĩa bộ phận và các skill tự xây dựng (gồm `reference-clone`, `auto-sound-design`) được chuẩn hóa 100% Tiếng Việt.
 5. **5 Luật Vàng Editor Pro (Áp dụng xuyên suốt mọi dự án):**
    - Đọc `BRAND_SYSTEM.md` trước mỗi tập (nếu chưa có → chốt qua 5 câu click chuột từ `studio-library/BRAND_SYSTEM.template.md`).
@@ -79,11 +79,11 @@ Mọi dự án mới tạo bằng `npm run pipe:new` đều chạy theo đúng *
 
 ---
 
-## III. Bảng Chọn 9 Hướng Edit (Tracks)
+## III. Bảng Chọn 11 Hướng Edit (Tracks)
 
 | Mã hướng (`--track`) | Khi nào chọn | Bộ phận chính tham gia |
 |---|---|---|
-| `editorial-mascot` | Video mẹo AI/SEO/kiến thức 30–60s nền giấy kem + 4 tầng + mascot hoạt hình (mọi yêu cầu có mascot) | `11`, `08`, `12`, `01`, `05`, `09`, `10`, `07` |
+| `editorial-mascot` | Video mẹo AI/SEO/kiến thức 30–60s nền giấy kem + 4 tầng + mascot hoạt hình (mọi yêu cầu có mascot, trừ Na & Mít) | `11`, `08`, `12`, `01`, `05`, `09`, `10`, `07` |
 | `remotion-social` | Video Shorts/Reels/Promo/UI Demo/phụ đề động bằng React | `01`, `02`, `03`, `04`, `05`, `09`, `07` |
 | `motion-canvas-tech` | Video giải thích kỹ thuật, kiến trúc, thuật toán, sơ đồ | `01`, `05`, `07` |
 | `3d-cinematic` | Video 3D Product Reveal, camera 3D, va chạm vật lý, Bloom/DOF (lần render đầu tự tải ~300 MB trình duyệt render) | `01`, `05`, `06`, `07` |
@@ -92,6 +92,8 @@ Mọi dự án mới tạo bằng `npm run pipe:new` đều chạy theo đúng *
 | `reference-remake` | Có video gốc cần clone giống nhịp/màu/bố cục/nhân vật/âm thanh (`reference-clone`) | `08`, `11`, `12`, `09`, `05`, `07` |
 | `youtube-hyperframes` | Nghiên cứu kênh/hook/kịch bản + dựng video YouTube dài từ voiceover bằng HyperFrames | `12`, `13`, `09`, `07` |
 | `code-reel-animations` | Tạo Reels/Shorts 9:16 hoạt hình thuần code không cần footage (15 phong cách) | `12`, `14`, `09`, `07` |
+| `trading-chart` | Biểu đồ nến, chứng khoán, crypto, phân tích kỹ thuật, chữ bám lời đọc | `11`, `05`, `10`, `07` |
+| `cartoon-edutainment` | Hoạt hình kể chuyện mascot Na & Mít có nhép miệng, 9:16 (mặc định) hoặc 16:9 | `11`, `04`, `08`, `12`, `05`, `09`, `10`, `07` |
 
 ---
 
@@ -100,6 +102,7 @@ Mọi dự án mới tạo bằng `npm run pipe:new` đều chạy theo đúng *
 | Phong cách | Hướng | Engine | Chuyển động chuẩn | SFX chuẩn | Nhạc nền |
 |---|---|---|---|---|---|
 | Editorial Paper + Mascot | `editorial-mascot` | Remotion `EditorialMascotReel` | headline blur-fade, thẻ spring, cảnh trượt lên + blur 8f, mascot đổi pose spring | impact hook · whoosh đổi cảnh · pop thẻ · thud dấu · type terminal · tick/ding checklist · riser outro | lo-fi duck 0.07 / 0.16 |
+| Hoạt hình kể chuyện Na & Mít | `cartoon-edutainment` | Remotion `CartoonEdutainment9x16` / `16x9` | nhép miệng 6 khẩu hình, đổi pose liên tục, closeup punch, comic panel, whip pan | theo sự kiện hình (`auto-sound-design`) | duck dưới lời |
 | N mẹo AI có người nói | `talking-head-vi` | Python + FFmpeg (+ Remotion overlay) | zoom bám mặt theo từ nhấn, sub karaoke | whoosh mỗi mẹo, pop số thứ tự (`add-sfx`) | 0.06–0.1 |
 | Listicle khung tròn góc | `talking-head-vi` | Remotion | `scale-pop-swap` từng mục | pop mỗi mục, ding mục cuối | 0.08 |
 | File quay thô → video sạch | `talking-head-vi` | `cut-silence` → `auto-subtitle` → Remotion | jump-cut sạch, logo, sub | `add-sfx` hook weighting | 0.06–0.1 |

@@ -287,3 +287,12 @@ test('SFX theo sự kiện biểu đồ + nhạc nền hạ dưới lời', () =
   assert.ok(v(2.5) < v(1.2) && Math.abs(v(2.5) - 0.05) < 1e-6 && v(0) < 0.01 && v(6) < 0.01);
   assert.equal(snd.sfxCues(res.resolveEpisode(EP({ sound: { sfx: false } }), WF)).length, 0);
 });
+
+test('Mũi tên dùng hai điểm nến, khoảng chỉ số dùng số nguyên', () => {
+  const check = overlay => res.resolveEpisode(EP({scenes: [{id:'a', at:{sec:0}, overlays:[{at:'tăng', ...overlay}]}]}), WF);
+  const arrow = {type:'arrow', from:{i:1, at:'low'}, to:{i:5, at:'high'}};
+  assert.doesNotThrow(() => check(arrow));
+  assert.throws(() => check({...arrow, from:{i:-1}}), /ngoài dữ liệu/);
+  assert.throws(() => check({...arrow, to:{i:99}}), /ngoài dữ liệu/);
+  assert.throws(() => check({type:'zone', from:2, to:99, top:5, bottom:2}), /ngoài dữ liệu/);
+});

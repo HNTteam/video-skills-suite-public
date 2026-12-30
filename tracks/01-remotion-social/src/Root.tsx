@@ -11,6 +11,14 @@ import { SAMPLE_EPISODE, SAMPLE_WORDS } from './templates/trading-chart/sampleDa
 import { StyleDemo, styleDemoFrames, StyleDemoProps } from './templates/style-demo/StyleDemo';
 import { OfferReel15, OFFER_FRAMES, SAMPLE_OFFER } from './templates/offer-reel/OfferReel15';
 import { PlotOverlay, plotFrames, SAMPLE_PLOT } from './templates/plot-overlay/PlotOverlay';
+import {
+  CartoonEdutainment16x9,
+  getCartoonTotalFrames,
+} from './templates/cartoon-edutainment/CartoonEdutainment16x9';
+import {
+  SAMPLE_CARTOON_EPISODE,
+  SAMPLE_CARTOON_REEL_9X16,
+} from './templates/cartoon-edutainment/sampleEpisode';
 
 const DEMO_DEFAULT: StyleDemoProps = {
   width: 1920, height: 1080, fps: 30, bg: '#101418', accent: '#E0A43C', ink: '#F4F1EA', label: 'mau', transition: 'soft', character: true,
@@ -76,6 +84,36 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
         defaultProps={DEMO_DEFAULT}
         calculateMetadata={({ props }) => ({ durationInFrames: styleDemoFrames(props), width: props.width, height: props.height, fps: props.fps })}
+      />
+      <Composition
+        id="CartoonEdutainment9x16"
+        component={CartoonEdutainment16x9}
+        durationInFrames={getCartoonTotalFrames(SAMPLE_CARTOON_REEL_9X16)}
+        fps={SAMPLE_CARTOON_REEL_9X16.fps || 30}
+        width={1080}
+        height={1920}
+        defaultProps={SAMPLE_CARTOON_REEL_9X16}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: getCartoonTotalFrames(props),
+          width: props.width || 1080,
+          height: props.height || 1920,
+          fps: props.fps || 30,
+        })}
+      />
+      <Composition
+        id="CartoonEdutainment16x9"
+        component={CartoonEdutainment16x9}
+        durationInFrames={getCartoonTotalFrames(SAMPLE_CARTOON_EPISODE)}
+        fps={SAMPLE_CARTOON_EPISODE.fps || 30}
+        width={SAMPLE_CARTOON_EPISODE.width || 1920}
+        height={SAMPLE_CARTOON_EPISODE.height || 1080}
+        defaultProps={SAMPLE_CARTOON_EPISODE}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: getCartoonTotalFrames(props),
+          width: props.width || 1920,
+          height: props.height || 1080,
+          fps: props.fps || 30,
+        })}
       />
     </>
   );

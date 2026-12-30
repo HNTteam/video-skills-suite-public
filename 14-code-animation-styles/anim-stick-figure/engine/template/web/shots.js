@@ -23,13 +23,24 @@ function deckBG(ctx, t, cam, o = {}) {
 function caribbeanHeat(ctx, a) { if (a <= 0) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(900, 200, 50, 900, 200, 1500); g.addColorStop(0, `rgba(255,220,120,${.55 * a})`); g.addColorStop(1, `rgba(255,170,60,${.12 * a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 
 const SHOTS = [];
+const deckPlate = document.createElement('canvas');
+deckPlate.width = W;
+deckPlate.height = H;
 // A — hook: patch lifted, eye is fine
 SHOTS.push({ start: 0, end: 3.8, tr: 'whip', draw(ctx, lt, t) {
   const hh = handheld(t, 3);
   const cam = { x: 540 + hh[0], y: 900 + hh[1] - lt * 10, z: 1 + lt * .035, r: Math.sin(t * .5) * .006 };
-  ctx.save(); ctx.filter = 'blur(5px)'; deckBG(ctx, t, cam, { sun: [900, 160, 70], sunPow: .7 });
-  applyCam(ctx, cam, 1); drawBarrel(ctx, 140, 1260, 1.6); drawCannon(ctx, 980, 1240, 1.2, -.05, -1);
-  drawStick(ctx, C(YOU, { x: 260, y: 1180, s: 330, face: { eyes: 'normal', look: [.6, 0], mouth: 'smile' }, arms: { L: [.3, -.1], R: [2.4, .4] } }));
+  // Flatten depth of field once, instead of blurring every stroke in the background.
+  const layer = deckPlate.getContext('2d');
+  layer.save();
+  layer.clearRect(0, 0, W, H);
+  deckBG(layer, t, cam, { sun: [900, 160, 70], sunPow: .7 });
+  applyCam(layer, cam, 1); drawBarrel(layer, 140, 1260, 1.6); drawCannon(layer, 980, 1240, 1.2, -.05, -1);
+  drawStick(layer, C(YOU, { x: 260, y: 1180, s: 330, face: { eyes: 'normal', look: [.6, 0], mouth: 'smile' }, arms: { L: [.3, -.1], R: [2.4, .4] } }));
+  layer.restore();
+  ctx.save();
+  ctx.filter = 'blur(5px)';
+  ctx.drawImage(deckPlate, 0, 0);
   ctx.restore();
   applyCam(ctx, cam, 1);
   const lift = kf(lt, [[2.82, 0], [3.12, 1, backOut]]);

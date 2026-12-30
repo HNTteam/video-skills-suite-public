@@ -1,7 +1,7 @@
 ---
 name: video-pipeline-router
 description: >-
-  Bộ điều phối trung tâm của dây chuyền dựng video 8 công đoạn (15 bộ phận, ~100 skill, 10 hướng edit).
+  Bộ điều phối trung tâm của dây chuyền dựng video 8 công đoạn (15 bộ phận, ~100 skill, 11 hướng edit).
   Luôn kích hoạt ĐẦU TIÊN khi nhận mọi việc video: edit/dựng, clone theo video gốc, mascot/hoạt hình,
   talking-head, sub karaoke, SFX/nhạc, HyperFrames, 3D, nghiên cứu kịch bản YouTube — để chọn đúng
   hướng edit + phong cách và chỉ nạp đúng skill cần thiết; phong cách chưa có → skill-hunter tìm trên GitHub;
@@ -32,7 +32,8 @@ Trước khi chọn hướng: đọc `studio-library/LESSONS.md` + `references/l
 |---|---|---|
 | "làm giống video này", "clone", "remake", gửi link/file mẫu | `reference-remake` (hoặc hướng của phong cách gốc) | `reference-clone`, `rea-video`, `reanimate` (đo chuyển động) |
 | "clone đúng hiệu ứng/animation này" từ một trang web, Lottie, GIF UI (từng phần tử) | hướng đang làm | `npm run web:capture` / `web:easing` (bọc `reanimate`, chạy được trên Windows; chưa cài → hỏi người dùng rồi `node install.mjs --with-web-capture`, ~250 MB) |
-| Có **mascot/nhân vật**, mẹo AI/kiến thức 30–60s không lộ mặt, nền giấy | `editorial-mascot` | `editorial-mascot-reel` (+ `references/mascot-animation.md`) |
+| **Hoạt hình kể chuyện** kiểu hai nhân vật đối thoại, mascot **Na & Mít**, đối thoại 2 nhân vật có nhép miệng (9:16 mặc định, 16:9 YouTube) | `cartoon-edutainment` | `cartoon-edutainment` (+ `rhubarb-lipsync-2d`, `cutout-rig-2d`) |
+| Có **mascot/nhân vật** (không phải Na & Mít), mẹo AI/kiến thức 30–60s không lộ mặt, nền giấy | `editorial-mascot` | `editorial-mascot-reel` (+ `11-viral-blueprints/editorial-mascot-reel/references/mascot-animation.md`) |
 | **Phong cách Trading Chart**: biểu đồ nến, chứng khoán, crypto, forex, phân tích kỹ thuật (hỗ trợ/kháng cự, volume profile, RSI/MACD, SMC), người nói thật ở góc | `trading-chart` | `trading-chart` (chữ bám cụm từ trong lời, `trading:check` trước khi render; mặt thật chỉ từ clip quay sẵn, không sửa miệng bằng AI) |
 | Video người nói thô, cắt ậm ừ, sub karaoke, zoom mặt | `talking-head-vi` | `cut-silence` → `auto-subtitle` → `face-zoom-highlight` → `add-sfx` |
 | Blueprint "N mẹo AI", listicle khung tròn | `talking-head-vi` | `ai-tips-talking-head` / `ai-listicle-talking-head` / `ai-tips-remotion` |

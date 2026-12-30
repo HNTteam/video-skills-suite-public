@@ -142,7 +142,7 @@ Emit both: burn the animated captions for social, and write a plain SRT/VTT from
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
+> Tile your stills (same height) with `ffmpeg -i f-hook.png -i f-mid.png -i f-end.png -filter_complex hstack=inputs=3 sheet.png`, then check the encode (size, fps, pixel format) with `npm run media:probe -- out.mp4` from `video-skills-suite`.
 
 Captions ship as a Remotion composition (`<Composition>` + zod `schema` + `defaultProps`) — all word motion frame-driven off `useCurrentFrame()`, never `Date.now()` / `Math.random()` / timers. Deliverable = `out/*.mp4` (burned-in) + the project + the sidecar SRT/VTT. 9:16 vertical (1080×1920) is the default.
 

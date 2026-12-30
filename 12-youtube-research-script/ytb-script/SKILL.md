@@ -1,6 +1,7 @@
 ﻿---
 name: ytb-script
-description: Write, rewrite or punch up a YouTube or reel script so it sounds like the creator (human, honest, engaging) and follows the patterns that make videos hold attention. Use whenever the creator asks to write a script, brainstorm a video, fix "boring" or "AI-sounding" lines, merge drafts, or plan a series of videos that must not contradict each other. Tiếng Việt: viết kịch bản YouTube/reel theo giọng của tôi, sửa kịch bản cho cuốn hơn.
+description: >-
+  Write, rewrite or punch up a YouTube or reel script so it sounds like the creator (human, honest, engaging) and follows the patterns that make videos hold attention. Use whenever the creator asks to write a script, brainstorm a video, fix "boring" or "AI-sounding" lines, merge drafts, or plan a series of videos that must not contradict each other. Tiếng Việt: viết kịch bản YouTube/reel theo giọng của tôi, sửa kịch bản cho cuốn hơn.
 ---
 
 # Script skill

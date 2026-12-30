@@ -51,3 +51,17 @@ if (!fs.existsSync(bgmDest)) {
   }
 }
 console.log(`[sync-public] public/sfx + public/audio sẵn sàng (${n} file mới).`);
+
+// Tự động đồng bộ kho Mascot Reference (incremental: chỉ cắt khi có ảnh mới/sửa trong Phòng Edit/Reference Mascot/Mascot)
+const packerScript = path.join(suiteRoot, 'scripts', 'mascot-packer.py');
+if (fs.existsSync(packerScript)) {
+  const pubMascot = path.join(pub, 'mascots', 'hai-nhan-vat');
+  const res = spawnSync('python', [packerScript, '--public', pubMascot], { stdio: 'inherit' });
+  if (res.status !== 0) {
+    if (process.argv.includes('--cartoon') || process.env.npm_lifecycle_event?.startsWith('prerender:cartoon')) {
+      if (!fs.existsSync(path.join(pubMascot,'rig-manifest.json'))) process.exit(1);
+      console.warn('[sync-public] Đang dùng kho Mascot đã đóng gói từ trước.');
+    }
+    console.warn('[sync-public] Bỏ qua đồng bộ mascot (chưa tìm thấy thư mục Ref hoặc thiếu Python/PIL).');
+  }
+}

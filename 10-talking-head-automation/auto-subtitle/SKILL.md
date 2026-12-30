@@ -27,8 +27,8 @@ Ra: video có chữ, `.ass`, `.words.json` (mốc từng từ), `.plan.json`. Xe
 ## Tham số hay dùng
 
 ```
---y 1536                 đáy khối chữ (pixel), mặc định 0,80 chiều cao
---safe "0-12:1100,12-30:1536"   đổi chỗ đặt chữ theo đoạn giây (tránh đè mặt, đè chữ khác)
+--y 1421                 đáy khối chữ (pixel), mặc định 0,74 chiều cao
+--safe "0-12:1100,12-30:1421"   đổi chỗ đặt chữ theo đoạn giây (tránh đè mặt, đè chữ khác)
 --max-words 4            mỗi cụm tối đa mấy từ
 --font-size 80           mặc định cao video / 24
 --active-color "#FFD600" màu chữ đang nói

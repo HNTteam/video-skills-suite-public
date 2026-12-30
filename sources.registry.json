@@ -1,6 +1,6 @@
 {
   "version": "2.3.0",
-  "description": "Single source of truth for upstream GitHub repositories (9 Agent Skill repos + 20 Library/Engine repos). Enables local stable snapshots AND on-demand upstream sync from GitHub.",
+  "description": "Single source of truth for upstream GitHub repositories (10 Agent Skill sources + 23 Library/Engine repos). Enables local stable snapshots AND on-demand upstream sync from GitHub.",
   "skillsUpstream": [
     {
       "id": "mattpocock-skills",
@@ -136,7 +136,7 @@
         "reference-clone"
       ],
       "license": "Apache-2.0",
-      "pinnedCommit": "ca688a72c921df6c8f0a9bcf2b6016641b468df3",
+      "pinnedCommit": "fc2879f92e7392311aa312bbba2fe5c1a7c30362",
       "delivery": "có sẵn trong kho"
     },
     {
@@ -208,7 +208,7 @@
         "motion-canvas-engine"
       ],
       "license": "không có file giấy phép",
-      "pinnedCommit": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
+      "pinnedCommit": "f5a5c35113cc558a1cadb5c2c1201adbdba368e3",
       "delivery": "tải theo ghim (pinned-skills.json)"
     },
     {
@@ -261,6 +261,15 @@
     }
   ],
   "librariesUpstream": [
+    {
+      "id": "rhubarb-lip-sync",
+      "name": "Rhubarb Lip Sync",
+      "stage": "04-animation-vector-interactive",
+      "repo": "https://github.com/DanielSWolf/rhubarb-lip-sync",
+      "optional": true,
+      "skill": "04-animation-vector-interactive/rhubarb-lipsync-2d",
+      "install": "node scripts/setup-rhubarb.mjs"
+    },
     {
       "id": "svgo",
       "stage": "01-assets-and-design",
@@ -517,7 +526,8 @@
       "id": "viet-asr",
       "stage": "07-audio-media-render",
       "name": "VietASR (bộ nhận dạng tiếng Việt offline — bộ nghe thứ 2 khi chấm bản đọc)",
-      "repo": "https://pypi.org/project/viet-asr/",
+      "repo": "https://github.com/dangvansam/viet-asr",
+      "packageUrl": "https://pypi.org/project/viet-asr/",
       "pip": [
         "viet-asr==0.1.0"
       ],

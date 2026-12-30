@@ -20,7 +20,10 @@ export function readLocalConfig() {
 }
 
 const local = readLocalConfig();
-const extraDirs = (local.binPaths || []).filter((d) => d && fs.existsSync(d));
+// Optional local CLI. Append the venv last to preserve the selected Python.
+const reaDir = path.resolve(suiteRoot, '..', '.tools', 'rea-video-env', process.platform === 'win32' ? 'Scripts' : 'bin');
+const extraDirs = [...(local.binPaths || [])].filter((d) => d && fs.existsSync(d));
+if (fs.existsSync(reaDir)) extraDirs.push(reaDir);
 if (extraDirs.length) {
   const sep = process.platform === 'win32' ? ';' : ':';
   const key = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';

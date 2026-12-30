@@ -9,10 +9,13 @@
  * Kết quả trả về { binPaths, pythonBin, report[] } để install.mjs ghi vào workspace.local.json.
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { openSource, materialize, checkText, scanFolder } from './safe-github.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { spawnCmd } from './run-cmd.mjs';
+import { addAnimationDetection } from './rea-animation.mjs';
 
 const isWin = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
@@ -139,6 +142,77 @@ function findPython() {
   return null;
 }
 
+// The optional Python CLI has its own reviewed revision, independent of SKILL.md.
+const reaCliCommit = 'fc2879f92e7392311aa312bbba2fe5c1a7c30362';
+export function prepareReaCli(temp) {
+  const repo = path.join(temp, 'git');
+  const pkg = path.join(temp, 'package');
+  const paths = ['pyproject.toml', 'rea_video', 'README.md', 'LICENSE', 'NOTICE'];
+  openSource(repo, 'https://github.com/JuneYaooo/rea-video.git', reaCliCommit);
+  if (materialize(repo, reaCliCommit, paths) !== 95) throw Error('Thiếu tệp nguồn Rea-Video');
+  fs.mkdirSync(pkg);
+  for (const p of paths) fs.cpSync(path.join(repo, p), path.join(pkg, p), {recursive: true, force: false, errorOnExist: true});
+  verifyReaCli(pkg);
+  guardReaGemini(pkg);
+  addAnimationDetection(pkg);
+  scanFolder(pkg);
+  return pkg;
+}
+
+// Keep the provider in the cache key across gateway switches. Never forward API credentials on a redirect.
+function guardReaGemini(pkg) {
+  const file = path.join(pkg,'rea_video','gemini.py');
+  const raw = fs.readFileSync(file,'utf8');
+  const anchors = ['"reader": "gemini", "model": self.model', 'import urllib.request', 'class GeminiClient:', '        req = urllib.request.Request(url,', 'with urllib.request.urlopen(req, timeout=timeout) as r:'];
+  if (anchors.some(s => raw.split(s).length !== 2)) throw Error('Mã Gemini đã thay đổi, cần rà lại');
+  const result = raw
+    .replace(anchors[0], '"reader": "gemini", "base_url": self.base, "model": self.model')
+    .replace(anchors[1], 'import urllib.parse\nimport urllib.request')
+    .replace(anchors[2], 'class _NoRedirect(urllib.request.HTTPRedirectHandler):\n    def redirect_request(self, *args, **kwargs):\n        return None\n\n\nclass GeminiClient:')
+    .replace(anchors[3], '        target, base = urllib.parse.urlsplit(url), urllib.parse.urlsplit(self.base)\n        if target.scheme != "https" or base.scheme != "https" or not target.hostname or target.netloc != base.netloc or target.username is not None or "\\\\" in target.netloc:\n            raise GeminiError("Gemini requires HTTPS and the configured host")\n' + anchors[3])
+    .replace(anchors[4], 'with urllib.request.build_opener(_NoRedirect()).open(req, timeout=timeout) as r:');
+  fs.writeFileSync(file, result);
+}
+
+export function verifyReaCli(pkg) {
+  // Compare all 95 reviewed UTF-8 files, including build metadata, before invoking pip.
+  const hash = createHash('sha256');
+  const visit = (dir, prefix = '') => fs.readdirSync(dir, {withFileTypes: true}).flatMap(entry => {
+    const rel = prefix + entry.name;
+    if (entry.isDirectory()) return visit(path.join(dir, entry.name), rel + '/');
+    if (!entry.isFile()) throw Error('Không nhận liên kết trong gói Rea-Video');
+    return [rel];
+  });
+  for (const rel of visit(pkg).sort()) {
+    const text = new TextDecoder('utf8', {fatal:true, ignoreBOM:true}).decode(fs.readFileSync(path.join(pkg, rel))).replace(/\r\n/g,'\n');
+    hash.update(rel + '\0').update(text).update('\0');
+    // The pinned URL filter documents rejected schemes. Only omit that literal from the text check.
+    const doc = '"""Links / images only to http(s) or relative paths (no javascript:, data: ...)."""';
+    checkText(Buffer.from(rel === 'rea_video/report.py' ? text.replace(doc, '') : text), rel);
+  }
+  if (hash.digest('hex') !== 'e8310943515437032ab2a99eb152484ca779ecbefc34bc4c366cdb38f202990f') throw Error('Sai dấu kiểm tra gói Rea-Video');
+  scanFolder(pkg);
+}
+
+function ensureReaCli(suiteRoot, python, report) {
+  const local = path.resolve(suiteRoot, '..', '.tools', 'rea-video-env', isWin ? 'Scripts/rea-video.exe' : 'bin/rea-video');
+  if ((fs.existsSync(local) && has(local, ['--help'])) || has('rea-video', ['--help']) || has(python, ['-m','rea_video','--help'])) {
+    report.push(['OK  ', 'rea-video', 'đã có']);
+    return;
+  }
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hct-rea-cli-'));
+  try {
+    const pkg = prepareReaCli(temp);
+    const ok = runVisible(python, ['-m','pip','--isolated','install','--disable-pip-version-check','--no-input','--only-binary=:all:',pkg]);
+    if (!ok || !has(python, ['-m','rea_video','--help'])) throw Error('Cài hoặc chạy thử CLI thất bại');
+    report.push(['OK  ', 'rea-video', 'đã cài bản ghim ' + reaCliCommit.slice(0,10)]);
+  } catch (error) {
+    report.push(['WARN', 'rea-video', error.message]);
+  } finally {
+    fs.rmSync(temp, {recursive:true, force:true, maxRetries:4, retryDelay:250});
+  }
+}
+
 function ensurePython({ suiteRoot, yes, report, withReaVideo }) {
   let py = findPython();
   if (!py) {
@@ -165,14 +239,7 @@ function ensurePython({ suiteRoot, yes, report, withReaVideo }) {
       report.push([ok ? 'OK  ' : 'WARN', label, ok ? 'đã cài' : `pip install ${label} lỗi — xem log phía trên (gói tùy chọn, không chặn cài đặt)`]);
     }
   }
-  if (withReaVideo) {
-    if (spawnCmd('rea-video', ['--help'], { encoding: 'utf8' }).status === 0) {
-      report.push(['OK  ', 'rea-video', 'đã có']);
-    } else {
-      runVisible(py.bin, ['-m', 'pip', 'install', '--disable-pip-version-check', 'git+https://github.com/JuneYaooo/rea-video.git']);
-      report.push(['INFO', 'rea-video', 'đã thử pip install từ GitHub (tùy chọn)']);
-    }
-  }
+  if (withReaVideo) ensureReaCli(suiteRoot, py.bin, report);
   return py.bin;
 }
 

@@ -78,7 +78,7 @@ Animate `font-variation-settings` (covers any axis: `wght`, `wdth`, `slnt`, `ops
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `scripts/seek-shot.sh anim.html 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `scripts/contact-sheet.sh sheet.png frame-*.png` tiles them for one-glance review. See `scripts/README.md`.
+> Open the `?t=N` harness at each moment (for example 0, 1.5 and 3) and screenshot it as `frame-1.png`, `frame-2.png`, `frame-3.png`, then tile them for one-glance review: `ffmpeg -i frame-1.png -i frame-2.png -i frame-3.png -filter_complex hstack=inputs=3 sheet.png`.
 
 For a web text reveal / kinetic-title deliverable, ship **one `.html` file that opens directly in a browser** — no build step. One file is the right tier for a headline, title card, or single reveal.
 

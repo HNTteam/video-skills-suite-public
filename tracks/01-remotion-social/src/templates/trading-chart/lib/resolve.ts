@@ -166,10 +166,14 @@ export const resolveEpisode = (ep: TradingEpisode, wf: WordsFile): ResolvedEpiso
 const checkIdx = (o: Overlay, n: number, where: string) => {
   const bad = (i: number | undefined) => i !== undefined && (i < 0 || i >= n || !Number.isInteger(i));
   const pts: (number | undefined)[] = [];
-  if ('from' in o) pts.push(o.from as number | undefined);
-  if ('to' in o) pts.push(o.to as number | undefined);
+  // Arrow endpoints are Pt objects, unlike numeric candle ranges.
+  if (o.type === 'arrow') {
+    pts.push(o.from.i, o.to.i);
+  } else {
+    if ('from' in o) pts.push(o.from);
+    if ('to' in o) pts.push(o.to);
+  }
   if (o.type === 'trendline' || o.type === 'channel') pts.push(o.a.i, o.b.i);
-  if (o.type === 'arrow') pts.push(o.from.i, o.to.i);
   if (o.type === 'callout' || o.type === 'marker') pts.push(o.target.i);
   if (o.type === 'priceTag') pts.push(o.i);
   for (const i of pts) if (bad(i)) throw new Error(`[${where}] chỉ số nến ${i} ngoài dữ liệu (0–${n - 1})`);

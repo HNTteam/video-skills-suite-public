@@ -13,12 +13,12 @@
     "@react-three/fiber": "^9.0.0",
     "@react-three/postprocessing": "^3.0.0",
     "@react-three/rapier": "^2.0.0",
-    "@remotion/cli": "^4.0.0",
-    "@remotion/three": "^4.0.0",
+    "@remotion/cli": "4.0.552",
+    "@remotion/three": "4.0.552",
     "postprocessing": "^6.36.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "remotion": "^4.0.0",
+    "remotion": "4.0.552",
     "three": "^0.172.0"
   },
   "devDependencies": {

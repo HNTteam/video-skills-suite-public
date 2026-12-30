@@ -1,7 +1,7 @@
 // Usage:
 //   node render.mjs stills 0.5,3,7.2 out_dir      -> PNG stills
 //   node render.mjs video out.mp4 [fps] [from] [to] -> frames piped to ffmpeg (no audio)
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,12 +9,20 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)); // decodes %20 etc., so paths with spaces work
+const require = createRequire(import.meta.url);
+const kit = path.resolve(ROOT, '../../../kit');
+const { chromium } = require(require.resolve('playwright', {paths:[ROOT,kit]}));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.m4a': 'audio/mp4' };
 const server = http.createServer((req, res) => {
   let p;
   try { p = path.resolve(ROOT, '.' + path.posix.normalize('/' + decodeURIComponent(req.url.split('?')[0]))); } catch { res.writeHead(400); res.end(); return; }
   // only serve files inside the engine folder
   if (p.includes('\0') || (p !== ROOT && !p.startsWith(ROOT + path.sep))) { res.writeHead(403); res.end(); return; }
+  // Only expose dependencies referenced by the supplied import map and caption font.
+  const rel = path.relative(ROOT, p).split(path.sep).join('/');
+  if (!fs.existsSync(p) && /^node_modules\/(three\/(build|examples\/jsm)|@fontsource\/montserrat\/files)\//.test(rel)) {
+    p = path.join(kit, rel);
+  }
   fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); res.end(d); });
 }).listen(0, '127.0.0.1'); // loopback only: the render server never needs to be reachable from the network
 if (!server.listening) await new Promise((ok, fail) => { server.once('listening', ok); server.once('error', fail); });
@@ -31,12 +39,18 @@ const browser = await launch(BR).catch(e => {
   console.log(`[render] could not start ${BR}; using Playwright's Chromium`);
   return launch('bundled');
 });
-const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
+const draft = process.env.ANIM_PREVIEW === '1';
+const page = await browser.newPage({ deviceScaleFactor: draft ? .5 : 1, viewport: { width: 720, height: 1280 } });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
-page.on('pageerror', e => console.log('[pageerror]', e.message));
+const failures = [];
+page.on('pageerror', e => failures.push(e.message));
+page.on('response', r => { if (r.status() >= 400) failures.push(r.status() + ' ' + r.url()); });
+if (draft) await page.addInitScript(() => { window.__previewScale = .5; });
 await page.goto(`http://127.0.0.1:${port}/index.html?render=1`);
+if (failures.length) throw Error(failures.join('\n'));
 await page.waitForFunction(() => window.renderAt && window.ready);
 await page.evaluate(() => window.ready);
+if (failures.length) throw Error(failures.join('\n'));
 const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: 720, height: 1280 }, type: 'png' });
 
 const [mode, a, b, c, d, e] = process.argv.slice(2);
@@ -52,7 +66,7 @@ if (mode === 'stills') {
   const fps = Number(b || 30), dur = await page.evaluate(() => window.DURATION);
   const from = Number(c || 0), to = Math.min(Number(d || dur), dur);
   const n0 = Math.round(from * fps), n1 = Math.floor(to * fps);
-  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', a], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', a], { stdio: ['pipe', 'inherit', 'inherit'] });
   const T0 = Date.now();
   for (let n = n0; n < n1; n++) {
     await page.evaluate(t => window.renderAt(t), n / fps);
@@ -61,7 +75,9 @@ if (mode === 'stills') {
     if (n % 30 === 0) console.log(`frame ${n}/${n1} ${((Date.now() - T0) / (n - n0 + 1)).toFixed(0)} ms/frame`);
   }
   ff.stdin.end();
-  await new Promise(r => ff.on('close', r));
+  const code = await new Promise(r => ff.on('close', r));
+  if (code !== 0) throw Error('ffmpeg exit ' + code);
 }
 await browser.close();
 server.close();
+if (failures.length) throw Error(failures.join('\n'));

@@ -4,3 +4,6 @@
 faster-whisper>=1.1
 # vieneu ghim 3.9.1 (24/12/2026: cùng seed ra y hệt 3.9.0 trên 3 giọng × 3 câu; 3.9.1 chỉ khoá thêm tokenizers<1). Quay lại: vieneu==3.9.0
 vieneu==3.9.1
+# mascot-packer.py : tự động tách nền alpha, cắt lưới và căn khớp miệng cho kho Mascot V3.0/V3.1 & ảnh mới
+Pillow>=10.0
+numpy>=1.26
