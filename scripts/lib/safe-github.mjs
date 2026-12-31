@@ -142,7 +142,7 @@ export function installPartner(url,kind,dest) {
   assertSuite(url,kind);
   if(!url.endsWith('-public.git')) throw Error('Bộ đi kèm phải là kho công khai chính thức');
   if(fs.lstatSync(dest,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('Thư mục đích là liên kết');
-  const pins={'content-creator':'2f5dc75296724aa7325dcadd575e168c07c008fc','video-skills':'695e921772deec6755e6eced8767496f338bff30'};
+  const pins={'content-creator':'c0dd4685a4295e86af8a8c63d24cbbd1a517c93e','video-skills':'d02971e6cdfa6cdcc8f0937af6d77a294921d84e'};
   const parent=path.dirname(dest);
   const temp=fs.mkdtempSync(path.join(parent,'.hct-install-'));
   try {
