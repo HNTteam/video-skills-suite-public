@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {loadConfig} from '../lib/config.mjs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -202,13 +203,17 @@ test('Camera chuyển mượt + nến mọc dần', () => {
 });
 
 /* ---------- định tuyến ---------- */
-test('Định tuyến: config + skill-hunter nhận ra phong cách Trading Chart', () => {
+test('Định tuyến: config + skill-hunter nhận ra phong cách Trading Chart', t => {
+  const projects = path.resolve(suite,loadConfig().workspacePaths.projects);
+  fs.mkdirSync(projects,{recursive:true});
+  const tmp = fs.mkdtempSync(path.join(projects,'test-hunt-'));
+  t.after(() => fs.rmSync(tmp,{recursive:true,force:true}));
   const cfg = JSON.parse(fs.readFileSync(path.join(suite, 'pipeline.config.json'), 'utf8'));
   assert.equal(cfg.styleMatrix['trading-chart']?.track, 'trading-chart');
   assert.ok(cfg.tracks['trading-chart'].skills.includes('11-viral-blueprints/trading-chart'));
   assert.ok(fs.existsSync(path.join(suite, '11-viral-blueprints', 'trading-chart', 'SKILL.md')));
   for (const style of ['Trading Chart', 'biểu đồ nến chứng khoán', 'candlestick crypto chart']) {
-    const r = spawnSync(process.execPath, [path.join(suite, 'scripts', 'skill-hunter.mjs'), 'hunt', '--offline', '--style', style], { encoding: 'utf8', cwd: suite });
+    const r = spawnSync(process.execPath, [path.join(suite, 'scripts', 'skill-hunter.mjs'), 'hunt', '--offline', '--project', path.basename(tmp), '--style', style], { encoding: 'utf8', cwd: suite });
     const last = r.stdout.trim().split('\n').pop();
     const j = JSON.parse(last);
     assert.equal(j.verdict, 'HAVE', `${style}: ${last}`); assert.match(j.skill, /trading-chart/);

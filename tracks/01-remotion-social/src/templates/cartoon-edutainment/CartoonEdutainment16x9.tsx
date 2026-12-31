@@ -4,6 +4,7 @@ import {
   Audio,
   Easing,
   Img,
+  Loop,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -13,14 +14,20 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { CartoonEpisodeProps, CartoonScene } from './types';
+import { bgmGain, buildBgmBlocks } from './bgmBlocks';
+import { buildSfxCues } from './sfxCues';
+import { actionTravel } from '../mascotMotion';
+import { BodyDrawing } from './BodyDrawing';
 import { MascotActor } from './MascotActor';
 import {
+  CalloutBadge,
   CartoonBg,
   ComicSpeedlines,
   ComicStrokeTitle,
   DialogueCaptionBar,
   KaraokeSubtitle,
   ThoughtBubble,
+  VideoVfxOverlay,
   WhipPanOverlay,
 } from './CartoonPrimitives';
 import { FONT } from '../trading-chart/theme';
@@ -44,6 +51,13 @@ const SceneCaption: React.FC<{ scene: CartoonScene; dur: number }> = ({ scene, d
   return <KaraokeSubtitle timings={scene.words} speaker={speaker} text={caption} durationInFrames={dur} />;
 };
 
+// 9:16: captions sit on the 450 px safe line, so shoes and desk start above two caption lines.
+const FEET = 655;
+const LIFT = 190;
+const StageBg: React.FC<{ lift: boolean; children: React.ReactNode }> = ({ lift, children }) => (
+  <div style={{ position: 'absolute', left: 0, right: 0, top: lift ? -LIFT : 0, bottom: 0 }}>{children}</div>
+);
+
 const ForegroundDesk: React.FC<{ isVertical: boolean }> = ({ isVertical }) => (
   <div
     style={{
@@ -51,7 +65,7 @@ const ForegroundDesk: React.FC<{ isVertical: boolean }> = ({ isVertical }) => (
       left: 0,
       right: 0,
       bottom: 0,
-      height: isVertical ? 540 : 210,
+      height: isVertical ? 690 : 210,
       zIndex: 16,
       pointerEvents: 'none',
     }}
@@ -59,7 +73,7 @@ const ForegroundDesk: React.FC<{ isVertical: boolean }> = ({ isVertical }) => (
     <svg
       width="100%"
       height="100%"
-      viewBox={isVertical ? '0 0 1080 540' : '0 0 1920 210'}
+      viewBox={isVertical ? '0 0 1080 690' : '0 0 1920 210'}
       preserveAspectRatio="none"
     >
       {/* Top wooden tabletop surface */}
@@ -77,7 +91,7 @@ const ForegroundDesk: React.FC<{ isVertical: boolean }> = ({ isVertical }) => (
         x="-12"
         y={isVertical ? 70 : 52}
         width={isVertical ? 1104 : 1944}
-        height={isVertical ? 480 : 170}
+        height={isVertical ? 630 : 170}
         fill="#9C6032"
         stroke="#111111"
         strokeWidth="10"
@@ -136,20 +150,21 @@ const DialogueTwoShotScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ 
           transformOrigin: '50% 55%',
         }}
       >
-        <CartoonBg bgImage={scene.bgImage} preset={scene.bgPreset || 'studio'} blur={scene.bgBlur ?? 3.5} />
+        <StageBg lift={isVertical && !isDesk}><CartoonBg bgImage={scene.bgImage} preset={scene.bgPreset || 'studio'} blur={scene.bgBlur ?? 3.5} /></StageBg>
 
         {/* CUNG on Left — safely inside 9:16 margins with clean breathing room from Mit */}
         <div
           style={{
             position: 'absolute',
             left: isVertical ? (isDesk ? 16 : 72) : 180,
-            bottom: isDesk ? (isVertical ? 415 : 115) : isVertical ? 500 : 140,
+            bottom: isDesk ? (isVertical ? 565 : 115) : isVertical ? FEET : 140,
             zIndex: speaker === 'cung' ? 12 : 10,
           }}
         >
           <MascotActor
             character="cung"
             useRig={scene.useRig}
+            enterDelay={scene.actorEnter === 'none' ? -90 : 0}
             speaking={speaker === 'cung'}
             angle={scene.cungAngle || 'three_quarter'}
             maxWidth={isVertical && !isDesk ? 394 : undefined}
@@ -167,13 +182,14 @@ const DialogueTwoShotScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ 
           style={{
             position: 'absolute',
             right: isVertical ? (isDesk ? 16 : 72) : 190,
-            bottom: isDesk ? (isVertical ? 415 : 115) : isVertical ? 500 : 140,
+            bottom: isDesk ? (isVertical ? 565 : 115) : isVertical ? FEET : 140,
             zIndex: speaker === 'cau' ? 12 : 10,
           }}
         >
           <MascotActor
             character="cau"
             useRig={scene.useRig}
+            enterDelay={scene.actorEnter === 'none' ? -90 : 0}
             speaking={speaker === 'cau'}
             angle={scene.cauAngle || 'three_quarter'}
             maxWidth={isVertical && !isDesk ? 394 : undefined}
@@ -255,7 +271,7 @@ const CloseUpPunchScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ sce
             position: 'absolute',
             left: '50%',
             // Keep shoes above karaoke and leave room for the punch overshoot.
-            bottom: isVertical ? 430 : 190,
+            bottom: isVertical ? FEET : 190,
             transform: `translateX(-50%) scale(${interpolate(punch, [0, 1], [0.72, 1.04])})`,
             transformOrigin: 'center bottom',
           }}
@@ -270,13 +286,13 @@ const CloseUpPunchScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ sce
             emotionFx={scene.emotionFx || 'shock'}
             visemeFrames={scene.visemeFrames}
             maxWidth={isVertical ? 802 : 1260}
-            height={isVertical ? 1030 : 650}
+            height={isVertical ? 900 : 650}
           />
         </div>
       </AbsoluteFill>
 
       {scene.headline && (
-        <div style={{ position: 'absolute', top: isVertical ? 195 : 44, left: 24, right: 24 }}>
+        <div style={{ position: 'absolute', top: isVertical ? 225 : 44, left: 24, right: 24 }}>
           <ComicStrokeTitle text={scene.headline} color="#FFE033" fontSize={isVertical ? 88 : 78} delay={2} />
         </div>
       )}
@@ -452,14 +468,14 @@ const ExplainerPropBoardScene: React.FC<{ scene: CartoonScene; dur: number }> = 
 
   return (
     <AbsoluteFill>
-      <CartoonBg bgImage={scene.bgImage} preset="studio" blur={scene.bgBlur ?? 4.5} />
+      <StageBg lift={isVertical && scene.framing !== 'desk'}><CartoonBg bgImage={scene.bgImage} preset="studio" blur={scene.bgBlur ?? 4.5} /></StageBg>
       <div
         style={{
           position: 'absolute',
-          top: isVertical ? 195 : 90,
+          top: isVertical ? 225 : 90,
           left: isVertical ? 58 : 110,
           width: isVertical ? 900 : 1140,
-          height: isVertical ? 640 : 670,
+          height: isVertical ? 560 : 670,
           backgroundColor: '#FFFFFF',
           border: '10px solid #111111',
           borderRadius: 28,
@@ -481,10 +497,10 @@ const ExplainerPropBoardScene: React.FC<{ scene: CartoonScene; dur: number }> = 
         >
           {scene.headline || 'PHÂN TÍCH CUNG – CẦU'}
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: isVertical ? 30 : 46, height: 410, paddingBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: isVertical ? 30 : 46, height: isVertical ? 350 : 410, paddingBottom: 12 }}>
           {bars.map((b, i) => {
             const grow = spring({ frame: frame - i * 8, fps, config: { damping: 10, stiffness: 190 } });
-            const h = (b.value / maxV) * 310 * grow;
+            const h = (b.value / maxV) * (isVertical ? 240 : 310) * grow;
             return (
               <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                 <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 34, color: '#111111' }}>{b.value}</div>
@@ -514,7 +530,7 @@ const ExplainerPropBoardScene: React.FC<{ scene: CartoonScene; dur: number }> = 
               style={{
                 position: 'absolute',
                 right: isVertical ? (expDesk ? 70 : 95) : 85,
-                bottom: expDesk ? (isVertical ? 385 : 105) : isVertical ? 495 : 140,
+                bottom: expDesk ? (isVertical ? 535 : 105) : isVertical ? FEET : 140,
                 zIndex: 10,
               }}
             >
@@ -528,7 +544,7 @@ const ExplainerPropBoardScene: React.FC<{ scene: CartoonScene; dur: number }> = 
                 beats={isCau ? scene.cauBeats : scene.cungBeats}
                 emotionFx={scene.emotionFx}
                 visemeFrames={scene.visemeFrames}
-                height={isVertical ? (expDesk ? 620 : 560) : 580}
+                height={isVertical ? (expDesk ? 560 : 450) : 580}
                 flipX
               />
             </div>
@@ -545,7 +561,7 @@ const ExplainerPropBoardScene: React.FC<{ scene: CartoonScene; dur: number }> = 
 
 const AutoActionScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ scene, dur }) => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const { width, height, fps } = useVideoConfig();
   const isVertical = height > width;
 
   if (scene.actionVideo) {
@@ -553,7 +569,7 @@ const AutoActionScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ scene
       <AbsoluteFill>
         <OffthreadVideo src={staticFile(scene.actionVideo)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         {scene.headline && (
-          <div style={{ position: 'absolute', top: isVertical ? 200 : 48, left: 24, right: 24 }}>
+          <div style={{ position: 'absolute', top: isVertical ? 225 : 48, left: 24, right: 24 }}>
             <ComicStrokeTitle text={scene.headline} color="#FFE033" fontSize={74} />
           </div>
         )}
@@ -562,8 +578,7 @@ const AutoActionScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ scene
     );
   }
   const seq = scene.actionFrames || [];
-  const idx = seq.length ? Math.floor(frame / 6) % seq.length : 0;
-  const moveX = interpolate(frame, [0, dur], [-140, 140], { extrapolateRight: 'clamp' });
+  const { index: idx, x: moveX, lean } = actionTravel(frame, fps, dur, seq.length);
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
@@ -573,15 +588,16 @@ const AutoActionScene: React.FC<{ scene: CartoonScene; dur: number }> = ({ scene
           style={{
             position: 'absolute',
             left: '50%',
-            bottom: isVertical ? 440 : 130,
-            transform: `translateX(calc(-50% + ${moveX}px))`,
+            bottom: isVertical ? 470 : 130,
+            transform: `translateX(calc(-50% + ${moveX}px)) rotate(${lean}deg)`,
+            transformOrigin: 'center bottom',
           }}
         >
-          <Img src={staticFile(seq[idx])} style={{ height: isVertical ? 680 : 600, width: 'auto', objectFit: 'contain' }} />
+          <BodyDrawing src={seq[idx]} height={isVertical ? 680 : 600}/>
         </div>
       )}
       {scene.headline && (
-        <div style={{ position: 'absolute', top: isVertical ? 200 : 48, left: 24, right: 24 }}>
+        <div style={{ position: 'absolute', top: isVertical ? 225 : 48, left: 24, right: 24 }}>
           <ComicStrokeTitle text={scene.headline} color="#FFE033" fontSize={74} />
         </div>
       )}
@@ -603,7 +619,7 @@ const CartoonOutroScene: React.FC<{ scene: CartoonScene }> = ({ scene }) => {
       <div
         style={{
           position: 'absolute',
-          bottom: isVertical ? 380 : 40,
+          bottom: isVertical ? 470 : 40,
           left: '50%',
           transform: 'translateX(-50%)',
           display: 'flex',
@@ -646,35 +662,134 @@ const CartoonOutroScene: React.FC<{ scene: CartoonScene }> = ({ scene }) => {
   );
 };
 
+const SceneEffectWrapper: React.FC<{ scene: CartoonScene; dur: number; children: React.ReactNode }> = ({
+  scene,
+  dur,
+  children,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  let sx = 0;
+  let sy = 0;
+  let zoom = 1;
+  if (scene.impactShakeAtSec != null) {
+    const dt = frame / fps - scene.impactShakeAtSec;
+    if (dt >= 0 && dt < 0.22) {
+      const decay = 1 - dt / 0.22;
+      const amp = 14 * decay * decay;
+      sx = amp * Math.sin(dt * 90);
+      sy = amp * Math.cos(dt * 77);
+      // Phóng vừa đủ để rung không hở mép đen.
+      zoom = 1 + (2 * amp) / Math.min(width, height);
+    }
+  }
+  return (
+    <AbsoluteFill style={sx || sy ? { transform: `translate(${sx.toFixed(2)}px, ${sy.toFixed(2)}px) scale(${zoom.toFixed(4)})` } : undefined}>
+      {children}
+      {scene.vfxOverlays?.map((ov, i) => (
+        <VideoVfxOverlay key={`${ov.src}-${i}`} spec={ov} sceneDurFrames={dur} />
+      ))}
+      {scene.callout && (
+        <CalloutBadge text={scene.callout.text} atSec={scene.callout.atSec} color={scene.callout.color} />
+      )}
+    </AbsoluteFill>
+  );
+};
+
 export const CartoonEdutainment16x9: React.FC<CartoonEpisodeProps> = (props) => {
   const { width, height } = useVideoConfig();
   const isVertical = height > width;
   const fps = props.fps || 30;
+  const baseBgm = props.bgmVolume ?? 0.14;
+  const hasPerSceneBgm = props.scenes.some((s) => Boolean(s.bgmAudio));
+
+  // Precompute global frame windows where BGM dips right before a punchline (vector-cartoon-video recipe)
+  const dipWindows: Array<[number, number]> = [];
+  let scan = 0;
+  for (const s of props.scenes) {
+    const dur = Math.max(15, Math.round(s.durationSec * fps));
+    if (s.punchlineDipSec != null) {
+      const dipStart = scan + Math.max(0, Math.round((s.punchlineDipSec - 0.12) * fps));
+      const dipEnd = scan + Math.min(dur, Math.round((s.punchlineDipSec + 0.65) * fps));
+      dipWindows.push([dipStart, dipEnd]);
+    }
+    scan += dur;
+  }
+
+  const bgmBlocks = hasPerSceneBgm ? buildBgmBlocks(props.scenes, fps, props.bgmAudio) : [];
+
+  const sfxLists = buildSfxCues(props.scenes, fps, Boolean(props.autoSfx), props.sfxMap);
+
   let cursor = 0;
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#111111' }}>
       {props.voiceAudio && <Audio src={staticFile(props.voiceAudio)} volume={1} />}
-      {props.bgmAudio && <Audio src={staticFile(props.bgmAudio)} volume={0.14} loop />}
+      {props.bgmAudio && !hasPerSceneBgm && (
+        <Audio
+          src={staticFile(props.bgmAudio)}
+          volume={(f) => {
+            for (const [a, b] of dipWindows) {
+              if (f >= a && f <= b) return Math.min(baseBgm, 0.018);
+            }
+            return baseBgm;
+          }}
+          loop
+        />
+      )}
 
-      {props.scenes.map((scene) => {
+      {bgmBlocks.map((b) => (
+        <Sequence key={`bgm-${b.from}`} from={b.from} durationInFrames={b.frames}>
+          <Audio
+            src={staticFile(b.file)}
+            volume={(localF) => {
+              const globalF = b.from + localF;
+              const dipped = dipWindows.some(([a, z]) => globalF >= a && globalF <= z);
+              return (dipped ? Math.min(baseBgm, 0.018) : baseBgm) * bgmGain(localF, b);
+            }}
+            loop
+          />
+        </Sequence>
+      ))}
+
+      {props.scenes.map((scene, sceneIndex) => {
         const dur = Math.max(15, Math.round(scene.durationSec * fps));
         const from = cursor;
         cursor += dur;
+        const sfxList = sfxLists[sceneIndex];
         return (
           <Sequence key={scene.id} from={from} durationInFrames={dur}>
-            {scene.kind === 'dialogue_two_shot' && <DialogueTwoShotScene scene={scene} dur={dur} />}
-            {scene.kind === 'closeup_punch' && <CloseUpPunchScene scene={scene} dur={dur} />}
-            {scene.kind === 'comic_panel_split' && <ComicPanelSplitScene scene={scene} dur={dur} />}
-            {scene.kind === 'explainer_prop_board' && <ExplainerPropBoardScene scene={scene} dur={dur} />}
-            {scene.kind === 'auto_action_scene' && <AutoActionScene scene={scene} dur={dur} />}
-            {scene.kind === 'cartoon_outro' && <CartoonOutroScene scene={scene} />}
+            {sfxList.map((cue, idx) => (
+              <Sequence key={`sfx-${idx}`} from={cue.from} durationInFrames={Math.max(1, dur - cue.from)}>
+                <Audio src={staticFile(cue.file)} volume={cue.volume} />
+              </Sequence>
+            ))}
+            <SceneEffectWrapper scene={scene} dur={dur}>
+              {scene.kind === 'dialogue_two_shot' && <DialogueTwoShotScene scene={scene} dur={dur} />}
+              {scene.kind === 'closeup_punch' && <CloseUpPunchScene scene={scene} dur={dur} />}
+              {scene.kind === 'comic_panel_split' && <ComicPanelSplitScene scene={scene} dur={dur} />}
+              {scene.kind === 'explainer_prop_board' && <ExplainerPropBoardScene scene={scene} dur={dur} />}
+              {scene.kind === 'auto_action_scene' && <AutoActionScene scene={scene} dur={dur} />}
+              {scene.kind === 'cartoon_outro' && <CartoonOutroScene scene={scene} />}
+            </SceneEffectWrapper>
             {scene.transitionOut === 'flash' && <Sequence from={dur - 3} durationInFrames={3}>
               <AbsoluteFill style={{ backgroundColor: 'white', opacity: .8 }} />
             </Sequence>}
           </Sequence>
         );
       })}
+
+      {props.filmGrain && (
+        <AbsoluteFill style={{ pointerEvents: 'none', zIndex: 45, opacity: 0.14, mixBlendMode: 'multiply' }}>
+          <Loop durationInFrames={Math.max(15, Math.round(4 * fps))}>
+            <OffthreadVideo
+              src={staticFile('vfx/overlays/paper-grain.mp4')}
+              muted
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          </Loop>
+        </AbsoluteFill>
+      )}
 
       {props.channelBadge && (
         <div

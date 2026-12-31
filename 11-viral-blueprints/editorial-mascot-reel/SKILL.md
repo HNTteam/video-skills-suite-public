@@ -16,7 +16,8 @@ npm run pipe:new -- --name ten-tap --track editorial-mascot --title "Tiêu đề
 # (3) Đặt giọng vào 00-intake/voiceover/ (hoặc tạo bằng vieneu-tts-voice, 1 giọng cố định, KHÔNG atempo)
 npm run pipe:align -- --project ten-tap        # faster-whisper → sceneBounds → 04-build-render/props.json
 npm run pipe:run -- --project ten-tap --stage all   # render (có voice + BGM duck + SFX) → demo-v1.mp4 + storyboard
-# (5) Hỏi duyệt bằng nút click → pipe:approve → pipe:run --stage master,deliver
+# (5) Hỏi duyệt bằng nút click → pipe:approve --gate demo --version N --note "<lời duyệt>" → pipe:run --stage master,deliver
+# Cổng 1 (--gate plan) phải xong trước khi làm giọng, Cổng 2 (--gate voice) trước khi dựng: xem Mục A của MASTER_PROMPT_VI.md
 ```
 Không có giọng → `pipe:align` ước lượng 4,5 âm tiết/giây (vẫn dựng được demo câm để duyệt hình).
 
@@ -44,6 +45,7 @@ Không có giọng → `pipe:align` ước lượng 4,5 âm tiết/giây (vẫn 
 5 loại `stage.type`: `hero-card` · `compare` · `terminal` · `card-stack` · `checklist` (trường chi tiết trong `theme.ts`).
 
 ## 4. Mascot (chi tiết: `references/mascot-animation.md`)
+- Đặt `mascotBeats[].atSec` theo giây trong cảnh. Mẫu tự lấy đà, cho đầu và khuỷu tay theo sau vai, rồi dừng. Khi hai động tác sát nhau, động tác sau bắt đầu từ tư thế hiện tại. Giữ `mascotImageSrc` theo cảnh và kiểm tra tay cầm đạo cụ ở các khung trước và sau khi đổi dáng.
 - 13 pose: `idle`, `wave`, `surprised`, `pointing`, `thumbs-up`, `laptop`, `thinking`, `idea`, `magnifying`, `sign`, `shocked`, `confused`, `celebrate` (outro tự dùng `celebrate`).
 - Mascot nằm ngoài các cảnh → xuyên suốt video, **đổi pose bằng spring** (không pop lại mỗi cảnh), squash & stretch khi đổi, thở + đung đưa, chớp mắt tự nhiên, **nhép miệng theo từng từ** (tiếng Việt 1 chữ = 1 lần mở-đóng), gật nhẹ khi nói.
 - Nhịp chuẩn: 1 pose chính/cảnh + 1–2 `mascotBeats` khớp từ khóa trong câu (VD "nhưng" → `confused`, "đây này" → `pointing`, "xong" → `thumbs-up`).

@@ -133,11 +133,52 @@ console.log('\n[1e] Xưởng Dựng — chỉnh tay sau demo rồi Xuất hoàn 
   console.log(`\n[1c+] trading-chart -> ${ok ? 'OK  ' : 'WARN'} Node ${process.versions.node}${ok ? '' : ' (cần 22.6+ cho npm run trading:*)'}; composition TradingChartReel ${fs.existsSync(path.join(suiteRoot, 'tracks', '01-remotion-social', 'src', 'templates', 'trading-chart', 'TradingChartReel.tsx')) ? 'có' : 'THIẾU'}`);
 }
 
-console.log('\n[1d] Kho âm thanh tự động (studio-library):');
+console.log('\n[1f] Hoạt hình 2D Na & Mít (Track 11 — mascot:pack · mascot:poses · rhubarb · cartoon:qa):');
+{
+  for (const [label, rel] of [
+    ['mascot-packer (tách nền & đóng gói sprite)', 'scripts/mascot-packer.py'],
+    ['mascot-poses (dáng trung gian & poseNeeds)', 'scripts/mascot-poses.mjs'],
+    ['lipsync-vi (6 khẩu hình tiếng Việt)', 'scripts/lipsync-vi.mjs'],
+    ['cartoon-qa (contact sheet + safe-zone + audio gate)', 'scripts/cartoon-qa.mjs'],
+    ['engine GestureArt + MouthLayer', 'tracks/01-remotion-social/src/templates/cartoon-edutainment/GestureArt.tsx'],
+  ]) {
+    const ok = fs.existsSync(path.join(suiteRoot, rel));
+    console.log(`  ${ok ? 'OK  ' : 'FAIL'} ${label}`);
+    if (!ok) hasError = true;
+  }
+  const manifestPath = path.join(suiteRoot, 'workspace', 'assets', 'mascots', 'hai-nhan-vat', 'rig-manifest.json');
+  if (fs.existsSync(manifestPath)) {
+    try {
+      const mf = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      const totalSprites = (mf.sheets || []).reduce((acc, s) => acc + (s.sprites?.length || 0), 0);
+      console.log(`  OK   rig-manifest.json -> ${(mf.sheets || []).length} sheets / ${totalSprites} sprites (schema ${mf.schemaVersion || '?'})`);
+    } catch {
+      console.log('  WARN rig-manifest.json -> không đọc được JSON (chạy lại: npm run mascot:pack)');
+    }
+  } else {
+    console.log('  INFO rig-manifest.json -> chưa có (đặt ảnh vào Reference Mascot/Mascot rồi chạy: npm run mascot:pack)');
+  }
+  const rhRoot = path.join(suiteRoot, '..', '.tools', 'rhubarb');
+  const hasRhubarb = fs.existsSync(rhRoot) && fs.readdirSync(rhRoot).some((d) => fs.existsSync(path.join(rhRoot, d, process.platform === 'win32' ? 'rhubarb.exe' : 'rhubarb')));
+  console.log(`  ${hasRhubarb ? 'OK  ' : 'INFO'} Rhubarb Lip-Sync CLI -> ${hasRhubarb ? 'đã cài' : 'chưa có (chạy: npm run mascot:setup)'}`);
+}
+
+console.log('\n[1d] Kho âm thanh & VFX tự động (studio-library):');
 for (const sub of ['sfx', 'bgm']) {
   const d = path.join(suiteRoot, 'studio-library', sub);
   const n = fs.existsSync(d) ? fs.readdirSync(d).filter((f) => /\.(wav|mp3)$/i.test(f)).length : 0;
   console.log(`  ${n ? 'OK  ' : 'INFO'} ${sub.padEnd(4)} -> ${n} file${n ? '' : ' (chạy: npm run sfx:synth)'}`);
+}
+{
+  const ovDir = path.join(suiteRoot, 'studio-library', 'vfx', 'overlays');
+  const ovCount = fs.existsSync(ovDir) ? fs.readdirSync(ovDir).filter((f) => /\.(mp4|webm)$/i.test(f)).length : 0;
+  const hasBgmGen = fs.existsSync(path.join(suiteRoot, 'scripts', 'bgm-gen.mjs'));
+  const hasVfxFind = fs.existsSync(path.join(suiteRoot, 'scripts', 'vfx-find.mjs'));
+  const hasFxMap = fs.existsSync(path.join(suiteRoot, 'studio-library', 'cartoon-fx-map.json'));
+  const hasEnvLocal = fs.existsSync(path.join(suiteRoot, '.env.local'));
+  console.log(`  ${ovCount ? 'OK  ' : 'INFO'} vfx/overlays -> ${ovCount} file${ovCount ? '' : ' (chạy: npm run setup:audio-vfx)'}`);
+  console.log(`  ${hasBgmGen && hasVfxFind && hasFxMap ? 'OK  ' : 'WARN'} Dynamic BGM & VFX tools (bgm:gen · vfx:find · cartoon-fx-map) -> ${hasBgmGen && hasVfxFind && hasFxMap ? 'có' : 'thiếu'}`);
+  console.log(`  ${hasEnvLocal ? 'OK  ' : 'INFO'} .env.local (API key Freesound/Pixabay miễn phí) -> ${hasEnvLocal ? 'đã cấu hình cục bộ' : 'chưa có (copy .env.local.example -> .env.local để mở rộng tìm online)'}`);
 }
 
 console.log(`\n[2] Modular Skills Registry (${config.skillGroups.length} Groups):`);

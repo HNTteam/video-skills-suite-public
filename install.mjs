@@ -34,6 +34,7 @@
  */
 import {installPartner} from './scripts/lib/safe-github.mjs';
 import fs from 'node:fs';
+import {installCommand} from './scripts/lib/claude-command.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -293,7 +294,7 @@ if (platforms.includes('claude')) {
     console.log(`  --  Gỡ liên kết skill đã lưu trữ: ${e}`);
   }
   const claudeMdPath = path.join(workspaceRoot, 'CLAUDE.md');
-  const claudeMdContent = `# Quy tắc Vận hành Workspace (Claude Code — Chuẩn Tiếng Việt)\n\nLuôn tuân thủ quy trình dây chuyền 8 công đoạn tại [AGENTS.md](./AGENTS.md) và sổ tay hệ thống tại [SYSTEM_GUIDE_VI.md](./${suiteRelFromWorkspace === '.' ? 'SYSTEM_GUIDE_VI.md' : `${suiteRelFromWorkspace}/SYSTEM_GUIDE_VI.md`}).\nToàn bộ ${discoveredSkills.length} skill độc lập đã được cài tại \`.claude/skills/\` (nguồn từ \`${suiteRelFromWorkspace}\`). Luôn giao tiếp, lập kế hoạch và báo cáo bằng **Tiếng Việt thống nhất**.\n`;
+  const claudeMdContent = `# Quy tắc Vận hành Workspace (Claude Code — Chuẩn Tiếng Việt)\n\nViệc dựng video: theo [AGENTS.md](./AGENTS.md), bắt đầu bằng lệnh \`pipe:next\` ghi trong đó và chỉ đọc file lệnh liệt kê.\nToàn bộ ${discoveredSkills.length} skill độc lập đã được cài tại \`.claude/skills/\` (nguồn từ \`${suiteRelFromWorkspace}\`). Luôn giao tiếp, lập kế hoạch và báo cáo bằng **Tiếng Việt thống nhất**.\n`;
   writeBlock(claudeMdPath, claudeMdContent);
   console.log(`  OK  Claude Code -> .claude/skills (${discoveredSkills.length} skills ${mode}) + CLAUDE.md`);
 }
@@ -314,7 +315,7 @@ alwaysApply: true
 
 Khi xử lý mọi yêu cầu nghiên cứu kịch bản, dựng video, hoạt hình, 3D, âm thanh hoặc FFmpeg trong workspace này:
 1. Luôn giao tiếp, lập kế hoạch và báo cáo tiến độ bằng **Tiếng Việt thống nhất**.
-2. Đọc \`AGENTS.md\` ở thư mục gốc và sổ tay vận hành \`${guidePath}\`.
+2. Đọc \`AGENTS.md\` ở thư mục gốc rồi chạy lệnh \`pipe:next\` ghi trong đó; \`${guidePath}\` chỉ để tra cứu.
 3. Kích hoạt \`${routerPath}\` trước tiên, chọn đúng 1 trong 11 hướng edit trong \`${suiteRelFromWorkspace === '.' ? 'pipeline.config.json' : `${suiteRelFromWorkspace}/pipeline.config.json`}\` và chỉ nạp các skill thuộc hướng đó.
 `;
   fs.writeFileSync(path.join(cursorRulesDir, 'video-pipeline.mdc'), mdc, 'utf8');
@@ -338,69 +339,26 @@ const masterPromptRel = suiteRelFromWorkspace === '.'
 
 const agentsMd = `# Quy tắc Vận hành Hệ thống Dựng Video (Chuẩn Tiếng Việt)
 
-> File này được tự động sinh bởi \`install.mjs\` theo đúng vị trí cài đặt thực tế của workspace hiện tại.
-> Khi chuyển bộ skill sang máy hoặc thư mục khác, chỉ cần chạy lại \`node install.mjs\` để tự cập nhật toàn bộ đường dẫn.
+> File do \`install.mjs\` sinh theo vị trí cài đặt; đừng sửa tay, chạy lại \`node install.mjs\` để cập nhật. ${suiteLabel}.
 
-- **Sổ tay vận hành chi tiết 15 bộ phận & 8 công đoạn (bắt buộc đọc khi cần tra cứu vai trò bộ phận):** \`${guideRel}\`
-- **Master Prompt khởi chạy nhanh công việc:** \`${masterPromptRel}\`
-- **Ngôn ngữ thống nhất:** AI Agent luôn lập kế hoạch, đặt mô tả công đoạn, phân tích và phản hồi bằng **Tiếng Việt thống nhất** (giữ nguyên tên kỹ thuật, lệnh CLI, đường dẫn file).
-- **Giao diện hỏi–đáp dạng Click chuột (Bắt buộc):** Mọi câu hỏi cần người dùng chọn/xác nhận (chọn Hướng Edit, Phong cách, Tỉ lệ khung hình, Chế độ bù nguyên liệu, Duyệt Demo v1/v2) **bắt buộc dùng công cụ câu hỏi lựa chọn click chuột (\`ask_question\` / \`AskUserQuestion\`)** kèm phương án đề xuất ở đầu — không viết đoạn câu hỏi dài trên khung chat.
-- **Skill bên thứ ba:** Kiểm tra GitHub khi cài, khi tạo dự án và chạy dựng, tối đa một lần mỗi giờ. Chỉ nhận tài liệu đủ điều kiện sau khi quét. Dùng --offline để bỏ qua.
-- **Thư mục trung tâm điều phối quy trình dựng video:** ${suiteLabel}.
+- Trao đổi bằng **tiếng Việt**, ngắn gọn; giữ nguyên tên lệnh và đường dẫn. Không đổ log dài, không đọc lại file đã đọc.
+- Câu hỏi cần người dùng chọn: dùng **nút bấm** (\`ask_question\` / \`AskUserQuestion\`), phương án đề xuất đặt đầu.
+- Skill bên thứ ba chỉ là tài liệu phong cách; dùng \`--offline\` để không kiểm tra GitHub.
 
-## Bản đồ thư mục của Workspace này
+## Thư mục
 
-- **Bộ Skill & Engine gốc:** \`${suiteRelFromWorkspace}\`
-- **Brief / Nguyên liệu đầu vào:** \`${briefsRelFromWorkspace}\`
-- **Kho nội dung (Content):** \`${contentRelFromWorkspace}\`
-- **Dự án đang dựng:** \`${projectsRelFromWorkspace}\`
-- **Thư mục xuất bản / Nghiệm thu:** \`${deliveryRelFromWorkspace}\`
+- Bộ skill và engine: \`${suiteRelFromWorkspace}\` · Dự án đang dựng: \`${projectsRelFromWorkspace}\`
+- Brief / nguyên liệu: \`${briefsRelFromWorkspace}\` · Nội dung: \`${contentRelFromWorkspace}\` · Nghiệm thu: \`${deliveryRelFromWorkspace}\`
 
-## Quy trình làm việc bắt buộc khi nhận yêu cầu Edit Video
+## Khi nhận việc dựng video
 
-1. **Đọc Brief & Chọn Hướng Edit (Track):**
-   - Kiểm tra nguyên liệu/brief trong \`${briefsRelFromWorkspace}\` và \`${contentRelFromWorkspace}\` (nếu có).
-   - Xác định đúng **1 trong 11 hướng edit** trong \`${configRel}\`:
-     - \`remotion-social\`: Video Social/Shorts/Promo/UI/Captions (Remotion + Motion + GSAP + Lottie/Rive)
-     - \`motion-canvas-tech\`: Video giải thích kỹ thuật, sơ đồ, code (Motion Canvas)
-     - \`3d-cinematic\`: Video 3D Product Reveal, vật lý, hậu kỳ (Remotion + Three.js + R3F + Drei + Rapier + Postprocessing)
-     - \`fast-media\`: Cắt ghép nhanh footage có sẵn, title card Satori, trộn audio/voice, xuất MP4 (FFmpeg + Mediabunny + Howler)
-     - \`talking-head-vi\`: Video người nói tiếng Việt tự động (cắt khoảng lặng/ậm ừ, sub karaoke Be Vietnam Pro, zoom bám mặt SAFE ZONE, SFX, blueprint viral & Remotion)
-     - \`reference-remake\`: Phân tích ngược video mẫu (\`rea-video\` -> \`VIDEO.md\` + báo cáo) rồi lên kế hoạch remake
-     - \`youtube-hyperframes\`: Nghiên cứu kênh/hook/kịch bản (\`ytb-research-skills\`) + dựng video từ voiceover theo Design System bằng HyperFrames (\`ytb-edit-kit\`)
-     - \`code-reel-animations\`: Dựng Reels/Shorts 9:16 hoạt hình thuần code không cần footage theo 15 phong cách viral (\`claude-animation-skills\`)
-     - \`editorial-mascot\`: Mẫu sẵn Editorial Paper + Chibi Mascot 9:16 (nền kem \`#F5F0E6\`, Serif+Italic cam đất, 4 tầng, 5 loại thẻ, sub karaoke theo từng từ, mascot khớp xương 13 pose có nhép miệng + SFX/nhạc tự động)
-     - \`trading-chart\`: Trading Chart (biểu đồ nến/chứng khoán/crypto, chữ bám đúng từ trong lời, người nói thật ở góc)
-     - \`cartoon-edutainment\`: Hoạt hình kể chuyện **9:16 Reels/TikTok (mặc định chuẩn Safe Zone)** & **16:9 YouTube** kiểu hai nhân vật đối thoại 100% tự động với Mascot Na & Mít (\`mascot:pack\` + \`mascot:lipsync\` + \`render:cartoon\` / \`render:cartoon:16x9\`)
-   - Có video gốc cần làm giống → đọc thêm skill \`reference-clone\` (clone nhịp/màu/âm/bố cục, so sánh \`library:compare\` + \`library:motion\` trước khi gửi duyệt; \`pipe:demo\` tự chạy cả hai khi dự án có video gốc).
-   - Mọi hướng có render → đọc thêm skill \`auto-sound-design\` (SFX theo sự kiện hình + nhạc duck dưới giọng + master -14 LUFS).
-   - Phong cách video mẫu CHƯA có trong bộ skill → skill \`skill-hunter\`: \`${suitePrefixCmd} run skills:hunt -- --project <ten-du-an> --style "<mô tả phong cách>"\` (đã có → dùng luôn; chưa có → tìm trên GitHub công khai → hiện danh sách ứng viên → người dùng XÁC NHẬN từng skill → \`skills:adopt\`).
-   - Trước khi làm & sau MỌI feedback → skill \`feedback-learning\`: đọc \`${suiteRelFromWorkspace === '.' ? '' : suiteRelFromWorkspace + '/'}studio-library/LESSONS.md\` + \`references/lessons.md\` của skill đang dùng; ghi bài học: \`${suitePrefixCmd} run feedback -- --project <ten-du-an> --skill <ten-skill> --note "[00:12] ..."\`.
-   - Nếu người dùng chưa chỉ rõ hướng edit, đề xuất 1 hướng phù hợp nhất dựa trên brief rồi mới triển khai.
+1. Chạy \`${suitePrefixCmd} run -s pipe:next -- --project <ten-du-an>\` (chưa có dự án thì bỏ \`--project\`). Lệnh in đúng bước đang dở, luật, bài học và các file cần đọc. **Chỉ đọc những file đó**, mỗi file một lần trong phiên; đường dẫn tính từ \`${suiteRelFromWorkspace}\`.
+2. Xong một bước thì chạy lại với \`--gon\`. Việc lẻ: \`pipe:next -- --muc B2\` (mục lục ở \`${masterPromptRel}\`).
+3. Dự án mới: chọn đúng 1 hướng trong bảng của \`${routerRel}\`, tạo bằng \`${suitePrefixCmd} run pipe:new -- --name <ten-du-an> --track <huong> --title "<tieu-de>"\`. Không nạp cả ${discoveredSkills.length} skill.
+4. Dừng ở **ba cổng**: kế hoạch, giọng và bảng cảnh, demo. Người dùng xác nhận rồi mới ghi \`pipe:approve\` kèm nguyên văn lời duyệt. Không tự duyệt, không tự bấm "Xuất hoàn thiện", không dùng \`--force\` để qua cổng.
+5. Mọi góp ý: ghi bằng \`pipe:revise\` hoặc \`feedback\` TRƯỚC khi sửa. Bản cuối phải là \`yuv420p\` + \`+faststart\`, nằm trong \`${deliveryRelFromWorkspace}\`.
 
-2. **Chỉ kích hoạt đúng Skill của hướng đã chọn:**
-   - Luôn bắt đầu bằng \`video-pipeline-router\` (\`${routerRel}\`).
-   - Không nạp toàn bộ ${discoveredSkills.length} skill cùng lúc; chỉ đọc các skill được liệt kê trong \`tracks.<track>.skills\` của \`${configRel}\`.
-
-3. **Chạy theo Dây chuyền 8 Công đoạn Chuẩn Editor (\`pipeline.mjs\` & \`style-learner.mjs\`):**
-   - Khởi tạo dự án mới (tạo đủ 8 thư mục đầu vào \`00-intake/\`): \`${suitePrefixCmd} run pipe:new -- --name <ten-du-an> --track <ten-huong> --title "<tieu-de>"\`
-   - Kiểm kê 8 đầu vào & tự phân chế độ (Đủ nguyên liệu / Thiếu nguyên liệu cần tự sáng tạo) + tự học từ Video mẫu: \`${suitePrefixCmd} run pipe:intake -- --project <ten-du-an>\`
-   - Tự học phong cách & nhịp cắt/âm thanh từ video gốc vào \`style-library/\` & \`studio-library/\`: \`${suitePrefixCmd} run library:learn -- --video <ref.mp4> --style <ten-phong-cach>\`
-   - Khớp giọng từng mili-giây (faster-whisper → sceneBounds → props.json): \`${suitePrefixCmd} run pipe:align -- --project <ten-du-an>\`
-   - Sinh/Bổ sung bộ SFX + nhạc nền dự phòng (không bản quyền): \`${suitePrefixCmd} run sfx:synth\`
-   - So bản dựng với video gốc (nhịp + contact-sheet cạnh nhau): \`${suitePrefixCmd} run library:compare -- --ref <goc.mp4> --video <demo.mp4>\`
-   - So CHUYỂN ĐỘNG khung-theo-khung (sai số thời gian ms, sự kiện thiếu, đoạn lệch nhất; ý tưởng từ skill \`reanimate\`): \`${suitePrefixCmd} run library:motion -- --ref <goc.mp4> --video <ban-dung.mp4> [--level motion|exact]\` — đạt khi lệch ≤ 80 ms; lệch → sửa đoạn lệch nhất, render lại, so lại (tối đa 5 vòng).
-   - Tự tìm VÙNG chuyển động nhỏ + easing từng chuyển động (ước lượng). Đọc easing của gốc trước khi dựng: \`${suitePrefixCmd} run library:motion -- --ref <goc.mp4> --easing-only\` → dùng dòng gợi ý Remotion interpolate/spring làm điểm xuất phát.
-   - Sau demo: đưa 2 nút **Duyệt luôn** | **Mở trình edit để chỉnh** (Xưởng Dựng, skill \`editor-studio\`, chỉ chỉnh bản đã dựng — không dựng từ đầu): \`${suitePrefixCmd} run pipe:edit -- --project <ten-du-an>\` (hoặc editor.cmd); pipe:demo đã tự chuẩn bị timeline. Người dùng tự bấm "Xuất hoàn thiện" (= duyệt; agent không bấm thay). Agent sửa giùm trên timeline đang mở: \`${suitePrefixCmd} run editor:cli -- show|apply --project <ten-du-an> --ops ops.json [--dry-run]\`. Tách lớp được: editorial-mascot, remotion-social (mẫu MainVideo), talking-head-vi (chép file kế hoạch JSON của cut-silence/zoom/sub/add-sfx vào 04-build-render/talking-head/); hướng khác → 1 clip ĐÃ GỘP.
-   - Quay trang web/WebGL (reanimate, số easing chính xác): \`${suitePrefixCmd} run web:capture|web:compare|web:easing -- ...\` (cài 1 lần khi người dùng đồng ý: \`node install.mjs --with-web-capture\`). Skill anim-* cần \`--with-anim-kit\`; trên Windows gọi \`python\` thay cho \`python3\`.
-   - Chạy dây chuyền tới bản Demo duyệt khách (gắn watermark \`DEMO v1\` + timecode + storyboard): \`${suitePrefixCmd} run pipe:run -- --project <ten-du-an> --stage all\`
-   - Khách yêu cầu sửa → ghi feedback + tự học + mở vòng Demo kế tiếp: \`${suitePrefixCmd} run pipe:revise -- --project <ten-du-an> --note "[00:12] ..." [--skill <ten-skill>]\`
-   - Khách duyệt xong -> mở khóa Master & Bàn giao (kèm ghi nhớ bài học cho lần sau): \`${suitePrefixCmd} run pipe:approve -- --project <ten-du-an> --learn-rule "<bài học>"\` → \`${suitePrefixCmd} run pipe:run -- --project <ten-du-an> --stage master,deliver\`
-   - Xem tiến độ / Kiểm tra môi trường / Đồng bộ GitHub: \`${suitePrefixCmd} run pipe:status -- --project <ten-du-an>\` · \`${suitePrefixCmd} run doctor\` · \`${suitePrefixCmd} run skills:check\` · \`${suitePrefixCmd} run skills:sync\`
-
-4. **Nghiệm thu & Bàn giao:**
-   - Mọi file video xuất cuối phải đạt chuẩn \`yuv420p\` + \`+faststart\` (kiểm tra qua \`${suitePrefixCmd} run media:probe -- <file.mp4>\`).
-   - Xuất hoặc copy bản hoàn chỉnh cuối cùng vào \`${deliveryRelFromWorkspace}\`.
+Chỉ tra khi cần: \`${guideRel}\` (vai trò 15 bộ phận), \`${configRel}\` (cấu hình hướng edit), \`${suitePrefixCmd} run doctor\` (kiểm tra máy).
 `;
 
 writeBlock(path.join(workspaceRoot, 'AGENTS.md'), agentsMd);
@@ -486,6 +444,10 @@ if (!offline && !skipSystem && fs.existsSync(path.join(suiteRoot, 'scripts', 'se
   const rhubarb = spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'setup-rhubarb.mjs')], { stdio: 'inherit' });
   if(rhubarb.status!==0)console.warn('Chưa cài được Rhubarb, xem thông báo kiểm tra phía trên.');
 }
+if (fs.existsSync(path.join(suiteRoot, 'scripts', 'setup-audio-vfx.mjs'))) {
+  console.log('  -> Tự động thiết lập môi trường VFX / SFX / Dynamic BGM (setup:audio-vfx)...');
+  spawnSync(process.execPath, [path.join(suiteRoot, 'scripts', 'setup-audio-vfx.mjs')], { stdio: 'inherit' });
+}
 
 // 5c. --with-content: bộ Content Creator nằm cạnh bộ này (không gọi ngược --with-edit, nên không lặp).
 const CONTENT_REPO = 'https://github.com/HNTteam/content-creator-suite-public.git';
@@ -522,6 +484,14 @@ if (hasFlag('--with-content') && !offline) {
   }
   if (contentDir && isContent(contentDir)) writePointer('content', contentDir);
   console.log(contentFailed ? '  WARN Bộ Content chưa xong — xem dòng LỖI/DỪNG ở trên.' : `  OK  Bộ Content: ${contentDir}`);
+}
+
+if (platforms.includes('claude')) {
+  installCommand(workspaceRoot, suiteRoot, 'edit');
+  const parent = path.dirname(suiteRoot);
+  const partner = [...fs.readdirSync(parent).map(n => path.join(parent,n)), readPointer().content]
+    .find(d => d && isContent(d) && fs.existsSync(path.join(d,'scripts','claude','content.md')));
+  if (partner) installCommand(workspaceRoot, partner, 'content');
 }
 
 // 6. Run doctor verification

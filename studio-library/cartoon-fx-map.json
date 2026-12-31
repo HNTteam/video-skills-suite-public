@@ -1,0 +1,33 @@
+{
+  "version": "1.1.0",
+  "description": "Bảng tiếng thật cho cartoon-edutainment. Khi autoSfx bật, bước dựng đọc events và dùng những file có thật; thiếu file thì dùng tiếng cơ bản. emotion_comedy, price_jump, scene_cut_soft và vfxOverlays là gợi ý, tự đặt bằng sfxCues hoặc vfxOverlays trong cảnh.",
+  "bgmMoods": {
+    "upbeat-comedy": "audio/bgm/upbeat-comedy.wav",
+    "tense-market": "audio/bgm/tense-market.wav",
+    "chill-explainer": "audio/bgm/chill-explainer.wav",
+    "dramatic-reveal": "audio/bgm/dramatic-reveal.wav",
+    "happy-outro": "audio/bgm/happy-outro.wav",
+    "default": "audio/bgm.wav"
+  },
+  "events": {
+    "scene_cut_whip": { "sfx": "sfx/whoosh.wav", "volume": 0.34, "offsetFrames": -3 },
+    "scene_cut_soft": { "sfx": "sfx/whoosh-soft.wav", "volume": 0.25, "offsetFrames": -3 },
+    "closeup_punch": { "sfx": "sfx/cartoon/record-scratch.wav", "volume": 0.38, "offsetFrames": 1 },
+    "comic_panel_split": { "sfx": "sfx/thud.wav", "volume": 0.45, "offsetFrames": 2 },
+    "thought_bubble": { "sfx": "sfx/cartoon/pop-cartoon.wav", "volume": 0.28, "offsetFrames": 0 },
+    "callout_pop": { "sfx": "sfx/ding.wav", "volume": 0.28, "offsetFrames": 0 },
+    "callout_number": { "sfx": "sfx/cartoon/cash-register.wav", "volume": 0.30, "offsetFrames": 0 },
+    "insert_prop": { "sfx": "sfx/cartoon/paper-rustle.wav", "volume": 0.32, "offsetFrames": 0 },
+    "emotion_shock": { "sfx": "sfx/cartoon/record-scratch.wav", "volume": 0.38, "offsetFrames": 0 },
+    "emotion_comedy": { "sfx": "sfx/cartoon/boing.wav", "volume": 0.32, "offsetFrames": 0 },
+    "price_jump": { "sfx": "sfx/cartoon/slide-whistle.wav", "volume": 0.30, "offsetFrames": 0 },
+    "emotion_sparkle": { "sfx": "sfx/ding.wav", "volume": 0.26, "offsetFrames": 2 },
+    "outro_cta": { "sfx": "sfx/riser.wav", "volume": 0.24, "offsetFrames": 0 }
+  },
+  "vfxOverlays": {
+    "paper-grain": { "src": "vfx/overlays/paper-grain.mp4", "blend": "multiply", "opacity": 0.14 },
+    "light-leak": { "src": "vfx/overlays/comic-light-leak.mp4", "blend": "screen", "opacity": 0.28 },
+    "smoke-puff": { "src": "vfx/overlays/smoke-puff.mp4", "blend": "screen", "opacity": 0.42 },
+    "sparkle-overlay": { "src": "vfx/overlays/sparkle-overlay.mp4", "blend": "screen", "opacity": 0.35 }
+  }
+}

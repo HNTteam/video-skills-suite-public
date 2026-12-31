@@ -125,11 +125,11 @@ function buildLocalIndex() {
       const fm = parseFrontmatter(fs.readFileSync(f, 'utf8'));
       const ref = `${g}/${e.name}`;
       // Hướng cụ thể nhất (ít skill nhất) chứa skill này
-      const track = Object.entries(config.tracks)
+      const tracks = Object.entries(config.tracks)
         .filter(([, t]) => (t.skills || []).includes(ref))
         .map(([id, t]) => [id, t, id.split('-').filter((w) => e.name.includes(w)).length])
-        .sort((a, b) => b[2] - a[2] || a[1].skills.length - b[1].skills.length)[0]?.[0];
-      docs.push({ kind: 'skill', id: ref, name: e.name, track, text: `${e.name} ${fm.description || ''}` });
+        .sort((a, b) => b[2] - a[2] || a[1].skills.length - b[1].skills.length).map(([id]) => id);
+      docs.push({ kind: 'skill', id: ref, name: e.name, track: tracks[0], tracks, text: `${e.name} ${fm.description || ''}` });
     }
   }
   for (const [key, v] of Object.entries(config.styleMatrix || {})) {
@@ -339,7 +339,7 @@ async function hunt() {
   const local = buildLocalIndex().map((d) => ({ ...d, score: scoreDoc(q, d) })).sort((a, b) => b.score - a.score);
   const top = local.slice(0, 5);
   console.log('[B1] So với kho skill có sẵn:');
-  for (const d of top) console.log(`  ${d.score.toFixed(2)}  ${d.kind.padEnd(13)} ${d.id}${d.track ? ` (hướng ${d.track})` : ''}`);
+  for (const d of top) console.log(`  ${d.score.toFixed(2)}  ${d.kind.padEnd(13)} ${d.id}${d.track ? ` (hướng ${d.tracks?.join(', ') || d.track})` : ''}`);
 
   const best = top[0];
   const lines = [`# Săn skill phong cách — ${text}`, '', `- Ngày: ${today()}`, `- Từ khóa: ${q.join(', ')}`, `- Ngưỡng "đã có": ${threshold}`, '', '## B1. Khớp với kho skill có sẵn', '', '| Điểm | Loại | Skill / Phong cách | Hướng |', '|---|---|---|---|'];
@@ -351,7 +351,7 @@ async function hunt() {
     const rp = reportPath(slug);
     fs.writeFileSync(rp, lines.join('\n') + '\n', 'utf8');
     console.log(`Báo cáo: ${rp}`);
-    console.log(JSON.stringify({ verdict: 'HAVE', skill: best.id, track: best.track || null, score: Number(best.score.toFixed(2)) }));
+    console.log(JSON.stringify({ verdict: 'HAVE', skill: best.id, track: best.track || null, tracks: best.tracks || (best.track ? [best.track] : []), score: Number(best.score.toFixed(2)) }));
     return;
   }
 

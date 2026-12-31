@@ -33,6 +33,9 @@ _cap-nhat-sao-luu/
 .sync-running/
 .sync-log.txt
 .sync-state.json
+/studio-library/private/
+
+.env.local
 
 # Bản công khai: khung hình mẫu và tên riêng của từng máy không đưa lên kho
 /studio-library/learned/keyframes/

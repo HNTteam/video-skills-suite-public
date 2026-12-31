@@ -9,3 +9,5 @@
 - Kiểu dựng đã duyệt: bối cảnh nhiều lớp, bong bóng suy nghĩ, thẻ khái niệm nền xanh, logo thương hiệu góc trái và thẻ kết; khoảng 3,3 giây mỗi shot, chuyển cảnh 20 khung hình, có khoảng nghỉ giữa các câu, đạo cụ không che mặt mascot _(×1 · transition+mascot · 2026-12-22 · id `e1f3a6f501`)_
 - Chuyển cảnh: không kéo ngang và không lặp một hiệu ứng ở mọi lần cắt. Kể tiếp cùng ý thì nhân vật lướt liền sang chỗ mới, phông hòa tan; đổi người nói thì cắt thẳng, máy lắng nhẹ; chỉ khi sang nơi mới (khoảng 6 lần mỗi tập) mới bay xuyên có nhòe. Luôn tăng giảm tốc mềm. _(×1 · transition+mascot · 2026-12-24 · id `b60e0aecc6`)_
 - dồn chữ, logo, nhân vật vào vùng an toàn _(×1 · mascot · 2026-12-26 · id `6ee427e72d`)_
+- Miệng nhân vật phải khớp góc mặt và lời trong cả tập, cho mọi nhân vật _(×1 · mascot · 2026-12-30 · id `74f29a39f5`)_
+- Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng. _(×1 · motion+mascot · 2026-12-30 · id `a7319a1bf5`)_

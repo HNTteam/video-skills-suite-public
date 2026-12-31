@@ -22,7 +22,7 @@ npm run pipe:revise -- --project <du-an> --note "[00:12] nhạc nền to quá; [
 npm run feedback -- --project <du-an> --skill auto-sound-design --note "[00:12] SFX whoosh lấn giọng"
 
 # Khách CHỐT kèm bài học cho lần sau
-npm run pipe:approve -- --project <du-an> --learn-rule "Hook 3s đầu phải có số liệu to" --skill video-pipeline-router
+npm run pipe:approve -- --project <du-an> --gate demo --version N --note "<lời duyệt>" --learn-rule "Hook 3s đầu phải có số liệu to" --skill video-pipeline-router
 ```
 - Không `--note` → đọc mục "Ghi chú chỉnh sửa" trong `05-client-demo/feedback-vN.md` mới nhất.
 - Không `--skill` → tự phân loại ghi chú và giao cho skill phụ trách thuộc hướng edit của dự án:

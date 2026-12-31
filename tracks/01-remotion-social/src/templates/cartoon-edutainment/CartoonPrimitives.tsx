@@ -1,6 +1,7 @@
 import React from 'react';
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { CaptionWord, CharacterKey, ThoughtBubbleSpec } from './types';
+import { AbsoluteFill, Img, Loop, OffthreadVideo, Sequence, cancelRender, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Lottie, type LottieAnimationData } from '@remotion/lottie';
+import { CaptionWord, CharacterKey, ThoughtBubbleSpec, VfxOverlaySpec } from './types';
 import { FONT } from '../trading-chart/theme';
 import { ensureFonts } from '../trading-chart/fonts';
 
@@ -179,7 +180,7 @@ export const ThoughtBubble: React.FC<{ spec: ThoughtBubbleSpec }> = ({ spec }) =
       style={{
         position: 'absolute',
         // Anchored directly above the character's head (not floating randomly in upper corner!)
-        top: isVertical ? 545 : 75,
+        top: isVertical ? 470 : 75,
         left: isLeft ? (isVertical ? 65 : 95) : undefined,
         right: !isLeft ? (isVertical ? 80 : 110) : undefined,
         transform: `scale(${pop}) translateY(${floatY}px)`,
@@ -311,6 +312,110 @@ export const ComicStrokeTitle: React.FC<{
   );
 };
 
+export const CalloutBadge: React.FC<{
+  text: string;
+  atSec: number;
+  color?: string;
+}> = ({ text, atSec, color = '#FFE033' }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const isVertical = height > width;
+  const startFrame = Math.round(atSec * fps);
+  if (frame < startFrame) return null;
+  const local = frame - startFrame;
+  const pop = spring({
+    frame: local,
+    fps,
+    config: { damping: 9, stiffness: 240, mass: 0.65 },
+  });
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: isVertical ? 232 : 62,
+        right: isVertical ? 120 : 64,
+        zIndex: 35,
+        transform: `scale(${pop}) rotate(2deg)`,
+        transformOrigin: 'center center',
+        backgroundColor: '#111111',
+        border: '6px solid #FFFFFF',
+        borderRadius: 22,
+        padding: isVertical ? '14px 28px' : '16px 34px',
+        boxShadow: '8px 10px 0px rgba(17,17,17,0.85)',
+        pointerEvents: 'none',
+      }}
+    >
+      <div
+        style={{
+          fontFamily: FONT,
+          fontWeight: 900,
+          fontSize: isVertical ? 48 : 56,
+          color,
+          letterSpacing: 1,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+const LottieLayer: React.FC<{ src: string; loop: boolean }> = ({ src, loop }) => {
+  const [data, setData] = React.useState<LottieAnimationData | null>(null);
+  const [handle] = React.useState(() => delayRender('Lottie ' + src));
+  React.useEffect(() => {
+    fetch(staticFile(src)).then(r => r.json()).then(d => { setData(d); continueRender(handle); }).catch(cancelRender);
+  }, [src, handle]);
+  return data && <Lottie animationData={data} loop={loop} style={{ width: '100%', height: '100%' }} />;
+};
+
+export const VideoVfxOverlay: React.FC<{ spec: VfxOverlaySpec; sceneDurFrames: number }> = ({
+  spec,
+  sceneDurFrames,
+}) => {
+  const { fps } = useVideoConfig();
+  const from = Math.max(0, Math.round((spec.startSec ?? 0) * fps));
+  const dur = spec.durationSec != null
+    ? Math.max(1, Math.min(sceneDurFrames - from, Math.round(spec.durationSec * fps)))
+    : Math.max(1, sceneDurFrames - from);
+  if (from >= sceneDurFrames) return null;
+  const lottie = /\.json$/i.test(spec.src);
+  // WebM keeps its alpha channel. Default blend for it is normal, not screen.
+  const alpha = lottie || /\.webm$/i.test(spec.src);
+
+  return (
+    <Sequence from={from} durationInFrames={dur}>
+      <AbsoluteFill
+        style={{
+          pointerEvents: 'none',
+          zIndex: 32,
+          opacity: spec.opacity ?? (alpha ? 1 : 0.3),
+          mixBlendMode: spec.blend ?? (alpha ? 'normal' : 'screen'),
+        }}
+      >
+        {lottie ? <LottieLayer src={spec.src} loop={spec.loop !== false} /> : spec.loop !== false ? (
+          <Loop durationInFrames={Math.max(15, Math.floor((spec.clipSec ?? 4) * fps))}>
+            <OffthreadVideo
+              src={staticFile(spec.src)}
+              muted
+              transparent={alpha}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          </Loop>
+        ) : (
+          <OffthreadVideo
+            src={staticFile(spec.src)}
+            muted
+            transparent={alpha}
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        )}
+      </AbsoluteFill>
+    </Sequence>
+  );
+};
+
 /** TikTok/Reels Karaoke Subtitle (2-4 words per chunk, NO bulky white box covering mascots!) */
 export const KaraokeSubtitle: React.FC<{
   speaker: CharacterKey;
@@ -352,10 +457,10 @@ export const KaraokeSubtitle: React.FC<{
     <div
       style={{
         position: 'absolute',
-        bottom: isVertical ? 300 : 48,
+        bottom: isVertical ? 456 : 48,
         left: isVertical ? '47%' : '50%',
         transform: `translateX(-50%) scale(${0.88 + 0.12 * pop})`,
-        width: isVertical ? '86%' : '84%',
+        width: isVertical ? '80%' : '84%',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -430,20 +535,20 @@ export const DialogueCaptionBar: React.FC<{
     <div
       style={{
         position: 'absolute',
-        bottom: isVertical ? 290 : 44,
+        bottom: isVertical ? 456 : 44,
         left: isVertical ? '47%' : '50%',
         transform: `translateX(-50%) scale(${pop})`,
         backgroundColor: '#FFFFFF',
         border: '8px solid #111111',
         borderRadius: 28,
-        padding: isVertical ? '22px 30px' : '20px 42px',
+        padding: isVertical ? '12px 26px' : '20px 42px',
         boxShadow: '10px 10px 0px #111111',
         display: 'flex',
         flexDirection: isVertical ? 'column' : 'row',
         alignItems: isVertical ? 'flex-start' : 'center',
-        gap: isVertical ? 12 : 24,
-        width: isVertical ? '84%' : undefined,
-        maxWidth: isVertical ? '86%' : '90%',
+        gap: isVertical ? 6 : 24,
+        width: isVertical ? '80%' : undefined,
+        maxWidth: isVertical ? '80%' : '90%',
       }}
     >
       <div

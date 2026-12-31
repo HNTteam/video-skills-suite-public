@@ -157,7 +157,7 @@ const pathspec = ['--', '.', ...KEEP_OUT.map((k) => `:(exclude)${k}`)];
 
 // Dữ liệu riêng cần chép tay khi chuyển sang kho có lịch sử khác (ví dụ kho công khai mới).
 const PRIVATE_DATA = {
-  'Bộ Edit': ['projects/', 'studio-library/voices/', 'studio-library/BRAND_SYSTEM.md', 'studio-library/voice-use.json', 'studio-library/learned/', 'studio-library/LESSONS.md', 'style-library/'],
+  'Bộ Edit': ['projects/', 'studio-library/private/', 'studio-library/voices/', 'studio-library/BRAND_SYSTEM.md', 'studio-library/voice-use.json', 'studio-library/learned/', 'studio-library/LESSONS.md', 'style-library/'],
   'Bộ Content': ['private/', 'ice-workspace/'],
 };
 function unrelatedSteps(name, dir) {

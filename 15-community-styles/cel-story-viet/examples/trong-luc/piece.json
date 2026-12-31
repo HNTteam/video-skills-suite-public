@@ -1,0 +1,1 @@
+{ "title": "Nếu trọng lực tắt đúng 5 giây", "lang": "vi", "formats": ["16:9", "9:16"], "fps": 30, "music": { "mood": "hopeful" }, "musicDb": -13, "captions": { "balance": true, "maxWords": 5, "maxChars": 21 } }

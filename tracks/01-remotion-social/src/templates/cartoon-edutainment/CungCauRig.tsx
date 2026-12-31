@@ -1,5 +1,6 @@
 import React from 'react';
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { motionForRig, reaction, type MotionKey } from '../mascotMotion';
+import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { EmotionFx, VisemeName } from './types';
 
 export type RigExpression = 'calm' | 'smug' | 'shock' | 'starry' | 'dizzy' | 'happy' | 'tired';
@@ -7,6 +8,10 @@ export type RigPose = 'idle' | 'explain' | 'point' | 'coffee' | 'panic' | 'cheer
 
 interface RigProps {
   speaking?: boolean;
+  motionKeys?: MotionKey<RigPose>[];
+  initialPose?: RigPose;
+  beatAge?: number;
+  speech?: number;
   viseme?: VisemeName;
   expression?: RigExpression;
   pose?: RigPose;
@@ -17,11 +22,11 @@ interface RigProps {
 
 const INK = '#111111';
 
-/** Natural automatic eye-blink every ~88 frames (3s) for 4 frames */
+// Keep blink duration constant across 24, 30 and 60 fps.
 function useBlink(offset = 0): boolean {
-  const frame = useCurrentFrame();
-  const cycle = (frame + offset) % 92;
-  return cycle >= 86 && cycle <= 89;
+  const { fps } = useVideoConfig();
+  const cycle = (useCurrentFrame() / fps + offset / 30) % 3.24;
+  return cycle >= 3.02 && cycle < 3.14;
 }
 
 /** Smoothly animated cartoon mouth for Na (single blue-white seam, no sharp teeth per V3.1 spec!) */
@@ -105,7 +110,7 @@ const HeadAttachedFx: React.FC<{ fx: EmotionFx; frame: number; cx?: number; cy?:
     );
   }
   if (fx === 'shock') {
-    const rot = Math.sin(frame * 1.8) * 6;
+    const rot = reaction(frame / 30).shake * 6;
     return (
       <g transform={`translate(${cx}, ${cy - 34}) rotate(${rot})`}>
         <polygon points="-28,16 -42,-36 -24,-30 -14,16" fill="#FF5252" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
@@ -131,6 +136,7 @@ const HeadAttachedFx: React.FC<{ fx: EmotionFx; frame: number; cx?: number; cy?:
 
 /** TRUE ARTICULATED 2D PUPPET RIG: CUNG (Adult Blue Whale Mascot) */
 export const CungPuppetRig: React.FC<RigProps> = ({
+  motionKeys = [], initialPose, beatAge, speech = 0,
   speaking = false,
   viseme = 'rest',
   expression = 'calm',
@@ -143,38 +149,9 @@ export const CungPuppetRig: React.FC<RigProps> = ({
   const { fps } = useVideoConfig();
   const blink = useBlink(0);
 
-  // Continuous 30fps organic life: breathing, speech head-nod, arm gesture articulation
-  const breath = Math.sin(frame * 0.14);
-  const speakNod = speaking ? Math.sin(frame * 0.55) * 3.8 : breath * 1.2;
-  const bodyBobY = pose === 'cheer' ? -Math.abs(Math.sin(frame * 0.28)) * 24 : breath * 3.5;
-  const squashY = speaking ? 1 + Math.sin(frame * 0.55) * 0.022 : 1 + breath * 0.01;
-  const stretchX = 1 / Math.sqrt(squashY);
-
-  // Smooth spring arm angles per pose
-  const armWave = Math.sin(frame * 0.22) * 8;
-  const rightArmDeg =
-    pose === 'point'
-      ? -68 + Math.sin(frame * 0.35) * 5
-      : pose === 'explain'
-        ? -42 + armWave
-        : pose === 'cheer'
-          ? -132 + Math.sin(frame * 0.35) * 10
-          : pose === 'coffee'
-            ? -86 + Math.sin(frame * 0.14) * 3
-            : pose === 'thinking'
-              ? -112 + Math.sin(frame * 0.15) * 2
-              : 10 + breath * 3;
-
-  const leftArmDeg =
-    pose === 'cheer'
-      ? 132 - Math.sin(frame * 0.35) * 10
-      : pose === 'explain'
-        ? 36 - armWave * 0.7
-        : pose === 'panic'
-          ? 122 + Math.sin(frame * 0.7) * 8
-          : -10 - breath * 3;
-
-  const shockTremble = emotionFx === 'shock' ? Math.sin(frame * 4.2) * 4 : 0;
+  const { speakNod, bodyBobY, squashY, stretchX, leftArmDeg, rightArmDeg, shockTremble } =
+    motionForRig(true, frame / fps, motionKeys, initialPose ?? pose,
+      beatAge ?? frame / fps, speech, pose === 'cheer', emotionFx === 'shock' || pose === 'panic');
   const w = (360 / 480) * height;
 
   return (
@@ -351,10 +328,10 @@ export const CungPuppetRig: React.FC<RigProps> = ({
         )}
 
         {/* LIVE 6-VISEME LIP-SYNC MOUTH */}
-        <CungMouth viseme={viseme} expression={expression} />
+        <CungMouth viseme={viseme} expression={speaking && expression === 'shock' ? 'calm' : expression} />
 
         {/* Head-attached Emotion FX */}
-        <HeadAttachedFx fx={emotionFx} frame={frame} cx={180} cy={56} />
+        <HeadAttachedFx fx={emotionFx} frame={(beatAge ?? frame / fps) * 30} cx={180} cy={56} />
       </g>
 
       {/* FRONT ARM (Right arm with SIGNATURE GOLD WATCH — articulated smoothly!) */}
@@ -395,6 +372,7 @@ export const CungPuppetRig: React.FC<RigProps> = ({
 
 /** TRUE ARTICULATED 2D PUPPET RIG: CAU (Youthful Blue Shark Mascot with Wagging Tail & Goggles) */
 export const CauPuppetRig: React.FC<RigProps> = ({
+  motionKeys = [], initialPose, beatAge, speech = 0,
   speaking = false,
   viseme = 'rest',
   expression = 'calm',
@@ -406,34 +384,10 @@ export const CauPuppetRig: React.FC<RigProps> = ({
   const frame = useCurrentFrame();
   const blink = useBlink(34);
 
-  const breath = Math.sin(frame * 0.18);
-  const speakNod = speaking ? Math.sin(frame * 0.62) * 4.5 : breath * 1.5;
-  const tailWag = Math.sin(frame * 0.34) * 14; // Continuous playful shark tail wag!
-  const bodyBobY = pose === 'cheer' ? -Math.abs(Math.sin(frame * 0.3)) * 28 : breath * 4;
-  const squashY = speaking ? 1 + Math.sin(frame * 0.62) * 0.028 : 1 + breath * 0.012;
-  const stretchX = 1 / Math.sqrt(squashY);
-
-  const leftArmDeg =
-    pose === 'panic'
-      ? 142 + Math.sin(frame * 0.85) * 9
-      : pose === 'cheer'
-        ? 138 - Math.sin(frame * 0.38) * 12
-        : pose === 'point'
-          ? 28
-          : -14 - breath * 4;
-
-  const rightArmDeg =
-    pose === 'panic'
-      ? -142 - Math.sin(frame * 0.85) * 9
-      : pose === 'cheer'
-        ? -138 + Math.sin(frame * 0.38) * 12
-        : pose === 'point'
-          ? -75 + Math.sin(frame * 0.4) * 6
-          : pose === 'explain'
-            ? -48 + Math.sin(frame * 0.25) * 10
-            : 14 + breath * 4;
-
-  const shockTremble = emotionFx === 'shock' || pose === 'panic' ? Math.sin(frame * 4.6) * 4.5 : 0;
+  const { fps } = useVideoConfig();
+  const { speakNod, bodyBobY, squashY, stretchX, leftArmDeg, rightArmDeg, shockTremble, tailWag, glasses } =
+    motionForRig(false, frame / fps, motionKeys, initialPose ?? pose,
+      beatAge ?? frame / fps, speech, pose === 'cheer', emotionFx === 'shock' || pose === 'panic');
   const w = (360 / 460) * height;
 
   return (
@@ -517,7 +471,7 @@ export const CauPuppetRig: React.FC<RigProps> = ({
         />
 
         {/* Signature Black Goggles on Top of Head */}
-        <g transform="translate(152, 46) rotate(-6)">
+        <g transform={`translate(152, ${46 - glasses}) rotate(${-6 + glasses * 0.5})`}>
           <rect x="0" y="0" width="44" height="32" rx="10" fill="#222222" stroke={INK} strokeWidth="5.5" />
           <rect x="7" y="6" width="30" height="20" rx="6" fill="#E3F2FD" />
           <rect x="48" y="0" width="44" height="32" rx="10" fill="#222222" stroke={INK} strokeWidth="5.5" />
@@ -564,7 +518,7 @@ export const CauPuppetRig: React.FC<RigProps> = ({
         )}
 
         {/* LIVE 6-VISEME SHARK MOUTH */}
-        {viseme === 'a' || expression === 'shock' ? (
+        {viseme === 'a' || (!speaking && expression === 'shock') ? (
           <g>
             <path d="M 164,174 Q 204,166 238,176 C 234,204 204,210 180,204 C 166,200 162,188 164,174 Z" fill="#6B1B24" stroke={INK} strokeWidth="5" />
             <ellipse cx="202" cy="198" rx="16" ry="7" fill="#E87A82" />
@@ -573,14 +527,14 @@ export const CauPuppetRig: React.FC<RigProps> = ({
           <ellipse cx="202" cy="184" rx="15" ry="14" fill="#6B1B24" stroke={INK} strokeWidth="5" />
         ) : viseme === 'ei' || viseme === 'small' ? (
           <path d="M 168,176 Q 204,172 234,178 C 230,190 202,192 174,188 Z" fill="#6B1B24" stroke={INK} strokeWidth="4.5" />
-        ) : expression === 'starry' || expression === 'happy' ? (
+        ) : !speaking && (expression === 'starry' || expression === 'happy') ? (
           <path d="M 164,176 Q 204,206 240,174 Q 204,184 164,176 Z" fill="#FFFFFF" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
         ) : (
           <path d="M 172,182 Q 204,190 232,178" fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" />
         )}
 
         {/* Head-attached Emotion FX */}
-        <HeadAttachedFx fx={emotionFx} frame={frame} cx={190} cy={52} />
+        <HeadAttachedFx fx={emotionFx} frame={(beatAge ?? frame / fps) * 30} cx={190} cy={52} />
       </g>
 
       {/* FRONT ARM (Right navy bomber sleeve) */}

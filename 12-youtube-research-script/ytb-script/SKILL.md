@@ -38,6 +38,7 @@ Ask one question at a time (with your recommended answer) until these are clear:
 - Plain words (~8th grade), one idea per sentence, an example instead of a definition.
 - One list of three per section, max. No neat moral line at the end of every section.
 - `---` between beats (the editor cuts there). Website links next to tool names.
+- **Music & Vibe Cues (Content → Edit):** At each major beat change, add a short `[VIBE NHẠC: <free-form mood/instrument vibe>]` note (and `[NGẮT NHẠC]` before a punchline) so the Edit suite (`npm run bgm:gen -- --from-episode ... --apply --free`) dynamically matches music to the script instead of looping one static mood.
 
 ## Finish
 1. Run `python tools/script_check.py <script.md>` (add `--short` for reels). It prints words, length at 150 wpm and when each part starts, and flags weak openers, AI phrases, 25+ word sentences, "and then" chains, number claims, a missing tease on long videos and a missing outro line (set yours in `brand/outro.txt`). Fix every FAIL; warnings are things to look at, not orders.

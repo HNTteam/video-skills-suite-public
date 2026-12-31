@@ -1029,6 +1029,14 @@ if __name__ == "__main__":
             if a.config: plan, binfo, ctx = make_plan(cfg, ls); print_plan(ls, plan, ctx, binfo)
         else:
             if not (a.config and a.script and a.out): p.error("run cần --config --script --out")
+            # Project narration needs the same plan check as pipe:align. Standalone voice work stays independent.
+            out_dir = os.path.dirname(os.path.abspath(a.out))
+            project = os.path.dirname(out_dir)
+            if os.path.basename(out_dir) == "03-audio-voice" and os.path.isfile(os.path.join(project, "pipeline.state.json")):
+                pipeline = os.path.abspath(os.path.join(HERE, "..", "..", "..", "scripts", "pipeline.mjs"))
+                result = subprocess.run(["node", pipeline, "check-plan", "--dir", project])
+                if result.returncode:
+                    sys.exit(result.returncode)
             run(a)
     except TagError as e:
         sys.exit(f"Lỗi kịch bản: {e}")

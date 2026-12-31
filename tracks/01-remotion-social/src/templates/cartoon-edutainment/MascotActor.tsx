@@ -1,21 +1,16 @@
 import React from 'react';
-import { Img, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { acting, drawingChanges, mixPair, reaction, swapSquash, samplePose, speechAccent } from '../mascotMotion';
+import { spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ActorBeat, CharacterKey, EmotionFx, MouthAngle, RigExpression, RigPose, VisemeName } from './types';
 import { CauPuppetRig, CungPuppetRig } from './CungCauRig';
 
 import { defaultPose, MouthLayer, poseAnchor } from './MouthLayer';
 
-export function getLipSyncSpritePath(
-  character: CharacterKey,
-  angle: MouthAngle,
-  viseme: VisemeName
-): string {
-  const prefix = character === 'cung' ? 'cung' : 'cau';
-  const angleSlug =
-    angle === 'front' ? 'front' : angle === 'profile' ? 'profile' : 'three_quarter';
-  const sheetSlug = `${prefix}_mouth_${angleSlug}_v3_1`;
-  return `mascots/hai-nhan-vat/sprites/${character}/lip_sync/${sheetSlug}/${sheetSlug}__${viseme}.png`;
-}
+import { getLipSyncSpritePath } from './lipPath';
+export { getLipSyncSpritePath } from './lipPath';
+import { BodyDrawing } from './BodyDrawing';
+import { bridgeAt } from './bridge.cjs';
+import { gestureAt, GestureArt } from './GestureArt';
 
 const EmotionOverlay: React.FC<{ fx: EmotionFx; frame: number }> = ({ fx, frame }) => {
   if (fx === 'none') return null;
@@ -81,7 +76,7 @@ const EmotionOverlay: React.FC<{ fx: EmotionFx; frame: number }> = ({ fx, frame 
   }
 
   if (fx === 'shock') {
-    const rot = (frame % 4) * 5 - 7;
+    const rot = reaction(frame / 30).shake * 7;
     return (
       <svg
         width="120"
@@ -193,19 +188,16 @@ export const MascotActor: React.FC<MascotActorProps> = ({
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  // Find active & previous micro-acting beat for smooth fluid interpolation (Bo va Gau feel!)
-  let activeBeat: ActorBeat | null = null;
-  let prevBeat: ActorBeat | null = null;
-  let beatFrame = 0;
-  if (beats && beats.length > 0) {
-    for (const b of beats) {
-      if (sec >= b.atSec) {
-        prevBeat = activeBeat;
-        activeBeat = b;
-        beatFrame = Math.round(b.atSec * fps);
-      }
-    }
-  }
+  const ordered = [...(beats ?? [])].sort((a, b) => a.atSec - b.atSec);
+  const activeBeat = ordered.filter(b => Math.round(b.atSec * fps) <= frame).pop();
+  const bridge = bridgeAt(ordered,frame,fps);
+  const age = sec - (activeBeat?.atSec ?? 0);
+  const accent = speaking ? speechAccent(visemeFrames, frame, fps) : 0;
+  // Hide each change of drawing at the lowest point of a quick crouch, then settle.
+  const swap = swapSquash(sec, drawingChanges(ordered, overrideSprite));
+  const timing = acting(sec, ordered.map(b => b.atSec));
+  const response = reaction(age);
+  const defaultRigPose: RigPose = bounce ? 'cheer' : speaking ? 'explain' : 'idle';
 
   const enter = spring({
     frame: frame - enterDelay,
@@ -213,32 +205,17 @@ export const MascotActor: React.FC<MascotActorProps> = ({
     config: { damping: 10, stiffness: 200, mass: 0.8 },
   });
 
-  // Fluid anticipation + overshoot squash-and-stretch whenever switching expression/pose
-  const dtBeat = frame - beatFrame;
-  const beatSpring = activeBeat
-    ? spring({
-        frame: dtBeat,
-        fps,
-        config: { damping: 8, stiffness: 230, mass: 0.6 },
-      })
-    : 1;
-  // Elastic vertical stretch & horizontal squash right on pose swap (decays smoothly)
-  const swapBounce = activeBeat && dtBeat < 14 ? Math.sin(dtBeat * 0.55) * Math.exp(-dtBeat * 0.22) * 0.08 : 0;
-  const targetScale = activeBeat?.scale || 1;
-  const prevScale = prevBeat?.scale || 1;
-  const beatScale = activeBeat ? prevScale + (targetScale - prevScale) * beatSpring : 1;
-
-  const targetTilt = activeBeat?.tilt || 0;
-  const prevTilt = prevBeat?.tilt || 0;
-  const beatTilt = activeBeat ? prevTilt + (targetTilt - prevTilt) * beatSpring : 0;
+  const [beatScale, beatTilt] = samplePose(sec, [1, 0], ordered.map(b => ({
+    at: b.atSec, value: [b.scale || 1, b.tilt ?? 0] as [number, number],
+  })), mixPair);
   const activeFx: EmotionFx = activeBeat?.emotionFx || emotionFx;
 
   const viseme = speaking ? visemeFrames?.[frame] ?? 'rest' : 'rest';
 
   let height = requestedHeight;
-  if (useRig && !activeBeat?.sprite && !overrideSprite) {
+  if (useRig && !bridge && !activeBeat?.gesture && !activeBeat?.sprite && !overrideSprite) {
     const rigExpression: RigExpression = activeBeat?.rigExpression || 'calm';
-    const rigPose: RigPose = activeBeat?.rigPose || (bounce ? 'cheer' : speaking ? 'explain' : 'idle');
+    const rigPose: RigPose = activeBeat?.rigPose || defaultRigPose;
     const RigComp = character === 'cung' ? CungPuppetRig : CauPuppetRig;
     return (
       <div
@@ -248,7 +225,7 @@ export const MascotActor: React.FC<MascotActorProps> = ({
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'center',
-          transform: `translateY(${(1 - enter) * 140}px) scale(${beatScale})`,
+          transform: `translateY(${(1 - enter) * 140}px) rotate(${beatTilt}deg) scale(${beatScale})`,
           transformOrigin: 'center bottom',
         }}
       >
@@ -257,6 +234,10 @@ export const MascotActor: React.FC<MascotActorProps> = ({
           viseme={viseme}
           expression={rigExpression}
           pose={rigPose}
+          motionKeys={ordered.map(b => ({ at: b.atSec, value: b.rigPose || defaultRigPose }))}
+          initialPose={defaultRigPose}
+          beatAge={age}
+          speech={accent}
           emotionFx={activeFx}
           height={height}
           flipX={flipX}
@@ -265,26 +246,35 @@ export const MascotActor: React.FC<MascotActorProps> = ({
     );
   }
 
-  const requested = activeBeat?.sprite || overrideSprite;
+  const source = activeBeat?.sprite || overrideSprite;
+  const clip = bridge ? undefined : gestureAt(character,source,activeBeat,age);
+  if (clip?.id === 21 && viseme !== 'rest') throw Error('Đặt động tác khuỵu gối vào khoảng nghỉ.');
+  const requested = bridge || clip?.file || source;
+  if (requested?.startsWith('pose:')) throw Error('Chạy pipeline để nạp hình đã kiểm tra '+requested);
+  if (viseme !== 'rest' && (requested?.startsWith('track11/poses/') || (bridge && !poseAnchor(character,bridge)))) {
+    throw Error('Dáng trung gian chưa có neo miệng. Đặt vào khoảng nghỉ hoặc chọn dáng có neo.');
+  }
   const talking = speaking && Boolean(visemeFrames?.length);
   // Only a desk can hide the lower edge of the bust sheet.
   const bust = desk && !requested;
   const spritePath = bust ? getLipSyncSpritePath(character, angle, viseme)
-    : requested && (!talking || poseAnchor(character, requested)) ? requested : defaultPose(character);
+    : requested && (!talking || poseAnchor(character, requested) || (viseme === 'rest' && (bridge || clip || requested.startsWith('track11/poses/')))) ? requested : defaultPose(character);
   const art = poseAnchor(character, spritePath);
   if (maxWidth && art) height = Math.min(height, maxWidth * art[1] / art[0]);
-  const anchor = talking && !bust ? art : undefined;
+  if (maxWidth && clip) height = Math.min(height, maxWidth * clip.h / clip.w);
+  const anchor = talking && !bust && !clip ? art : undefined;
 
-  // Fluid organic motion: breathing + speaking sway + elastic pose swap bounce
-  const baseSquashY = speaking
-    ? 1 + Math.sin(frame * 0.65) * 0.03 + swapBounce
-    : 1 + Math.sin(frame * 0.14) * 0.015 + swapBounce;
-  const stretchX = 1 / Math.sqrt(Math.max(0.85, baseSquashY));
+  // Keep the entire sprite and its registered mouth on the same transform.
+  const breath = Math.sin(sec * (character === 'cung' ? 2.55 : 3.12) + (character === 'cung' ? 0 : 1.45));
+  const baseSquashY = 1 + 0.007 * breath + 0.016 * accent + timing.squash
+    - (bounce ? 0.027 * response.landing : 0);
+  // Uniform scale keeps the mouth, cheek and head outline in register.
+  const bob = height * (1-baseSquashY) * .45;
   const speakBoost = speaking ? 1.05 : 0.96;
-  const organicSway = speaking ? Math.sin(frame * 0.3) * 2.8 : Math.sin(frame * 0.11) * 1.1;
-  const jumpY = bounce ? -Math.abs(Math.sin(frame * 0.26)) * 28 : Math.sin(frame * 0.14) * -4;
+  const organicSway = 0.55 * breath + 0.45 * timing.nod + (flipX ? -1 : 1) * accent * 1.2;
+  const jumpY = bounce ? -28 * response.lift : 0;
   const slideY = (1 - enter) * 160;
-  const trembleX = activeFx === 'shock' ? Math.sin(frame * 4.5) * 6 : 0;
+  const trembleX = activeFx === 'shock' ? response.shake * 5 : 0;
 
   return (
     <div
@@ -294,20 +284,13 @@ export const MascotActor: React.FC<MascotActorProps> = ({
         display: 'flex',
         alignItems: 'flex-end',
         justifyContent: 'center',
-        transform: `translate(${trembleX}px, ${slideY + jumpY}px) rotate(${beatTilt + organicSway}deg) scaleX(${(flipX ? -1 : 1) * stretchX * speakBoost * beatScale}) scaleY(${baseSquashY * speakBoost * beatScale})`,
+        transform: `translate(${trembleX}px, ${slideY + jumpY + bob}px) rotate(${beatTilt + organicSway}deg) scale(${(flipX ? -1 : 1) * speakBoost * beatScale * (1 + 0.045 * swap)}, ${speakBoost * beatScale * (1 - 0.075 * swap)})`,
         transformOrigin: 'center bottom',
         filter: 'drop-shadow(0px 14px 10px rgba(17,17,17,0.28))',
       }}
     >
-      <EmotionOverlay fx={activeFx} frame={frame} />
-      <Img
-        src={staticFile(spritePath)}
-        style={{
-          height: '100%',
-          width: 'auto',
-          objectFit: 'contain',
-        }}
-      />
+      <EmotionOverlay fx={activeFx} frame={age * 30} />
+      {clip ? <GestureArt clip={clip} height={height} shape={viseme}/> : <BodyDrawing src={spritePath} height={height} maxWidth={art || bust ? undefined : maxWidth}/>}
       {anchor && <MouthLayer character={character} anchor={anchor} height={height}
         src={getLipSyncSpritePath(character, 'front', viseme)} viseme={viseme} />}
     </div>

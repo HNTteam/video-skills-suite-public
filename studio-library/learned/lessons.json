@@ -312,6 +312,196 @@
         }
       ],
       "paramChanges": []
+    },
+    {
+      "id": "74f29a39f5",
+      "skill": "editorial-mascot-reel",
+      "category": "mascot",
+      "text": "Miệng nhân vật phải khớp góc mặt và lời trong cả tập, cho mọi nhân vật",
+      "norm": "mieng nhan vat phai khop goc mat va loi trong ca tap cho moi nhan vat",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v2",
+          "note": "Miệng nhân vật phải khớp góc mặt và lời trong cả tập, cho mọi nhân vật"
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "b09bfcaa88",
+      "skill": "cartoon-edutainment",
+      "category": "general",
+      "text": "Miệng phải đúng góc mặt của từng dáng và nằm liền trong hình đầu. Dáng nào không có miệng khớp thì đổi dáng.",
+      "norm": "mieng phai dung goc mat cua tung dang va nam lien trong hinh dau dang nao khong co mieng khop thi doi dang",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v3",
+          "note": "Miệng phải đúng góc mặt của từng dáng và nằm liền trong hình đầu. Dáng nào không có miệng khớp thì đổi dáng."
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "917206e075",
+      "skill": "cartoon-edutainment",
+      "category": "caption",
+      "text": "Miệng và chữ vàng phụ đề cùng chạy theo tiếng nói thật và âm tiếng Việt, khép ở quãng nghỉ.",
+      "norm": "mieng va chu vang phu de cung chay theo tieng noi that va am tieng viet khep o quang nghi",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v3",
+          "note": "Miệng và chữ vàng phụ đề cùng chạy theo tiếng nói thật và âm tiếng Việt, khép ở quãng nghỉ."
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "38b4e1a945",
+      "skill": "cartoon-edutainment",
+      "category": "general",
+      "text": "Trước khi gửi demo, soi cận mặt mọi dáng có nói và một dải khung liền nhau, không chỉ dựa vào số đo.",
+      "norm": "truoc khi gui demo soi can mat moi dang co noi va mot dai khung lien nhau khong chi dua vao so do",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v3",
+          "note": "Trước khi gửi demo, soi cận mặt mọi dáng có nói và một dải khung liền nhau, không chỉ dựa vào số đo."
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "6a5351c3a5",
+      "skill": "cartoon-edutainment",
+      "category": "motion+mascot",
+      "text": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng.",
+      "norm": "giu cac mau mascot hien co va thiet ke nhan vat goc chi tich hop ky thuat chuyen dong va dien xuat phu hop bo huong dung rigby rieng",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": null,
+          "version": null,
+          "note": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng."
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "a7319a1bf5",
+      "skill": "editorial-mascot-reel",
+      "category": "motion+mascot",
+      "text": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng.",
+      "norm": "giu cac mau mascot hien co va thiet ke nhan vat goc chi tich hop ky thuat chuyen dong va dien xuat phu hop bo huong dung rigby rieng",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": null,
+          "version": null,
+          "note": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng."
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "a704b2522a",
+      "skill": "three-r3f-scene",
+      "category": "caption",
+      "text": "TVC sản phẩm: cảnh 3D ánh sáng ấm có bóng đổ, chữ Cormorant lớn bên trái, phụ đề nhỏ một dòng ở dưới, ghi 'Hình minh họa', thẻ kết có hộp sản phẩm với tên và địa chỉ công ty",
+      "norm": "tvc san pham canh 3d anh sang am co bong do chu cormorant lon ben trai phu de nho mot dong o duoi ghi hinh minh hoa the ket co hop san pham voi ten va dia chi cong ty",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v2",
+          "note": "TVC sản phẩm: cảnh 3D ánh sáng ấm có bóng đổ, chữ Cormorant lớn bên trái, phụ đề nhỏ một dòng ở dưới, ghi 'Hình minh họa', thẻ kết có hộp sản phẩm với tên và địa chỉ công ty"
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "784e3c058e",
+      "skill": "auto-sound-design",
+      "category": "sfx+bgm",
+      "text": "TVC sản phẩm: nhạc tự soạn, tiếng động khớp từng từ khóa; giảm tiếng động khi đang có lời, nhạc dâng lên ở thẻ kết",
+      "norm": "tvc san pham nhac tu soan tieng dong khop tung tu khoa giam tieng dong khi dang co loi nhac dang len o the ket",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v2",
+          "note": "TVC sản phẩm: nhạc tự soạn, tiếng động khớp từng từ khóa; giảm tiếng động khi đang có lời, nhạc dâng lên ở thẻ kết"
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "405fc86a1a",
+      "skill": "vieneu-tts-voice",
+      "category": "motion",
+      "text": "Nghe lại tên thương hiệu ngay ở Cổng 2; chưa rõ dấu thì thu lại câu đó trước khi dựng hình",
+      "norm": "nghe lai ten thuong hieu ngay o cong 2 chua ro dau thi thu lai cau do truoc khi dung hinh",
+      "hits": 1,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "sources": [
+        {
+          "date": "2026-12-30",
+          "project": "du-an",
+          "version": "v2",
+          "note": "Nghe lại tên thương hiệu ngay ở Cổng 2; chưa rõ dấu thì thu lại câu đó trước khi dựng hình"
+        }
+      ],
+      "paramChanges": []
+    },
+    {
+      "id": "70db115951",
+      "skill": "cartoon-edutainment",
+      "category": "transition+motion",
+      "text": "Bổ sung dáng trung gian cho đoạn chuyển còn giật. Agent tra kho trước, tự tạo đúng hình còn thiếu theo mẫu gốc khi cần, kiểm tra miệng không biến dạng trước khi lưu dùng lại.",
+      "norm": "bo sung dang trung gian cho doan chuyen con giat agent tra kho truoc tu tao dung hinh con thieu theo mau goc khi can kiem tra mieng khong bien dang truoc khi luu dung lai",
+      "hits": 1,
+      "firstSeen": "2026-12-31",
+      "lastSeen": "2026-12-31",
+      "sources": [
+        {
+          "date": "2026-12-31",
+          "project": "du-an",
+          "version": null,
+          "note": "Bổ sung dáng trung gian cho đoạn chuyển còn giật. Agent tra kho trước, tự tạo đúng hình còn thiếu theo mẫu gốc khi cần, kiểm tra miệng không biến dạng trước khi lưu dùng lại."
+        }
+      ],
+      "paramChanges": []
     }
   ]
 }

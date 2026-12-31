@@ -22,6 +22,16 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 
 ---
 
+## Có gì mới — chưa phát hành (31/12/2026)
+
+- **Ba cổng duyệt có kiểm trong mã:** `pipe:approve --gate plan | voice | demo --version N`, luôn kèm `--note`. Đổi giọng hoặc bảng cảnh sau khi duyệt thì phải trình lại; QC demo chưa đạt thì không chốt được.
+- **Hoạt hình 2D (`cartoon-edutainment`):** nhân vật toàn thân, động tác theo nhịp (`cungBeats`, `cauBeats`), kho dáng trung gian `mascot:poses`, kiểm dữ liệu và xuất lưới ảnh `cartoon:qa`.
+- **Ít tốn token hơn:** `npm run -s pipe:next -- --project <du-an>` in đúng bước đang dở, luật, bài học của hướng và vài file cần đọc, thay cho việc nạp cả bộ tài liệu. `MASTER_PROMPT_VI.md` có bản ngắn để dán; `AGENTS.md` và hai skill điều phối được rút gọn, phần chi tiết nằm trong `references/`.
+- **Âm thanh và hiệu ứng:** `bgm:gen` tìm nhạc theo kịch bản; `sfx:find -- "<mô tả>" --pick` và `vfx:find -- "<mô tả>" --pick` dùng kho trước, thiếu mới tìm Freesound, Openverse, Pixabay, tự chọn một kết quả kèm giấy phép. Khóa API đặt trong `.env.local` và không bao giờ in ra màn hình.
+- **Chuyển động 2D:** đổi tranh có nhún nhẹ che chỗ giật, tay nhân vật ra từ cổ tay áo đúng thứ tự lớp, phụ đề khung dọc cách đáy 456 px, `vfxOverlays` nhận Lottie `.json` (chạy lại `npm install` trong `tracks/01-remotion-social` một lần).
+- **Kể chuyện 3D cel-shaded:** skill `cel-story-viet`, chạy dưới hướng `3d-cinematic`.
+- **Sửa khi rà soát:** nhạc theo cảnh chạy liền qua điểm cắt; `bgm:gen` chỉ gắn bài có thật và không làm mất Cổng 2 đã duyệt; `cartoon:qa` luôn kiểm bản mới nhất; lưới ảnh tự đủ ô theo độ dài video; SFX hoạt hình dùng tiếng thật và đều độ lớn; WebM nền trong ghép đúng; rung máy không hở mép đen; nhân vật không nhảy vào lại khi cắt cùng bối cảnh.
+
 ## Có gì mới ở bản 4.9.1 — cập nhật sạch
 
 - `package-lock.json` khớp `package.json`; cài mới dùng `npm ci`, cập nhật giữ nguyên file khoá của kho → sau khi cài hay cập nhật, `git status` sạch, `git pull` / `cap-nhat` không bị chặn. Bản xuất công khai dừng lại nếu file khoá lệch.

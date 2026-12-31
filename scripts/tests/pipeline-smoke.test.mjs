@@ -8,6 +8,21 @@ import {loadConfig} from '../lib/config.mjs';
 const cfg = loadConfig();
 const base = path.resolve(cfg.suiteRoot, cfg.workspacePaths.projects);
 
+function approve(id, gate, expected = 0, version) {
+  const r = spawnSync(process.execPath,['scripts/pipeline.mjs','approve','--project',id,'--gate',gate,
+    '--note','Duyệt trong dự án kiểm thử', ...(version ? ['--version',String(version)] : [])],
+    {cwd:cfg.suiteRoot, encoding:'utf8'});
+  assert.equal(r.status,expected,r.stdout + r.stderr);
+}
+function signInputs(dir) {
+  const folder = path.join(dir,'01-research-style');
+  fs.mkdirSync(folder,{recursive:true});
+  fs.writeFileSync(path.join(folder,'phieu-cong-1.md'),'Kế hoạch thử');
+  fs.writeFileSync(path.join(folder,'bang-canh.md'),'Cảnh thử');
+  approve(path.basename(dir),'plan');
+  approve(path.basename(dir),'voice');
+}
+
 // Exercise the real Node -> FFmpeg boundary, including non-ASCII paths and an embedded quote.
 test('fast-media | đường dẫn có dấu, QC và khóa master', {timeout: 180000}, (t) => {
   fs.mkdirSync(base, {recursive: true});
@@ -27,10 +42,14 @@ test('fast-media | đường dẫn có dấu, QC và khóa master', {timeout: 18
       {cwd:cfg.suiteRoot, encoding:'utf8', timeout:120000, env:{...process.env,PYTHONUTF8:'1'}});
     assert.equal(p.status, expected, p.stdout + p.stderr);
   }
+  run('assets,render', 2);
+  signInputs(dir);
+  approve(id,'demo',2,1);
   run('assets,render', 0);
   for (const f of ['02-assets/cards/title-card.png','04-build-render/rendered.mp4']) assert.ok(fs.statSync(path.join(dir,f)).size > 100);
   // A silent title card is a real negative fixture. Never report success on failed QC.
   run('demo', 3);
+  approve(id,'demo',2,1);
   assert.equal(JSON.parse(fs.readFileSync(state, 'utf8')).videoQc.v1,'CHƯA ĐẠT');
   for (const f of ['demo-v1.mp4','storyboard-v1.jpg','qc-v1/qc-video.json']) assert.ok(fs.statSync(path.join(dir,'05-client-demo',f)).size > 100);
   // A voice longer than the default three-second card must not be cut off.
@@ -38,6 +57,8 @@ test('fast-media | đường dẫn có dấu, QC và khóa master', {timeout: 18
   fs.mkdirSync(audio, {recursive:true});
   const tone = spawnSync('ffmpeg',['-v','error','-f','lavfi','-i','sine=frequency=440:duration=3.7',path.join(audio,'giọng thử.wav')]);
   assert.equal(tone.status, 0);
+  run('render,demo', 2);
+  approve(id,'voice');
   run('render,demo', 0);
   const info = spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,pix_fmt:format=duration','-of','json',path.join(dir,'05-client-demo','demo-v2.mp4')],{encoding:'utf8'});
   const media = JSON.parse(info.stdout);
@@ -45,11 +66,15 @@ test('fast-media | đường dẫn có dấu, QC và khóa master', {timeout: 18
   assert.ok(media.streams.some(s => s.pix_fmt === 'yuv420p'));
   assert.ok(Math.abs(Number(media.format.duration) - 3.7) < .1);
   run('master', 2);
+  approve(id,'demo',2,1);
+  approve(id,'demo',0,2);
+  fs.appendFileSync(path.join(dir,'05-client-demo/demo-v2.mp4'),'changed');
+  run('master', 2);
   assert.ok(!fs.existsSync(path.join(dir,'06-master-qa/master.mp4')));
 });
 
 
-test('Nhận render | phân biệt chờ tệp, tệp lỗi và MP4 có tiếng', {timeout: 60000}, (t) => {
+test('Nhận render | phân biệt chờ tệp, tệp lỗi và MP4 có tiếng', {timeout: 180000}, (t) => {
   fs.mkdirSync(base, {recursive:true});
   const dir = fs.mkdtempSync(path.join(base, 'test nhận video '));
   const id = path.basename(dir);
@@ -69,6 +94,7 @@ test('Nhận render | phân biệt chờ tệp, tệp lỗi và MP4 có tiếng'
     assert.equal(saved.stages.render.status, status);
     return saved;
   }
+  signInputs(dir);
   run(2,'PENDING');
   fs.writeFileSync(file, 'mp4?');
   run(1,'FAILED','--input-render',file);

@@ -1,10 +1,11 @@
+import { acting, reaction, samplePose } from '../mascotMotion';
 import React, { useMemo } from 'react';
 import { Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { EDITORIAL_THEME, EditorialReelConfig, MascotPose } from './theme';
 
 /**
  * Mascot chibi có khớp xương (vai, khuỷu), mắt chớp, lông mày, miệng nhép theo từng từ.
- * - Đổi pose = nội suy spring toàn bộ góc khớp (không nhảy cóc), có nhún squash & stretch.
+ * - Đổi pose = nội suy các góc khớp theo thời gian (không nhảy cóc), có nhún squash & stretch.
  * - Thở + đung đưa nhẹ khi đứng yên; gật đầu nhẹ khi đang nói.
  * - Đạo cụ (laptop, kính lúp, bóng đèn, bảng, dấu ?, dấu !) vẽ bằng SVG, KHÔNG dùng emoji.
  * - Mascot nằm ngoài các Sequence cảnh nên xuyên suốt video, chỉ đổi pose chứ không pop lại mỗi cảnh.
@@ -98,19 +99,19 @@ const limb = (sx: number, sy: number, shoulderDeg: number, elbowDeg: number, sid
   return { ex, ey, hx, hy, handAngle: side * (shoulderDeg + elbowDeg) };
 };
 
-type TimelineEntry = { frame: number; pose: MascotPose; signText?: string };
+type TimelineEntry = { frame: number; image?: string; pose: MascotPose; signText?: string };
 
 export const buildPoseTimeline = (config: EditorialReelConfig, fps: number): TimelineEntry[] => {
   const out: TimelineEntry[] = [];
   let cursor = 0;
   for (const scene of config.scenes) {
-    out.push({ frame: cursor, pose: scene.mascotPose, signText: scene.mascotSignText });
+    out.push({ frame: cursor, pose: scene.mascotPose, image: scene.mascotImageSrc, signText: scene.mascotSignText });
     for (const b of scene.mascotBeats ?? []) {
-      out.push({ frame: cursor + Math.round(b.atSec * fps), pose: b.pose, signText: scene.mascotSignText });
+      out.push({ frame: cursor + Math.round(b.atSec * fps), pose: b.pose, image: scene.mascotImageSrc, signText: scene.mascotSignText });
     }
     cursor += Math.round(scene.durationSec * fps);
   }
-  out.push({ frame: cursor, pose: 'celebrate' });
+  out.push({ frame: cursor, pose: 'celebrate', image: config.scenes[config.scenes.length - 1]?.mascotImageSrc });
   return out.sort((a, b) => a.frame - b.frame);
 };
 
@@ -160,6 +161,9 @@ export const Mascot: React.FC<{ config: EditorialReelConfig; totalFrames: number
   const accent = config.mascotColors?.accent ?? T.colors.accent;
 
   const timeline = useMemo(() => buildPoseTimeline(config, fps), [config, fps]);
+  const keys = useMemo(() => timeline.map(e => ({
+    at: e.frame / fps, value: resolvePose(e.pose),
+  })), [timeline, fps]);
   const words = useMemo(() => buildWordTimeline(config, fps), [config, fps]);
 
   // ---- Pose hiện tại & pose trước đó (để nội suy) ----
@@ -171,39 +175,40 @@ export const Mascot: React.FC<{ config: EditorialReelConfig; totalFrames: number
   const t = idx === 0 ? 1 : spring({ frame: sinceChange, fps, config: { damping: 13, stiffness: 150, mass: 0.9 } });
   const fromPose = resolvePose(prev.pose);
   const toPose = resolvePose(cur.pose);
-  const P = blend(fromPose, toPose, t);
-  const propIn = idx === 0 ? 1 : interpolate(t, [0.35, 1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const time = frame / fps;
+  const body = samplePose(time, keys[0].value, keys, blend);
+  const delayed = samplePose(time - 0.045, keys[0].value, keys, blend);
+  const P = { ...body, lElbow: delayed.lElbow, rElbow: delayed.rElbow, headTilt: delayed.headTilt };
+  const propIn = idx === 0 || (fromPose.prop === toPose.prop && prev.signText === cur.signText) ? 1 : interpolate(t, [0.35, 1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const propOut = 1 - interpolate(t, [0, 0.4], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
-  // ---- Squash & stretch khi đổi pose ----
-  const k = Math.min(1, sinceChange / 9);
-  const squash = idx === 0 ? 0 : Math.sin(k * Math.PI) * (sinceChange < 4 ? -0.05 : 0.04);
-
-  // ---- Thở, đung đưa, nhún ----
-  const breathe = Math.sin(frame / 17) * 0.012;
-  const sway = Math.sin(frame / 41) * 1.3;
-  const hopY = -P.hop * Math.max(0, Math.sin(Math.min(1, sinceChange / 12) * Math.PI));
+  // Nhún trước khi đổi dáng. Đạo cụ đi cùng bàn tay ở cuối chuyển động.
+  const motion = acting(time, keys.slice(1).map(k => k.at));
+  const jump = reaction(sinceChange / fps);
+  const squash = motion.squash - jump.landing * P.hop * 0.001;
+  const breathe = Math.sin(time * 2.1) * 0.009;
+  const sway = Math.sin(time * 0.85) * 1.15;
+  const hopY = -P.hop * jump.lift;
 
   // ---- Nhép miệng theo từng từ (tiếng Việt: 1 chữ ≈ 1 âm tiết = 1 lần mở-đóng) ----
   let mouthOpen = 0;
-  let talking = false;
+  let speechNod = 0;
   for (const w of words) {
     if (frame >= w.start && frame < w.end) {
       const p = (frame - w.start) / Math.max(1, w.end - w.start);
       mouthOpen = Math.sin(p * Math.PI) * 0.85 + 0.1;
-      talking = true;
+      speechNod = Math.sin(p * Math.PI) * 1.6;
       break;
     }
   }
-  const mouth = Math.max(P.mouthBase, mouthOpen);
-  const nod = talking ? Math.sin(frame / 3.2) * 1.6 : 0;
+  // Giữ nét ngạc nhiên ở mắt khi nhân vật đang phát âm.
+  const mouth = mouthOpen > 0 ? mouthOpen : P.mouthBase * Math.max(0, 1 - sinceChange / (0.42 * fps));
+  const nod = speechNod + motion.nod;
 
   // ---- Chớp mắt tự nhiên (chu kỳ lệch nhau 2.6–4.1s) ----
-  const blinkCycle = Math.round(fps * 3.3);
-  const bf = (frame + 17) % blinkCycle;
-  const jitter = Math.floor((frame + 17) / blinkCycle) % 3;
-  const blinkAt = blinkCycle - 6 - jitter * 9;
-  const blink = bf >= blinkAt && bf < blinkAt + 5 ? [0.45, 0.08, 0.05, 0.4, 0.85][bf - blinkAt] : 1;
+  const phase = time + 0.55;
+  const blinkTime = phase % 3.3 - (3.1 - (Math.floor(phase / 3.3) % 3) * 0.3);
+  const blink = 1 - 0.95 * reaction((blinkTime + 0.035) * 2).lift;
   const eyeRy = 24 * Math.max(0.08, P.eyeOpen * blink);
 
   // ---- Vào hình đầu video & ra hình ở outro ----
@@ -215,12 +220,15 @@ export const Mascot: React.FC<{ config: EditorialReelConfig; totalFrames: number
   const L = limb(SHOULDER_L.x, SHOULDER_L.y, P.lShoulder, P.lElbow, -1);
   const R = limb(SHOULDER_R.x, SHOULDER_R.y, P.rShoulder, P.rElbow, 1);
 
-  const arm = (s: { x: number; y: number }, j: ReturnType<typeof limb>) => (
-    <g>
-      <path d={`M ${s.x} ${s.y} L ${j.ex} ${j.ey} L ${j.hx} ${j.hy}`} stroke={line} strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d={`M ${s.x} ${s.y} L ${j.ex} ${j.ey} L ${j.hx} ${j.hy}`} stroke={fill} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </g>
-  );
+  const arm = (s: { x: number; y: number }, j: ReturnType<typeof limb>) => {
+    const d = `M ${s.x} ${s.y} L ${j.ex * 0.8 + s.x * 0.2} ${j.ey * 0.8 + s.y * 0.2} Q ${j.ex} ${j.ey} ${j.ex * 0.8 + j.hx * 0.2} ${j.ey * 0.8 + j.hy * 0.2} L ${j.hx} ${j.hy}`;
+    return (
+      <g>
+        <path d={d} stroke={line} strokeWidth={24} strokeLinecap="round" fill="none" />
+        <path d={d} stroke={fill} strokeWidth={11} strokeLinecap="round" fill="none" />
+      </g>
+    );
+  };
 
   const renderProp = (prop: Prop, alpha: number, signText?: string) => {
     if (prop === 'none' || alpha <= 0.01) return null;
@@ -323,10 +331,10 @@ export const Mascot: React.FC<{ config: EditorialReelConfig; totalFrames: number
   const browY = 142 - P.brow * 8;
 
   const headTransform = `rotate(${P.headTilt + nod * 0.5} 180 250)`;
-  const bodyTransform = `translate(0 ${hopY}) rotate(${P.bodyLean + sway} 180 410) scale(${1 - squash * 0.6} ${1 + breathe + squash}) `;
+  const bodyTransform = `translate(180 ${410 + hopY}) rotate(${P.bodyLean + sway}) scale(${1 - squash * 0.6} ${1 + breathe + squash}) translate(-180 -410)`;
 
-  const useImage = Boolean(config.scenes.find((s) => s.mascotImageSrc));
-  const imgSrc = config.scenes.find((_, i) => i === Math.min(config.scenes.length - 1, timeline.filter((e) => e.frame <= frame).length - 1))?.mascotImageSrc;
+  // Pose beats belong to the active scene, so they must not advance the image index.
+  const imgSrc = cur.image;
 
   return (
     <div
@@ -342,7 +350,7 @@ export const Mascot: React.FC<{ config: EditorialReelConfig; totalFrames: number
         transformOrigin: '50% 100%',
       }}
     >
-      {useImage && imgSrc ? (
+      {imgSrc ? (
         <Img
           src={imgSrc}
           style={{
@@ -354,8 +362,8 @@ export const Mascot: React.FC<{ config: EditorialReelConfig; totalFrames: number
         />
       ) : (
         <svg width={460} height={570} viewBox="0 -20 360 450" fill="none" style={{ overflow: 'visible' }}>
-          <ellipse cx={180} cy={422} rx={92 - P.hop} ry={11} fill="rgba(26,25,23,0.12)" />
-          <g transform={bodyTransform} style={{ transformOrigin: '180px 410px' }}>
+          <ellipse cx={180} cy={422} rx={92 + hopY} ry={11} fill="rgba(26,25,23,0.12)" />
+          <g transform={bodyTransform}>
             {renderProp(fromPose.prop !== toPose.prop ? fromPose.prop : 'none', propOut, prev.signText)}
             {/* Chân */}
             <path d="M 150 356 L 146 408 M 210 356 L 214 408" stroke={line} strokeWidth={22} strokeLinecap="round" />

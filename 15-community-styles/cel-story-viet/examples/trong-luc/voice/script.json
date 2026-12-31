@@ -1,0 +1,53 @@
+{
+ "lang": "vi",
+ "voice": "Hải Đăng",
+ "lead": 0.35,
+ "tail": 2.6,
+ "lines": [
+  {
+   "id": "mo",
+   "text": "Nếu trọng lực tắt đúng năm giây thì sao?",
+   "after": 0.7
+  },
+  {
+   "id": "g1",
+   "text": "Giây thứ nhất. Tô phở rời khỏi bàn.",
+   "after": 0.95
+  },
+  {
+   "id": "g2",
+   "text": "Giây thứ hai. Đến lượt bạn.",
+   "after": 1.0
+  },
+  {
+   "id": "g3",
+   "text": "Giây thứ ba. Cả con phố bay lên.",
+   "after": 1.2
+  },
+  {
+   "id": "g4",
+   "text": "Giây thứ tư. Riêng con chó thấy chuyện này rất bình thường.",
+   "after": 0.95
+  },
+  {
+   "id": "g5",
+   "text": "Giây thứ năm. Trọng lực bật lại!",
+   "after": 1.15
+  },
+  {
+   "id": "ro",
+   "text": "Bạn nằm bẹp. Xe máy nằm bẹp. Cả phố nằm bẹp.",
+   "after": 0.75
+  },
+  {
+   "id": "to",
+   "text": "May quá, tô phở còn nguyên. Trên đầu bạn.",
+   "after": 1.1
+  },
+  {
+   "id": "bill",
+   "text": "Và hoá đơn thì vẫn tính đủ.",
+   "after": 0.2
+  }
+ ]
+}

@@ -60,10 +60,10 @@
         "09-editing-craft-specs/scale-pop-swap",
         "07-audio-media-render/auto-sound-design",
         "07-audio-media-render/ffmpeg-render-export",
-        "remotion-motion-recipes",
+        "05-video-engines/remotion-motion-recipes",
         "11-viral-blueprints/reel-uu-dai-15s",
         "11-viral-blueprints/ve-lo-dat-flycam",
-        "motion-styles-20"
+        "15-community-styles/motion-styles-20"
       ]
     },
     "motion-canvas-tech": {
@@ -99,6 +99,7 @@
         "05-video-engines/remotion-render",
         "06-3d-graphics/three-r3f-scene",
         "06-3d-graphics/r3f-physics-postprocessing",
+        "15-community-styles/cel-story-viet",
         "07-audio-media-render/auto-sound-design",
         "07-audio-media-render/ffmpeg-render-export"
       ]
@@ -153,7 +154,7 @@
         "05-video-engines/remotion-best-practices",
         "07-audio-media-render/auto-sound-design",
         "07-audio-media-render/ffmpeg-render-export",
-        "motion-styles-20"
+        "15-community-styles/motion-styles-20"
       ]
     },
     "reference-remake": {
@@ -316,7 +317,6 @@
         "00-orchestrator/editor-studio",
         "11-viral-blueprints/cartoon-edutainment",
         "04-animation-vector-interactive/rhubarb-lipsync-2d",
-        "04-animation-vector-interactive/cutout-rig-2d",
         "08-video-analysis-reverse/reference-clone",
         "08-video-analysis-reverse/reanimate",
         "12-youtube-research-script/ytb-hook-machine",
@@ -350,6 +350,15 @@
       "sfx": "theo sự kiện hình (auto-sound-design)",
       "bgm": "nhạc nền duck dưới lời, master -14 LUFS",
       "keywords": "hoạt hình kể chuyện cung cầu bò gấu mascot đối thoại hai nhân vật nhép miệng lip-sync cartoon"
+    },
+    "cel-story-3d-viet": {
+      "track": "3d-cinematic",
+      "skill": "15-community-styles/cel-story-viet",
+      "engine": "Three.js OutlineEffect + Headless Chromium (cel-story.mjs)",
+      "motion": "3D cel-shaded low-poly, camera push/orbit/track/shake, word-timed callout",
+      "sfx": "sfx.py đồng bộ theo voice.json",
+      "bgm": "nhạc nền nhẹ, master -14 LUFS",
+      "keywords": "hoạt hình 3d cel-shaded kể chuyện lịch sử cuộc đời của life of pov three.js"
     },
     "ai-tips-talking-head": {
       "track": "talking-head-vi",

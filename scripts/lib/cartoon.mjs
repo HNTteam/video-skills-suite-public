@@ -1,5 +1,7 @@
+import {checkSpeech,resolvePoses} from './mascot-poses.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnCmd } from './run-cmd.mjs';
 import { buildLipSyncFromWords, buildLipSyncFromRhubarb, runRhubarbOnAudio } from '../lipsync-vi.mjs';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -79,7 +81,55 @@ export function resolveCartoon(input, { voiceFrames, words = [], speakers = [], 
   if (durationSec > Math.max(30,cursor)/fps + 1/fps) {
     throw Error('Giọng dài hơn tổng thời lượng cảnh. Tăng durationSec để tránh cắt mất lời cuối.');
   }
+  checkSpeech(props);
   return { props, compId: wide ? 'CartoonEdutainment16x9' : 'CartoonEdutainment9x16' };
+}
+
+const fxMapFile = path.resolve(import.meta.dirname, '../../studio-library/cartoon-fx-map.json');
+
+// Chọn tiếng thật có trong public và kiểm mọi file âm thanh, hiệu ứng trước khi dựng.
+export function prepareFx(props, pub, { mapFile = fxMapFile, probe = clipSeconds } = {}) {
+  const has = rel => typeof rel === 'string' && fs.existsSync(path.join(pub,rel));
+  if (props.autoSfx && fs.existsSync(mapFile)) {
+    props.sfxMap ??= Object.fromEntries(Object.entries(read(mapFile).events ?? {})
+      .filter(([,v]) => has(v.sfx)).map(([k,v]) => [k,{file:v.sfx, volume:v.volume, offsetFrames:v.offsetFrames ?? 0}]));
+  }
+  // Cắt giữa hai câu thoại cùng một chỗ: nhân vật đứng yên, không nhảy vào lại từ dưới sàn.
+  const place = s => s.kind === 'dialogue_two_shot' && [s.framing ?? 'full_body', s.bgImage ?? s.bgPreset ?? 'studio'].join('|');
+  props.scenes.forEach((s,i) => {
+    const before = props.scenes[i-1];
+    if (!s.actorEnter && before && place(s) && place(s) === place(before)) s.actorEnter = 'none';
+  });
+  for (const scene of props.scenes) {
+    for (const c of scene.sfxCues ?? []) {
+      if (!has(c.file) || !Number.isFinite(c.atSec) || c.atSec < 0 || c.atSec >= scene.durationSec) {
+        throw Error('SFX sai ở ' + scene.id + ': ' + c.file + ' tại ' + c.atSec + 's. Cần file có trong public/ và mốc nằm trong cảnh.');
+      }
+    }
+    for (const v of scene.vfxOverlays ?? []) {
+      if (!/\.(mp4|webm|json)$/i.test(v.src ?? '')) throw Error('Hiệu ứng ' + v.src + ' ở ' + scene.id + ' không dùng được. Cần MP4, WebM hoặc Lottie .json (file .lottie thì tải bản JSON).');
+      if (!has(v.src)) throw Error('Không tìm thấy hiệu ứng ' + v.src + ' ở ' + scene.id + '. Đặt file vào studio-library/vfx/overlays.');
+      if (/\.json$/i.test(v.src)) { checkLottie(path.join(pub,v.src), v.src); continue; }
+      v.clipSec ??= probe(path.join(pub,v.src)) || undefined;
+    }
+  }
+  if (props.filmGrain && !has('vfx/overlays/paper-grain.mp4')) {
+    console.warn('[cartoon] Thiếu paper-grain.mp4 nên tắt vân giấy. Chạy: npm run setup:audio-vfx');
+    props.filmGrain = false;
+  }
+  return props;
+}
+function checkLottie(file, name) {
+  let d;
+  try { d = read(file); } catch { /* báo ở dưới */ }
+  if (!Array.isArray(d?.layers) || !(d.fr > 0)) throw Error('File Lottie ' + name + ' không đọc được.');
+  if (d.assets?.some(a => a.p && !a.e && !String(a.p).startsWith('data:'))) {
+    throw Error('Lottie ' + name + ' cần ảnh rời đi kèm. Tải bản đã nhúng ảnh.');
+  }
+}
+function clipSeconds(file) {
+  const r = spawnCmd('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',file],{encoding:'utf8'});
+  return Number.parseFloat(r.stdout) || 0;
 }
 
 export function prepareCartoon(project, engine, voice, music) {
@@ -132,6 +182,9 @@ export function prepareCartoon(project, engine, voice, music) {
   const turns = fs.existsSync(speakerFile) ? read(speakerFile) : [];
   const speakers = Array.isArray(turns) ? turns.filter(s => ['cung','cau'].includes(s.who ?? s.speaker)) : [];
   const resolved = resolveCartoon(input, {words,speakers,voiceFrames,durationSec:voiceFrames?.length / fps || 0});
+  resolvePoses(resolved.props,project,{pub});
+  prepareFx(resolved.props,pub);
+  delete resolved.props.poseNeeds;
   const file = path.join(build,'cartoon-render.json');
   fs.writeFileSync(file,JSON.stringify(resolved.props,null,2)+'\n');
   return { file, pub, compId:resolved.compId, hasVoice:Boolean(narration), audioEmbedded:Boolean(narration || input.bgmAudio) };

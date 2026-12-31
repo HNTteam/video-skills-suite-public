@@ -1,1 +1,1 @@
-Đọc [AGENTS.md](./AGENTS.md): cài/cập nhật theo [AGENT-SETUP.md](./AGENT-SETUP.md); làm việc theo [MASTER_PROMPT_VI.md](./MASTER_PROMPT_VI.md). Luôn trao đổi bằng Tiếng Việt.
+Cài hoặc cập nhật: theo [AGENT-SETUP.md](./AGENT-SETUP.md). Dựng video: chạy `npm run -s pipe:next -- --project <du-an>` rồi làm đúng bước lệnh in ra, chỉ đọc các file lệnh liệt kê. Luôn trao đổi bằng tiếng Việt, ngắn gọn.

@@ -8,7 +8,7 @@
  *   [3] 03-audio-voice    : Chuẩn bị Voiceover / BGM / Phụ đề (hoặc đánh dấu cần bù Voice TTS)
  *   [4] 04-build-render   : Render theo đúng Engine của Hướng Edit (Remotion / Editorial Mascot / 3D / Motion Canvas / FFmpeg)
  *   [5] 05-client-demo    : CỔNG DUYỆT KHÁCH — Xuất bản Demo nhẹ (watermark DEMO vN + timecode) + Storyboard 3x3 + feedback-vN.md
- *   [6] 06-master-qa      : Chỉ mở khóa khi đã APPROVED (--force cho test nội bộ) -> FFmpeg loudnorm -14 LUFS + yuv420p + cổng QC ffprobe
+ *   [6] 06-master-qa      : Chỉ mở khóa khi đã APPROVED đúng phiên bản -> FFmpeg loudnorm -14 LUFS + yuv420p + cổng QC ffprobe
  *   [7] 07-delivery       : Bàn giao file hoàn chỉnh đã qua QC vào thư mục Nghiệm thu / Delivery
  *
  * Lệnh điều khiển:
@@ -21,12 +21,20 @@
  *   npm run pipe:status  -- --project <du-an>
  *   npm run pipe:demo    -- --project <du-an>
  *   npm run pipe:revise  -- --project <du-an> --note "[00:12] ...; [01:05] ..." [--skill <ten>]   (ghi feedback + tự học + mở vòng vN+1)
- *   npm run pipe:approve -- --project <du-an> [--note "..."] [--learn-rule "..."] [--skill <ten>]
- *   npm run pipe:run     -- --project <du-an> [--stage all|intake|assets|audio|render|demo|master|deliver] [--force]
+ *   npm run pipe:approve -- --project <du-an> --gate demo --version N --note "..." [--learn-rule "..."] [--skill <ten>]
+ *   npm run pipe:run     -- --project <du-an> [--stage all|intake|assets|audio|render|demo|master|deliver]
  */
 import fs from 'node:fs';
+import * as review from './lib/review-gates.mjs';
+
+function guard(action) {
+  try { return action(); }
+  catch (e) { console.error('[Duyệt] ' + e.message); process.exit(2); }
+}
+
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { resolvePoses } from './lib/mascot-poses.mjs';
 import { prepareCartoon } from './lib/cartoon.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { pythonBin, readLocalConfig } from './lib/env.mjs';
@@ -73,7 +81,9 @@ function loadState(projectDir) {
   if (!fs.existsSync(p)) {
     throw new Error(`Không tìm thấy pipeline.state.json tại: ${projectDir}`);
   }
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
+  const state = JSON.parse(fs.readFileSync(p, 'utf8'));
+  if (review.refresh(projectDir,state) && command !== 'status' && command !== 'check-plan') saveState(projectDir,state);
+  return state;
 }
 
 function saveState(projectDir, state) {
@@ -264,6 +274,9 @@ function runIntakeScan(projectDir, state) {
 }
 
 function generateClientDemo(projectDir, state) {
+  guard(() => review.requireRender(projectDir,state));
+  review.resetDemo(state);
+  saveState(projectDir,state);
   let renderIn = path.join(projectDir, STAGE_DIRS.render, 'rendered.mp4');
   if (!fs.existsSync(renderIn)) {
     console.error(`Chưa có video render tại ${renderIn}. Hãy chạy công đoạn render trước.`);
@@ -281,18 +294,26 @@ function generateClientDemo(projectDir, state) {
   const meta = probeVideo(renderIn);
   const durationSec = Number(meta?.format?.duration || 3);
 
-  // Hear the project's mix in the demo even when the animation engine only renders frames.
-  if (!meta?.streams?.some(s => s.codec_type === 'audio')) {
+  // Freeze the same soundtrack for the demo, QC and master. Never introduce music after approval.
+  const hasAudio = meta?.streams?.some(s => s.codec_type === 'audio');
+  if (!state.audioEmbedded || !hasAudio) {
+    const audioDir = path.join(projectDir, STAGE_DIRS.audio);
     const voice = findVoice(projectDir);
-    const bgm = findFirstFile(path.join(projectDir, STAGE_DIRS.audio), ['bgm.mp3', 'bgm.wav', 'bgm.m4a']) ||
-      findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'sound'), ['.mp3', '.wav', '.m4a']);
-    if (voice || bgm) {
+    const bgm = findFirstFile(audioDir, ['bgm.mp3', 'bgm.wav', 'bgm.m4a']) ||
+      findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'sound'), ['.mp3', '.wav', '.m4a']) ||
+      ((voice || hasAudio) && findFirstFile(path.join(studioLibDir, 'bgm'), ['.mp3', '.wav']));
+    if (voice || bgm || hasAudio) {
       const preview = path.join(demoDir, 'mix-' + verTag + '.mp4');
-      const code = runCmd(process.execPath, [
-        path.join(suiteRoot, 'tracks/04-ffmpeg-media-pipeline/scripts/mix-and-export.mjs'),
-        '--video', renderIn, '--out', preview, '--lufs', '-14',
-        ...(voice ? ['--voice', voice] : []), ...(bgm ? ['--bgm', bgm, '--bgm-vol', '0.14'] : []),
-      ]);
+      const mixArgs = [path.join(suiteRoot,'tracks/04-ffmpeg-media-pipeline/scripts/mix-and-export.mjs'),
+        '--video',renderIn,'--out',preview,'--lufs','-14'];
+      if (voice) mixArgs.push('--voice', voice);
+      if (bgm) mixArgs.push('--bgm', bgm, '--bgm-vol', '0.14');
+      if (hasAudio && (state.track === 'talking-head-vi' || (!voice && !bgm))) mixArgs.push('--keep-audio');
+      const hasSfx = state.track === 'talking-head-vi' && findAddSfxReport(projectDir);
+      if (!hasSfx && !state.noAutoSfx) mixArgs.push('--auto-sfx-cuts', path.join(studioLibDir, 'sfx'));
+      const cues = path.join(audioDir, 'sfx-cues.json');
+      if (fs.existsSync(cues)) mixArgs.push('--sfx-cues', cues);
+      const code = runCmd(process.execPath,mixArgs);
       if (code) process.exit(code);
       renderIn = preview;
     }
@@ -341,7 +362,7 @@ function generateClientDemo(projectDir, state) {
   if (!fs.existsSync(fbOut)) {
     fs.writeFileSync(
       fbOut,
-      `# Nhật ký Duyệt Khách — Demo ${verTag} (${state.projectName})\n\n- **File Demo gửi khách:** \`demo-${verTag}.mp4\`\n- **Bảng ảnh Storyboard:** \`storyboard-${verTag}.jpg\`\n- **Trạng thái:** ĐANG CHỜ DUYỆT (AWAITING_APPROVAL)\n\n## Ghi chú chỉnh sửa của khách (theo timecode)\n- [00:00] ...\n\n## Lệnh khi khách yêu cầu SỬA (tự ghi bài học + mở vòng kế tiếp)\n\`\`\`bash\nnpm run pipe:revise -- --project ${state.projectName} --note "[00:12] ...; [01:05] ..."\n\`\`\`\n\n## Lệnh chốt duyệt sau khi khách OK\n\`\`\`bash\nnpm run pipe:approve -- --project ${state.projectName} --note "Khách đã duyệt ${verTag}" --learn-rule "<bài học rút ra cho lần sau>"\n\`\`\`\n`,
+      `# Nhật ký Duyệt Khách — Demo ${verTag} (${state.projectName})\n\n- **File Demo gửi khách:** \`demo-${verTag}.mp4\`\n- **Bảng ảnh Storyboard:** \`storyboard-${verTag}.jpg\`\n- **Trạng thái:** ĐANG CHỜ DUYỆT (AWAITING_APPROVAL)\n\n## Ghi chú chỉnh sửa của khách (theo timecode)\n- [00:00] ...\n\n## Lệnh khi khách yêu cầu SỬA (tự ghi bài học + mở vòng kế tiếp)\n\`\`\`bash\nnpm run pipe:revise -- --project ${state.projectName} --note "[00:12] ...; [01:05] ..."\n\`\`\`\n\n## Lệnh chốt duyệt sau khi khách OK\n\`\`\`bash\nnpm run pipe:approve -- --project ${state.projectName} --gate demo --version ${nextVer} --note "Khách đã duyệt ${verTag}" --learn-rule "<bài học rút ra cho lần sau>"\n\`\`\`\n`,
       'utf8',
     );
   }
@@ -391,8 +412,16 @@ function generateClientDemo(projectDir, state) {
   console.log(`Feedback   : ${fbOut}`);
   const prep = prepareEditorTimeline(projectDir, state);
   const qcCode = runVideoQc(projectDir, state, renderIn, verTag);
-  if (qcCode) process.exit(qcCode);
-  console.log(`\nKhách DUYỆT : npm run pipe:approve -- --project ${state.projectName} [--learn-rule "<bài học>"]`);
+  if (qcCode || hasFlag('--no-qc')) {
+    setStage(state,'demo',qcCode ? 'FAILED' : 'UNCHECKED','Chưa thể duyệt. Cần bản demo qua kiểm tra.');
+    saveState(projectDir,state);
+    if (qcCode) process.exit(qcCode);
+    console.warn('Bản xem thử chưa kiểm tra, không dùng để duyệt.');
+    return;
+  }
+  guard(() => review.recordDemo(projectDir,state,renderIn));
+  saveState(projectDir,state);
+  console.log(`\nKhách DUYỆT : npm run pipe:approve -- --project ${state.projectName} --gate demo --version ${nextVer} --note "<lời duyệt>" [--learn-rule "<bài học>"]`);
   console.log(`Khách SỬA   : npm run pipe:revise -- --project ${state.projectName} --note "[00:12] ...; [01:05] ..."   (tự học vào LESSONS.md + skill, rồi dựng v${nextVer + 1})`);
   if (prep.ok) console.log(`CHỈNH TAY   : npm run pipe:edit -- --project ${state.projectName}   (hoặc bấm đúp editor.cmd — dự án này nằm đầu danh sách) → chỉnh → bấm "Xuất hoàn thiện"`);
 }
@@ -400,16 +429,16 @@ function generateClientDemo(projectDir, state) {
 // ============================================================================
 // XƯỞNG DỰNG: sau mỗi demo tự chuẩn bị timeline để chỉnh tay (lỗi chỉ cảnh báo, không chặn demo)
 // ============================================================================
-// Kiểm tra hình + phụ đề + nghe lại (scripts/video-qc.py). Chỉ BÁO, không chặn demo; kết quả ở 05-client-demo/qc-<ver>/
+// Giữ demo để tra lỗi. Chỉ cho duyệt sau khi video-qc.py trả về báo cáo hợp lệ.
 function runVideoQc(projectDir, state, video, verTag) {
-  if (hasFlag('--no-qc')) return 0;
+  if (hasFlag('--no-qc') && !verTag.startsWith('edit-')) return 0;
   const out = path.join(projectDir, STAGE_DIRS.demo, `qc-${verTag}`);
   const suppliedClean = getArg('--clean');
   const clean = suppliedClean ? path.resolve(suppliedClean) : path.join(projectDir, 'editor', 'media', 'clean-picture.mp4');
   if (suppliedClean && !fs.existsSync(clean)) throw Error('Thiếu video chưa chèn phụ đề: ' + clean);
-  const script = path.join(projectDir, STAGE_DIRS.research, 'voice-script.txt');
+  const script = review.reference(projectDir) || path.join(projectDir, STAGE_DIRS.research, 'voice-script.txt');
   // hình sạch phải thuộc đúng lượt render này, không thì trừ khung sẽ ra số sai
-  const cleanOk = fs.existsSync(clean) && (suppliedClean || fs.statSync(clean).mtimeMs >= fs.statSync(video).mtimeMs);
+  const cleanOk = !verTag.startsWith('edit-') && fs.existsSync(clean) && (suppliedClean || fs.statSync(clean).mtimeMs >= fs.statSync(video).mtimeMs);
   console.log('\n[Kiểm tra video] Vùng an toàn, phụ đề đè hình, khung đen, khoảng lặng, nghe lại so với kịch bản...');
   const args = [path.join(suiteRoot, 'scripts', 'video-qc.py'), '--video', video, '--out', out];
   if (cleanOk) args.push('--clean', clean);
@@ -521,10 +550,12 @@ function runAlign(projectDir, state, forceAlign = false) {
   // Lời đọc gộp từ episode.json → dùng cho vieneu-tts-voice (1 giọng cố định) hoặc người thu âm
   try {
     const ep = JSON.parse(fs.readFileSync(episode, 'utf8'));
-    const lines = ((ep.config ?? ep).scenes || []).map((sc) => sc.voiceText).filter(Boolean);
-    if (lines.length) fs.writeFileSync(path.join(projectDir, STAGE_DIRS.research, 'voice-script.txt'), lines.join('\n') + '\n', 'utf8');
-  } catch {
-    console.error('[align] episode.json lỗi cú pháp JSON — sửa trước khi chạy tiếp.');
+    const lines = ((ep.config ?? ep).scenes || []).map(sc => sc.voiceText ||
+      (sc.captions || []).map(c => c.words.join(' ')).join(' ')).filter(Boolean);
+    const original = review.verifyLines(projectDir,lines);
+    if (!original && lines.length) fs.writeFileSync(path.join(projectDir, STAGE_DIRS.research, 'voice-script.txt'), lines.join('\n') + '\n', 'utf8');
+  } catch (e) {
+    console.error('[align] Không thể khớp lời: ' + e.message);
     process.exit(1);
   }
   const voiceSrc = findVoice(projectDir);
@@ -718,8 +749,68 @@ if (command === 'new') {
     fs.writeFileSync(path.join(projectDir, STAGE_DIRS.research, 'episode.json'), JSON.stringify(starter, null, 2) + '\n', 'utf8');
   }
 
+  if (trackId === 'cartoon-edutainment') {
+    const starter = {
+      title,
+      channelBadge: 'NA & MÍT',
+      fps: 30,
+      width: 1080,
+      height: 1920,
+      autoSfx: true,
+      bgmVolume: 0.07,
+      poseNeeds: {},
+      scenes: [
+        {
+          id: 'hook',
+          kind: 'dialogue_two_shot',
+          durationSec: 3.5,
+          bgPreset: 'studio',
+          bgBlur: 3.5,
+          framing: 'full_body',
+          cameraPan: 'zoom_in',
+          transitionOut: 'none',
+          speaker: 'cau',
+          captionStyle: 'karaoke',
+          caption: 'Giá tăng sốc như vậy mà anh vẫn bình tĩnh được sao?',
+          cungBeats: [{ atSec: 0, gesture: 'still' }, { atSec: 1.8, gesture: 'reach', gestureSec: 1.0 }],
+          cauBeats: [{ atSec: 0, gesture: 'ask', gestureSec: 1.4 }, { atSec: 1.8, gesture: 'point', gestureSec: 1.1 }],
+        },
+        {
+          id: 'explain',
+          kind: 'explainer_prop_board',
+          durationSec: 3.5,
+          bgPreset: 'market',
+          bgBlur: 3.5,
+          framing: 'full_body',
+          speaker: 'cung',
+          headline: 'NHÌN KỸ CUNG - CẦU 3 QUÝ',
+          captionStyle: 'karaoke',
+          caption: 'Cứ nhìn thẳng vào số liệu sản lượng 3 quý này là rõ ngay.',
+          cungBeats: [{ atSec: 0, gesture: 'reach', gestureSec: 1.2 }],
+          chartData: [
+            { label: 'QUÝ 1', value: 48, color: '#38BDF8' },
+            { label: 'QUÝ 2', value: 72, color: '#FACC15' },
+            { label: 'QUÝ 3', value: 96, color: '#F87171' },
+          ],
+        },
+        {
+          id: 'outro',
+          kind: 'cartoon_outro',
+          durationSec: 2.5,
+          bgPreset: 'warm',
+          framing: 'full_body',
+          speaker: 'cung',
+          ctaText: 'THEO DÕI CUNG & CẦU',
+          caption: 'Bấm theo dõi để đón tập tiếp theo nhé!',
+        },
+      ],
+    };
+    fs.writeFileSync(path.join(projectDir, STAGE_DIRS.research, 'episode.json'), JSON.stringify(starter, null, 2) + '\n', 'utf8');
+  }
+
   const state = {
-    schemaVersion: 2,
+    schemaVersion: 3,
+    gates: {},
     projectName: safeName,
     title,
     track: trackId,
@@ -775,6 +866,12 @@ if (command === 'intake') {
 // ============================================================================
 // COMMAND: align
 // ============================================================================
+if (command === 'check-plan') {
+  const dir = path.resolve(getArg('--dir') || '.');
+  guard(() => review.requireGate(loadState(dir),'plan'));
+  process.exit(0);
+}
+
 if (command === 'align') {
   const name = getArg('--project');
   if (!name) {
@@ -783,7 +880,9 @@ if (command === 'align') {
   }
   const projectDir = path.join(projectsBase, name);
   const state = loadState(projectDir);
+  guard(() => review.requireGate(state,'plan'));
   const out = runAlign(projectDir, state, hasFlag('--force'));
+  review.refresh(projectDir,state);
   if (out) setStage(state, 'audio', 'DONE', state.track === 'cartoon-edutainment' ? 'Đã đọc 03-audio-voice/words.json' : `sceneBounds khớp giọng -> 04-build-render/props.json${state.hasVoice ? '' : ' (ước lượng, chưa có voice)'}`);
   saveState(projectDir, state);
   process.exit(0);
@@ -848,7 +947,7 @@ if (command === 'revise') {
   ]);
   if (code !== 0) process.exit(code);
   const fresh = loadState(projectDir); // feedback-learn đã ghi feedbackLog / paramOverrides
-  fresh.approved = false;
+  review.resetDemo(fresh);
   setStage(fresh, 'demo', 'REVISION_REQUESTED', `Khách yêu cầu sửa ${ver} — đã tự học vào LESSONS.md; dựng lại rồi xuất v${(fresh.demoVersion || 1) + 1}`);
   if (fresh.stages.render) setStage(fresh, 'render', 'READY', 'Dựng lại theo feedback (đọc paramOverrides + bài học bắt buộc trước khi sửa module dữ liệu)');
   saveState(projectDir, fresh);
@@ -888,11 +987,19 @@ if (command === 'finalize-edited') {
   const state = loadState(projectDir);
   const rel = path.relative(projectDir, path.resolve(file)).replace(/\\/g, '/');
   if (rel.startsWith('..')) { console.error('File bản chỉnh phải nằm trong dự án'); process.exit(1); }
+  guard(() => {
+    review.requireDemo(projectDir,state,state.demoVersion);
+    const timeline = JSON.parse(fs.readFileSync(path.join(projectDir,'editor/timeline.json'),'utf8'));
+    if (timeline.revision !== revision || state.editorTimeline?.preparedForDemo !== state.demoVersion) {
+      throw Error('Bản chỉnh không khớp demo hiện tại. Mở lại đúng phiên bản.');
+    }
+  });
+  const qc = runVideoQc(projectDir,state,path.resolve(file),'edit-v' + state.demoVersion + '-r' + revision);
+  if (qc) process.exit(qc);
   state.editorTimeline = { ...(state.editorTimeline || {}), useEdited: true, file: rel, revision, finalizedAt: new Date().toISOString() };
-  state.approved = true;
-  state.approvedBy = 'editor';
+  review.approveDemo(projectDir,state,'editor','Xuất hoàn thiện rev ' + revision);
   setStage(state, 'demo', 'APPROVED', `Người dùng bấm "Xuất hoàn thiện" trong Xưởng Dựng (timeline rev ${revision})`);
-  for (const k of ['master', 'deliver']) if (state.stages[k]) setStage(state, k, 'READY', 'Đã mở khoá bằng "Xuất hoàn thiện"');
+  setStage(state, 'master', 'READY', 'Đã mở khoá bằng "Xuất hoàn thiện"');
   saveState(projectDir, state);
   const r = spawnSync(process.execPath, [process.argv[1], 'run', '--project', name, '--stage', 'master,deliver', '--no-sync'], { stdio: 'inherit', cwd: suiteRoot });
   process.exit(r.status ?? 0);
@@ -900,24 +1007,35 @@ if (command === 'finalize-edited') {
 
 if (command === 'approve') {
   const name = getArg('--project');
-  const note = getArg('--note', 'Khách đã duyệt bản Demo');
+  const note = getArg('--note','').trim();
+  const gate = getArg('--gate', 'demo');
+  if (!note || !['plan','voice','demo'].includes(gate)) {
+    console.error('Cần --gate plan|voice|demo và --note ghi đúng lời duyệt.');
+    process.exit(2);
+  }
   const learnRule = getArg('--learn-rule');
   if (!name) {
-    console.error('Cách dùng: npm run pipe:approve -- --project <ten-du-an> [--note "..."] [--learn-rule "..."]');
+    console.error('Cách dùng: npm run pipe:approve -- --project <ten-du-an> --gate demo --version N --note "..." [--learn-rule "..."]');
     process.exit(1);
   }
   const projectDir = path.join(projectsBase, name);
   const state = loadState(projectDir);
 
-  state.approved = true;
-  state.approvedBy = "chat";
+  if (gate !== 'demo') {
+    guard(() => review.approveInput(projectDir,state,gate,note,findVoice(projectDir)));
+    if (gate === 'plan') setStage(state,'research','PENDING','Chờ duyệt giọng và bảng cảnh.');
+    if (gate === 'voice') setStage(state,'research','DONE','Đã duyệt kế hoạch, giọng và bảng cảnh.');
+    saveState(projectDir,state);
+    console.log('Đã ghi nhận duyệt ' + (gate === 'plan' ? 'kế hoạch' : 'giọng và bảng cảnh'));
+    process.exit(0);
+  }
+  guard(() => review.requireDemo(projectDir,state,getArg('--version')));
+  review.approveDemo(projectDir,state,'chat',note);
   setStage(state, 'demo', 'APPROVED', `Đã chốt Demo v${state.demoVersion || 1}: ${note}`);
   if (state.stages.master?.status === 'LOCKED') {
     setStage(state, 'master', 'READY', 'Đã mở khóa — sẵn sàng chạy Master & QC Gate');
   }
-  if (state.stages.deliver?.status === 'LOCKED') {
-    setStage(state, 'deliver', 'READY', 'Đã mở khóa — sẵn sàng bàn giao sau Master');
-  }
+
   saveState(projectDir, state);
 
   if (learnRule) {
@@ -962,7 +1080,12 @@ if (command === 'status') {
   console.log(`Tiêu đề    : ${state.title}`);
   console.log(`Chế độ     : ${state.editorMode || 'chưa kiểm kê (chạy pipe:intake)'}`);
   console.log(`Phong cách : ${state.styleId || '(chưa gắn)'}`);
+  console.log('Kế hoạch   : ' + (state.gates.plan ? 'ĐÃ DUYỆT' : 'CHƯA DUYỆT'));
+  console.log('Giọng/cảnh : ' + (state.gates.voice ? 'ĐÃ DUYỆT' : 'CHƯA DUYỆT'));
   console.log(`Duyệt Demo : ${state.approved ? `APPROVED${state.approvedBy === 'editor' ? ' qua nút "Xuất hoàn thiện" trong Xưởng Dựng' : ' (Đã mở khóa Master)'}` : `CHƯA DUYỆT (Demo v${state.demoVersion || 0})`}`);
+  if (state.demoVersion && !state.renderKey && !state.gates.voice) {
+    console.log('Thiếu bản ghi duyệt đầu vào. Xem hướng dẫn Dự án cũ ở Mục C trong MASTER_PROMPT_VI.md.');
+  }
   const et = state.editorTimeline;
   console.log(`Xưởng Dựng : ${!et ? 'chưa chuẩn bị (npm run pipe:edit)' : et.useEdited ? `master dùng bản chỉnh tay rev ${et.revision} (${et.file})` : `timeline sẵn sàng cho demo v${et.preparedForDemo ?? '?'} — mở: npm run pipe:edit -- --project ${name}`}\n`);
 
@@ -982,16 +1105,15 @@ if (command === 'run') {
   maybeAutoUpdateSkills();
   const name = getArg('--project');
   const stageArg = (getArg('--stage', 'all') || 'all').toLowerCase();
-  const force = hasFlag('--force');
   if (!name) {
-    console.error('Cách dùng: npm run pipe:run -- --project <ten-du-an> [--stage all|intake|assets|audio|render|demo|master|deliver] [--force]');
+    console.error('Cách dùng: npm run pipe:run -- --project <ten-du-an> [--stage all|intake|assets|audio|render|demo|master|deliver]');
     process.exit(1);
   }
 
   const projectDir = path.join(projectsBase, name);
   const state = loadState(projectDir);
   const requested = stageArg === 'all'
-    ? (state.approved ? ['intake', 'assets', 'audio', 'render', 'master', 'deliver'] : ['intake', 'assets', 'audio', 'render', 'demo'])
+    ? (state.approved ? ['master', 'deliver'] : ['intake', 'assets', 'audio', 'render', 'demo'])
     : stageArg.split(',').map((s) => s.trim()).filter(Boolean);
 
   console.log(`=== CHẠY DÂY CHUYỀN: ${state.projectName} | Các chặng: ${requested.join(' -> ')} ===`);
@@ -1001,8 +1123,20 @@ if (command === 'run') {
   }
   console.log('');
 
+  guard(() => {
+    if (requested.some(k => ['assets','audio','render','demo'].includes(k))) review.requireGate(state,'plan');
+    if (requested.some(k => ['assets','render','demo'].includes(k))) review.requireGate(state,'voice');
+    if (requested.some(k => ['master','deliver'].includes(k))) {
+      if (requested.some(k => !['master','deliver'].includes(k))) throw Error('Xuất master riêng sau khi duyệt đúng demo.');
+      review.requireGate(state,'demo');
+    }
+  });
   if (requested.includes('intake')) {
     runIntakeScan(projectDir, state);
+    if (review.refresh(projectDir,state)) {
+      saveState(projectDir,state);
+      if (requested.length > 1) guard(() => review.requireGate(state,'plan'));
+    }
   }
 
   if (requested.includes('assets')) {
@@ -1025,6 +1159,16 @@ if (command === 'run') {
       '--out', cardOut,
     ]);
     if (cardCode !== 0) process.exit(cardCode);
+    if (state.track === 'cartoon-edutainment' && !hasFlag('--input-render')) {
+      const src = ['04-build-render/props.json','01-research-style/episode.json']
+        .map(file => path.join(projectDir,file)).find(file => fs.existsSync(file));
+      if (src) {
+        const episode = JSON.parse(fs.readFileSync(src,'utf8').replace(/^\uFEFF/,''));
+        const tasks = resolvePoses(episode.config ?? episode,projectDir);
+        if (tasks.length) throw Error('Agent tạo ' + tasks.map(t=>t.id).join(', ') +
+          ' theo 02-assets/mascot-poses/requests.json, kiểm tra rồi chạy lại assets.');
+      }
+    }
     setStage(state, 'assets', 'DONE', `SVGO (${svgFiles.length} svg) + Satori card -> 02-assets/cards/title-card.png`);
     saveState(projectDir, state);
   }
@@ -1036,6 +1180,7 @@ if (command === 'run') {
       findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'voiceover'), ['.wav', '.mp3', '.m4a']) ||
       findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'voice'), ['.wav', '.mp3', '.m4a']);
     const aligned = runAlign(projectDir, state);
+    review.refresh(projectDir,state);
     if (aligned) {
       setStage(state, 'audio', 'DONE', state.track === 'cartoon-edutainment' ? 'Đã đọc 03-audio-voice/words.json' : `sceneBounds khớp giọng -> 04-build-render/props.json${state.hasVoice ? '' : ' (ước lượng, chưa có voice)'}`);
     } else if (voiceFound) {
@@ -1047,6 +1192,10 @@ if (command === 'run') {
   }
 
   if (requested.includes('render')) {
+    guard(() => review.requireGate(state,'voice'));
+    // A failed import leaves the previous render intact. Keep its fingerprint for a fresh demo.
+    review.resetDemo(state);
+    saveState(projectDir,state);
     console.log(`\n[Stage 4: render] Render theo hướng "${state.track}"...`);
     const renderOut = path.join(projectDir, STAGE_DIRS.render, 'rendered.mp4');
     const engineDir = path.join(projectDir, STAGE_DIRS.render, 'engine');
@@ -1058,7 +1207,7 @@ if (command === 'run') {
     const runEngineDir = remake || (cartoon && !hasEngineNm) ? path.join(suiteRoot, 'tracks/01-remotion-social')
       : hasEngineNm ? engineDir : path.join(suiteRoot, state.engineDir || '.');
 
-    if (state.track === 'fast-media') {
+    if (!hasFlag('--input-render') && state.track === 'fast-media') {
       const rawClip = findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'footage'), ['.mp4', '.mov', '.mkv']);
       const cardImg = path.join(projectDir, STAGE_DIRS.assets, 'cards', 'title-card.png');
       state.audioEmbedded = false;
@@ -1083,14 +1232,14 @@ if (command === 'run') {
       }
       state.hasVoice = Boolean(narration);
       setStage(state, 'render', 'DONE', 'Đã render clip gốc -> 04-build-render/rendered.mp4');
-    } else if (state.track === 'trading-chart') {
+    } else if (!hasFlag('--input-render') && state.track === 'trading-chart') {
       // trading:build = giải mốc từ + bộ kiểm tra (lỗi → dừng) → props.json + public/ riêng của dự án
       const tc = path.join(suiteRoot, 'scripts', 'trading-chart.mjs');
       const code = runCmd('node', [tc, 'render', '--project', projectDir, '--out', renderOut]);
       if (code !== 0) process.exit(code);
       state.audioEmbedded = true;
       setStage(state, 'render', 'DONE', 'Đã render Remotion (TradingChartReel) -> 04-build-render/rendered.mp4');
-    } else if (state.track === 'editorial-mascot' || state.track === 'remotion-social' || state.track === '3d-cinematic' || remake || cartoon) {
+    } else if (!hasFlag('--input-render') && (state.track === 'editorial-mascot' || state.track === 'remotion-social' || state.track === '3d-cinematic' || remake || cartoon)) {
       let episode;
       if (cartoon) {
         const sync = path.join(suiteRoot,'tracks/01-remotion-social/scripts/sync-public.mjs');
@@ -1108,7 +1257,7 @@ if (command === 'run') {
       if (compId === 'MainVideo' && fs.existsSync(mainProps)) renderArgs.push('--props=' + mainProps);
       if (state.track === 'editorial-mascot') {
         let propsPath = path.join(projectDir, STAGE_DIRS.render, 'props.json');
-        if (!fs.existsSync(propsPath)) propsPath = runAlign(projectDir, state) || propsPath;
+        if (review.reference(projectDir) || !fs.existsSync(propsPath)) propsPath = runAlign(projectDir, state) || propsPath;
         if (fs.existsSync(propsPath)) {
           const a = prepareEngineAudio(projectDir, runEngineDir, propsPath, state);
           console.log(`[render] Âm thanh tự động: voice=${a.voice} bgm=${a.bgm} sfx=${a.availableSfx} file`);
@@ -1187,6 +1336,9 @@ if (command === 'run') {
       state.audioEmbedded = info.streams.some(v => v.codec_type === 'audio');
       setStage(state, 'render', 'DONE', 'Đã nhận 04-build-render/rendered.mp4');
     }
+    delete state.renderKey;
+    review.refresh(projectDir,state);
+    guard(() => review.recordRender(projectDir,state));
     saveState(projectDir, state);
   }
 
@@ -1206,14 +1358,6 @@ if (command === 'run') {
   }
 
   if (requested.includes('master')) {
-    if (!state.approved && !force) {
-      console.error('\n[CỔNG DUYỆT DEMO ĐANG KHÓA] Khách chưa duyệt bản Demo!');
-      console.error(`  1. Xuất Demo gửi khách : npm run pipe:demo -- --project ${state.projectName}`);
-      console.error(`  2. Xác nhận khách duyệt: npm run pipe:approve -- --project ${state.projectName}`);
-      console.error('  (Hoặc thêm --force nếu chạy nội bộ bỏ qua duyệt khách)');
-      process.exit(2);
-    }
-
     console.log('\n[Stage 6: master-qa] Master âm thanh/hình ảnh + Cổng kiểm duyệt QC ffprobe...');
     const edited = state.editorTimeline?.useEdited && state.editorTimeline.file ? path.join(projectDir, state.editorTimeline.file) : null;
     const usingEdited = !!(edited && fs.existsSync(edited));
@@ -1221,22 +1365,12 @@ if (command === 'run') {
       console.error(`Thiếu bản đã chỉnh trong Xưởng Dựng: ${edited} — xuất hoàn thiện lại trong trình edit.`);
       process.exit(1);
     }
-    const renderIn = usingEdited ? edited : path.join(projectDir, STAGE_DIRS.render, 'rendered.mp4');
+    const renderIn = usingEdited ? edited : path.join(projectDir, state.reviewSource);
     if (!fs.existsSync(renderIn)) {
       console.error(`Thiếu file render: ${renderIn}`);
       process.exit(1);
     }
     if (usingEdited) console.log(`  Nguồn: BẢN ĐÃ CHỈNH trong Xưởng Dựng (timeline rev ${state.editorTimeline.revision}) — không dùng rendered.mp4 của demo.`);
-
-    const audioDir = path.join(projectDir, STAGE_DIRS.audio);
-    const voice =
-      findFirstFile(audioDir, ['voice.wav', 'voice.mp3', 'voice.m4a']) ||
-      findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'voiceover'), ['.wav', '.mp3', '.m4a']) ||
-      findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'voice'), ['.wav', '.mp3', '.m4a']);
-    const bgm =
-      findFirstFile(audioDir, ['bgm.mp3', 'bgm.wav', 'bgm.m4a']) ||
-      findFirstFile(path.join(projectDir, STAGE_DIRS.intake, 'sound'), ['.mp3', '.wav', '.m4a']) ||
-      findFirstFile(path.join(studioLibDir, 'bgm'), ['.mp3', '.wav']);
 
     const masterOut = path.join(projectDir, STAGE_DIRS.master, 'master.mp4');
     const mixArgs = [
@@ -1245,21 +1379,7 @@ if (command === 'run') {
       '--out', masterOut,
       '--lufs', '-14',
     ];
-    if (state.audioEmbedded || usingEdited) {
-      // Engine (hoặc Xưởng Dựng) đã trộn voice + BGM (duck) + SFX theo frame → master chỉ chuẩn hóa, không trộn trùng
-      mixArgs.push('--keep-audio');
-    } else {
-      if (voice) mixArgs.push('--voice', voice);
-      if (bgm) mixArgs.push('--bgm', bgm, '--bgm-vol', '0.14');
-      // talking-head: tiếng máy quay (đã cắt + SFX) nằm trong rendered.mp4 → luôn giữ, chỉ trộn THÊM nhạc nền/whoosh
-      if (state.track === 'talking-head-vi' || (!voice && !bgm)) mixArgs.push('--keep-audio');
-      const addSfxReport = state.track === 'talking-head-vi' ? findAddSfxReport(projectDir) : null;
-      if (addSfxReport) console.log(`  SFX đã có sẵn từ add-sfx (${path.relative(projectDir, addSfxReport)}) → không tự thêm whoosh ở điểm cắt (tránh 2 lần).`);
-      else if (!state.noAutoSfx) mixArgs.push('--auto-sfx-cuts', path.join(studioLibDir, 'sfx'));
-      const cues = path.join(projectDir, STAGE_DIRS.audio, 'sfx-cues.json');
-      if (fs.existsSync(cues)) mixArgs.push('--sfx-cues', cues);
-    }
-
+    mixArgs.push('--keep-audio');
     const mixCode = runCmd('node', mixArgs);
     if (mixCode !== 0) process.exit(mixCode);
 
@@ -1289,7 +1409,7 @@ if (command === 'run') {
           }
         : null,
       durationSec: Number(duration.toFixed(2)),
-      source: usingEdited ? { kind: 'editor', timelineRevision: state.editorTimeline.revision, file: state.editorTimeline.file } : { kind: 'render', file: '04-build-render/rendered.mp4' },
+      source: usingEdited ? { kind: 'editor', timelineRevision: state.editorTimeline.revision, file: state.editorTimeline.file } : { kind: 'render', file: state.reviewSource },
     };
     fs.writeFileSync(path.join(projectDir, STAGE_DIRS.master, 'qc-report.json'), JSON.stringify(qcReport, null, 2) + '\n', 'utf8');
     if (!qcReport.passed) {
@@ -1299,15 +1419,22 @@ if (command === 'run') {
     const loudNote = aStream && loudness.integratedLufs !== null
       ? `, ${loudness.integratedLufs} LUFS / peak ${loudness.truePeakDbfs} dBFS`
       : '';
+    review.refresh(projectDir,state);
+    guard(() => review.requireGate(state,'demo'));
+    state.masterKey = review.masterKey(projectDir,state);
+    setStage(state,'deliver','READY','Master đã đạt QC.');
     setStage(state, 'master', 'DONE', `${usingEdited ? `[bản chỉnh tay rev ${state.editorTimeline.revision}] ` : ''}Master & QC PASS (${qcReport.video.width}x${qcReport.video.height}, ${qcReport.video.pix_fmt}, ${qcReport.durationSec}s${loudNote})`);
     saveState(projectDir, state);
   }
 
   if (requested.includes('deliver')) {
-    if (!state.approved && !force) {
-      console.error('\n[CỔNG DUYỆT DEMO ĐANG KHÓA] Chưa thể bàn giao trước khi khách duyệt Demo.');
-      process.exit(2);
-    }
+    review.refresh(projectDir,state);
+    guard(() => {
+      review.requireGate(state,'demo');
+      if (state.stages.master?.status !== 'DONE' || state.masterKey !== review.masterKey(projectDir,state)) {
+        throw Error('Master chưa được kiểm tra cho đúng demo này hoặc đã bị thay đổi.');
+      }
+    });
     console.log('\n[Stage 7: deliver] Bàn giao bản hoàn chỉnh...');
     const masterIn = path.join(projectDir, STAGE_DIRS.master, 'master.mp4');
     const qcIn = path.join(projectDir, STAGE_DIRS.master, 'qc-report.json');
