@@ -76,6 +76,7 @@
     "trading:render": "node scripts/trading-chart.mjs render",
     "test:trading": "node --test scripts/tests/trading-chart.test.mjs",
     "test:voice": "python 07-audio-media-render/vieneu-tts-voice/tests/test_clone_voice.py",
+    "voice:clean": "node scripts/voice-clean.mjs",
     "voice:ab": "python scripts/voice-ab.py",
     "voice": "python 07-audio-media-render/vieneu-tts-voice/scripts/voice.py",
     "deps:dedupe": "node scripts/deps-dedupe.mjs",

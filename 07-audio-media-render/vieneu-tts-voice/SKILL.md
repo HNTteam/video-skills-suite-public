@@ -168,6 +168,9 @@ Không phải đổi tay giữa VieNeu và VoiceStudio. `npm run voice -- check`
 Hợp cảm xúc (dải cao độ đo bằng pYIN so với mục tiêu): VieNeu tốt hơn ở `[whispers, playful]` 0,98, `[thoughtful]` 1,0, `[sarcastic]` 0,82; VoiceStudio tốt hơn ở `[ngạc nhiên]` 0,86 (9,5 nửa cung, VieNeu 0,24), `[deadpan]` 1,0. **Còn yếu ở cả hai:** `[vui]` / `[excited]` của Mít = 0 (Hải Đăng chỉ đạt 1–6 nửa cung, mục tiêu 10–17 vì `tamNhan` 1,15) — giọng có sẵn này không vui lên được bằng mẫu cảm xúc; muốn hơn phải đổi giọng Mít hoặc hạ `tamNhan`, chủ kênh quyết.
 Giọng thiết kế (6 câu, đọc lại với bản này: 967 s máy): `[ngạc nhiên]` vẫn 0,22 (có mẫu hợp 0,95 nhưng giống giọng 0,66 < ngưỡng 0,71 nên không dùng), `[buồn]` 0 (lần trước 1,0) — chưa mạnh hơn.
 
+## 3g. Làm sạch tiếng thu — `npm run voice:clean`
+File thu hoặc footage bị ồn thì lọc trước khi clone giọng hay căn lời; chi tiết: `references/lam-sach-tieng.md`.
+
 ## 3c. Bộ đọc đã gỡ (4.6.1)
 OmniVoice, ZONOS3-Mini và Chatterbox đã gỡ khỏi máy và khỏi mã. `clone-voice.py script --engine hybrid|omnivoice` và `duo-voice.py omni|zonos` chỉ báo lệnh thay thế (`npm run voice`).
 Dự án cũ có sẵn bản đọc OmniVoice/ZONOS3 vẫn `duo-voice.py mix` lại được từ file đã có; file `voice.wav.license.json` của các dự án đó vẫn đánh dấu không thương mại (CC-BY-NC).
