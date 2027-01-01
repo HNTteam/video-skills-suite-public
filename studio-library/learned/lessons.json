@@ -1,9 +1,11 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "lessons": [
     {
       "id": "61b3314544",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "mascot",
       "text": "Hai nhân vật cùng nói thì mỗi nhân vật cần giọng riêng; không có giọng riêng thì chỉ giữ một nhân vật",
       "norm": "hai nhan vat cung noi thi moi nhan vat can giong rieng khong co giong rieng thi chi giu mot nhan vat",
@@ -22,7 +24,9 @@
     },
     {
       "id": "51e82c0e2f",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "mascot",
       "text": "mascot nhân vật đang nằm ở góc và bị che cũng như mở (mờ)",
       "norm": "mascot nhan vat dang nam o goc va bi che cung nhu mo mo",
@@ -41,7 +45,10 @@
     },
     {
       "id": "77774d906c",
-      "skill": "cross-dissolve-opacity",
+      "skill": [
+        "cross-dissolve-opacity",
+        "match-cut"
+      ],
       "category": "transition+motion",
       "text": "chuyển cảnh liên tục nhanh chưa được mượt và chuẩn",
       "norm": "chuyen canh lien tuc nhanh chua duoc muot va chuan",
@@ -56,30 +63,17 @@
           "note": "chuyển cảnh liên tục nhanh chưa được mượt và chuẩn"
         }
       ],
-      "paramChanges": []
-    },
-    {
-      "id": "f9803d88b8",
-      "skill": "match-cut",
-      "category": "transition+motion",
-      "text": "chuyển cảnh liên tục nhanh chưa được mượt và chuẩn",
-      "norm": "chuyen canh lien tuc nhanh chua duoc muot va chuan",
-      "hits": 1,
-      "firstSeen": "2026-12-22",
-      "lastSeen": "2026-12-22",
-      "sources": [
-        {
-          "date": "2026-12-22",
-          "project": "du-an-a",
-          "version": "v2",
-          "note": "chuyển cảnh liên tục nhanh chưa được mượt và chuẩn"
-        }
-      ],
-      "paramChanges": []
+      "paramChanges": [],
+      "oldIds": [
+        "f9803d88b8"
+      ]
     },
     {
       "id": "f18601b17e",
-      "skill": "auto-sound-design",
+      "skill": [
+        "auto-sound-design",
+        "add-sfx"
+      ],
       "category": "sfx+bgm",
       "text": "chưa có SFX và Nhạc nền phù hợp tươi mới hơn",
       "norm": "chua co sfx va nhac nen phu hop tuoi moi hon",
@@ -94,30 +88,16 @@
           "note": "chưa có SFX và Nhạc nền phù hợp tươi mới hơn"
         }
       ],
-      "paramChanges": []
-    },
-    {
-      "id": "49ba8678e2",
-      "skill": "add-sfx",
-      "category": "sfx+bgm",
-      "text": "chưa có SFX và Nhạc nền phù hợp tươi mới hơn",
-      "norm": "chua co sfx va nhac nen phu hop tuoi moi hon",
-      "hits": 1,
-      "firstSeen": "2026-12-22",
-      "lastSeen": "2026-12-22",
-      "sources": [
-        {
-          "date": "2026-12-22",
-          "project": "du-an-a",
-          "version": "v2",
-          "note": "chưa có SFX và Nhạc nền phù hợp tươi mới hơn"
-        }
-      ],
-      "paramChanges": []
+      "paramChanges": [],
+      "oldIds": [
+        "49ba8678e2"
+      ]
     },
     {
       "id": "09e4bdef1f",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "mascot",
       "text": "nhân vật vẫn bị cắt, bối cảnh video nên để nhân vật vừa khung, và một số đoạn cũng bị như vậy",
       "norm": "nhan vat van bi cat boi canh video nen de nhan vat vua khung va mot so doan cung bi nhu vay",
@@ -136,7 +116,11 @@
     },
     {
       "id": "1812e7f4a9",
-      "skill": "auto-sound-design",
+      "skill": [
+        "auto-sound-design",
+        "add-sfx",
+        "editorial-mascot-reel"
+      ],
       "category": "sfx+bgm+transition+mascot",
       "text": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui",
       "norm": "mascot luon nam tron khung co le hai ben khong lo goc moi nhan vat mot giong rieng khoang 2 5 giay moi shot chuyen canh truot khoang nua giay khong giat may nhac nen va sfx tuoi vui",
@@ -160,49 +144,17 @@
           "styleId": "editorial-mascot-paper",
           "project": "du-an-a"
         }
+      ],
+      "oldIds": [
+        "7d0dff3b52",
+        "64833017f5"
       ]
     },
     {
-      "id": "7d0dff3b52",
-      "skill": "add-sfx",
-      "category": "sfx+bgm+transition+mascot",
-      "text": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui",
-      "norm": "mascot luon nam tron khung co le hai ben khong lo goc moi nhan vat mot giong rieng khoang 2 5 giay moi shot chuyen canh truot khoang nua giay khong giat may nhac nen va sfx tuoi vui",
-      "hits": 1,
-      "firstSeen": "2026-12-22",
-      "lastSeen": "2026-12-22",
-      "sources": [
-        {
-          "date": "2026-12-22",
-          "project": "du-an-a",
-          "version": "v5",
-          "note": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui"
-        }
-      ],
-      "paramChanges": []
-    },
-    {
-      "id": "64833017f5",
-      "skill": "editorial-mascot-reel",
-      "category": "sfx+bgm+transition+mascot",
-      "text": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui",
-      "norm": "mascot luon nam tron khung co le hai ben khong lo goc moi nhan vat mot giong rieng khoang 2 5 giay moi shot chuyen canh truot khoang nua giay khong giat may nhac nen va sfx tuoi vui",
-      "hits": 1,
-      "firstSeen": "2026-12-22",
-      "lastSeen": "2026-12-22",
-      "sources": [
-        {
-          "date": "2026-12-22",
-          "project": "du-an-a",
-          "version": "v5",
-          "note": "Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui"
-        }
-      ],
-      "paramChanges": []
-    },
-    {
       "id": "e1f3a6f501",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "transition+mascot",
       "text": "Kiểu dựng đã duyệt: bối cảnh nhiều lớp, bong bóng suy nghĩ, thẻ khái niệm nền xanh, logo thương hiệu góc trái và thẻ kết; khoảng 3,3 giây mỗi shot, chuyển cảnh 20 khung hình, có khoảng nghỉ giữa các câu, đạo cụ không che mặt mascot",
       "norm": "kieu dung da duyet boi canh nhieu lop bong bong suy nghi the khai niem nen xanh logo thuong hieu goc trai va the ket khoang 3 3 giay moi shot chuyen canh 20 khung hinh co khoang nghi giua cac cau dao cu khong che mat mascot",
@@ -221,7 +173,9 @@
     },
     {
       "id": "50124c9fd5",
-      "skill": "video-pipeline-router",
+      "skill": [
+        "video-pipeline-router"
+      ],
       "category": "text-density+transition+motion",
       "text": "Hiện chuyển cảnh đang là dạng slide kéo sang đơn giản và spam hiệu ứng chuyển nên mượt mà và chuyên nghiệp hơn. Có easy in - easy out hiện đại",
       "norm": "hien chuyen canh dang la dang slide keo sang don gian va spam hieu ung chuyen nen muot ma va chuyen nghiep hon co easy in easy out hien dai",
@@ -249,7 +203,9 @@
     },
     {
       "id": "b60e0aecc6",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "transition+mascot",
       "text": "Chuyển cảnh: không kéo ngang và không lặp một hiệu ứng ở mọi lần cắt. Kể tiếp cùng ý thì nhân vật lướt liền sang chỗ mới, phông hòa tan; đổi người nói thì cắt thẳng, máy lắng nhẹ; chỉ khi sang nơi mới (khoảng 6 lần mỗi tập) mới bay xuyên có nhòe. Luôn tăng giảm tốc mềm.",
       "norm": "chuyen canh khong keo ngang va khong lap mot hieu ung o moi lan cat ke tiep cung y thi nhan vat luot lien sang cho moi phong hoa tan doi nguoi noi thi cat thang may lang nhe chi khi sang noi moi khoang 6 lan moi tap moi bay xuyen co nhoe luon tang giam toc mem",
@@ -277,7 +233,7 @@
     },
     {
       "id": "9ed4cfe355",
-      "skill": null,
+      "skill": [],
       "category": "general",
       "text": "Hai nhân vật cần hai giọng khác hẳn nhau: ghép VieNeu cho một giọng và OmniVoice cho giọng kia (OmniVoice chỉ dùng phi thương mại)",
       "norm": "hai nhan vat can hai giong khac han nhau ghep vieneu cho mot giong va omnivoice cho giong kia omnivoice chi dung phi thuong mai",
@@ -296,7 +252,9 @@
     },
     {
       "id": "6ee427e72d",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "mascot",
       "text": "dồn chữ, logo, nhân vật vào vùng an toàn",
       "norm": "don chu logo nhan vat vao vung an toan",
@@ -315,7 +273,9 @@
     },
     {
       "id": "74f29a39f5",
-      "skill": "editorial-mascot-reel",
+      "skill": [
+        "editorial-mascot-reel"
+      ],
       "category": "mascot",
       "text": "Miệng nhân vật phải khớp góc mặt và lời trong cả tập, cho mọi nhân vật",
       "norm": "mieng nhan vat phai khop goc mat va loi trong ca tap cho moi nhan vat",
@@ -334,7 +294,9 @@
     },
     {
       "id": "b09bfcaa88",
-      "skill": "cartoon-edutainment",
+      "skill": [
+        "cartoon-edutainment"
+      ],
       "category": "general",
       "text": "Miệng phải đúng góc mặt của từng dáng và nằm liền trong hình đầu. Dáng nào không có miệng khớp thì đổi dáng.",
       "norm": "mieng phai dung goc mat cua tung dang va nam lien trong hinh dau dang nao khong co mieng khop thi doi dang",
@@ -353,7 +315,9 @@
     },
     {
       "id": "917206e075",
-      "skill": "cartoon-edutainment",
+      "skill": [
+        "cartoon-edutainment"
+      ],
       "category": "caption",
       "text": "Miệng và chữ vàng phụ đề cùng chạy theo tiếng nói thật và âm tiếng Việt, khép ở quãng nghỉ.",
       "norm": "mieng va chu vang phu de cung chay theo tieng noi that va am tieng viet khep o quang nghi",
@@ -372,7 +336,9 @@
     },
     {
       "id": "38b4e1a945",
-      "skill": "cartoon-edutainment",
+      "skill": [
+        "cartoon-edutainment"
+      ],
       "category": "general",
       "text": "Trước khi gửi demo, soi cận mặt mọi dáng có nói và một dải khung liền nhau, không chỉ dựa vào số đo.",
       "norm": "truoc khi gui demo soi can mat moi dang co noi va mot dai khung lien nhau khong chi dua vao so do",
@@ -391,7 +357,10 @@
     },
     {
       "id": "6a5351c3a5",
-      "skill": "cartoon-edutainment",
+      "skill": [
+        "cartoon-edutainment",
+        "editorial-mascot-reel"
+      ],
       "category": "motion+mascot",
       "text": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng.",
       "norm": "giu cac mau mascot hien co va thiet ke nhan vat goc chi tich hop ky thuat chuyen dong va dien xuat phu hop bo huong dung rigby rieng",
@@ -406,30 +375,16 @@
           "note": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng."
         }
       ],
-      "paramChanges": []
-    },
-    {
-      "id": "a7319a1bf5",
-      "skill": "editorial-mascot-reel",
-      "category": "motion+mascot",
-      "text": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng.",
-      "norm": "giu cac mau mascot hien co va thiet ke nhan vat goc chi tich hop ky thuat chuyen dong va dien xuat phu hop bo huong dung rigby rieng",
-      "hits": 1,
-      "firstSeen": "2026-12-30",
-      "lastSeen": "2026-12-30",
-      "sources": [
-        {
-          "date": "2026-12-30",
-          "project": null,
-          "version": null,
-          "note": "Giữ các mẫu mascot hiện có và thiết kế nhân vật gốc. Chỉ tích hợp kỹ thuật chuyển động và diễn xuất phù hợp, bỏ hướng dựng Rigby riêng."
-        }
-      ],
-      "paramChanges": []
+      "paramChanges": [],
+      "oldIds": [
+        "a7319a1bf5"
+      ]
     },
     {
       "id": "a704b2522a",
-      "skill": "three-r3f-scene",
+      "skill": [
+        "three-r3f-scene"
+      ],
       "category": "caption",
       "text": "TVC sản phẩm: cảnh 3D ánh sáng ấm có bóng đổ, chữ Cormorant lớn bên trái, phụ đề nhỏ một dòng ở dưới, ghi 'Hình minh họa', thẻ kết có hộp sản phẩm với tên và địa chỉ công ty",
       "norm": "tvc san pham canh 3d anh sang am co bong do chu cormorant lon ben trai phu de nho mot dong o duoi ghi hinh minh hoa the ket co hop san pham voi ten va dia chi cong ty",
@@ -448,7 +403,9 @@
     },
     {
       "id": "784e3c058e",
-      "skill": "auto-sound-design",
+      "skill": [
+        "auto-sound-design"
+      ],
       "category": "sfx+bgm",
       "text": "TVC sản phẩm: nhạc tự soạn, tiếng động khớp từng từ khóa; giảm tiếng động khi đang có lời, nhạc dâng lên ở thẻ kết",
       "norm": "tvc san pham nhac tu soan tieng dong khop tung tu khoa giam tieng dong khi dang co loi nhac dang len o the ket",
@@ -467,7 +424,9 @@
     },
     {
       "id": "405fc86a1a",
-      "skill": "vieneu-tts-voice",
+      "skill": [
+        "vieneu-tts-voice"
+      ],
       "category": "motion",
       "text": "Nghe lại tên thương hiệu ngay ở Cổng 2; chưa rõ dấu thì thu lại câu đó trước khi dựng hình",
       "norm": "nghe lai ten thuong hieu ngay o cong 2 chua ro dau thi thu lai cau do truoc khi dung hinh",
@@ -486,7 +445,9 @@
     },
     {
       "id": "70db115951",
-      "skill": "cartoon-edutainment",
+      "skill": [
+        "cartoon-edutainment"
+      ],
       "category": "transition+motion",
       "text": "Bổ sung dáng trung gian cho đoạn chuyển còn giật. Agent tra kho trước, tự tạo đúng hình còn thiếu theo mẫu gốc khi cần, kiểm tra miệng không biến dạng trước khi lưu dùng lại.",
       "norm": "bo sung dang trung gian cho doan chuyen con giat agent tra kho truoc tu tao dung hinh con thieu theo mau goc khi can kiem tra mieng khong bien dang truoc khi luu dung lai",

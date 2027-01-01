@@ -37,6 +37,9 @@ _cap-nhat-sao-luu/
 
 .env.local
 
+# Bản sổ bài học trước khi đổi dạng, để quay lại khi cần
+/studio-library/learned/lessons.v1.json
+
 # Bản công khai: khung hình mẫu và tên riêng của từng máy không đưa lên kho
 /studio-library/learned/keyframes/
 /studio-library/learned/skill-candidates/

@@ -34,7 +34,7 @@ CẦN ĐIỀN (trống thì hỏi tôi bằng nút)
 - Mục đích:
 
 KHÔNG BẮT BUỘC (trống thì đề xuất trong phiếu ở Cổng 1)
-- Hướng edit:
+- Phong cách edit:
 - Khung và thời lượng:
 - Giọng:
 - Video mẫu:
@@ -55,8 +55,8 @@ CÁCH LÀM
 | Dự án | Tên không dấu, nối bằng gạch ngang. VD: `tap-01` |
 | Nguồn vào | Gói bàn giao của Content Creator, footage, file giọng, kịch bản, hoặc chỉ có ý tưởng |
 | Mục đích | Cá nhân hoặc thương mại |
-| Hướng edit | Trống thì đề xuất theo nội dung. Xem bảng trong `video-pipeline-router` |
-| Khung và thời lượng | VD: 9:16, dài theo giọng đọc. Brief của Content luôn ghi 9:16, muốn khung ngang thì điền ở đây |
+| Phong cách edit | Tả phim trông ra sao. Gói của Content đã ghi thì bỏ trống. Xem hết: `npm run -s style:find` |
+| Khung và thời lượng | VD: 9:16, dài theo giọng đọc. Trống thì theo gói của Content |
 | Giọng | Giọng khóa trong BRAND_SYSTEM.md, giọng có sẵn, giọng clone đã duyệt, hoặc file thu thật |
 | Video mẫu | Đường dẫn file. Không có thì bỏ trống |
 | Mức giống mẫu | Giống nhịp và bố cục, gần như y hệt, hoặc chỉ lấy cảm hứng |
@@ -82,7 +82,7 @@ CẦN ĐIỀN (trống thì hỏi tôi bằng nút)
 - Mục đích:
 
 KHÔNG BẮT BUỘC (trống thì đề xuất trong phiếu ở Cổng 1)
-- Hướng edit:
+- Phong cách edit:
 - Khung và thời lượng:
 - Giọng:
 - Video mẫu:
@@ -102,27 +102,31 @@ THỨ TỰ ƯU TIÊN KHI DỰNG: nghe rõ lời → hình đúng ý câu nói �
 
 BƯỚC 0 — KHỞI ĐỘNG
 1. Dự án đã có: `npm run -s pipe:next -- --project <du-an>`, làm tiếp đúng bước lệnh in ra, không tạo lại. Lệnh kèm luôn bài học và danh sách file cần đọc của bước đó; chỉ đọc các file ấy, mỗi file một lần trong phiên.
-2. Chưa có BRAND_SYSTEM.md thì làm B1 trước. Mục lẻ (B1–B13, C1–C4, D, E) xem bằng `npm run -s pipe:next -- --muc B2`. Dự án mới: `npm run pipe:new -- --name <du-an> --track <huong> --title "<tiêu đề>"` (thêm `--ref <goc.mp4>` nếu có video mẫu).
-3. Còn thiếu Dự án, Nguồn vào hoặc Mục đích, hay chưa chọn được Hướng edit: mở MỘT bảng nút hỏi gộp.
+2. Chưa có BRAND_SYSTEM.md thì làm B1 trước. Mục lẻ (B1–B16, C1–C4, D, E) xem bằng `npm run -s pipe:next -- --muc B2`. Dự án mới: `npm run pipe:new -- --name <du-an> --track <huong> --style <mã> --title "<tiêu đề>"`, hướng và mã lấy từ `edit_style` trong gói Content hoặc từ bước 5 (thêm `--ref <goc.mp4>` nếu có video mẫu).
+3. Còn thiếu Dự án, Nguồn vào hoặc Mục đích, hay chưa chọn được phong cách: mở MỘT bảng nút hỏi gộp.
 4. Tập ngoài kênh (TVC, giới thiệu sản phẩm, khách hàng khác): không dùng nhân vật, màu, logo hay hồ sơ của kênh mặc định; lấy nhận diện từ tài liệu của tập và hỏi phần thiếu.
-5. Chưa rõ hướng thì xem bảng trong `video-pipeline-router`. Skill khác của hướng (`tracks.<huong>.skills` trong `pipeline.config.json`) chỉ mở khi việc đang làm cần tới.
+5. Phong cách: TÌM TRƯỚC, NGHĨ SAU, đúng thứ tự:
+  - Trong bộ: `npm run -s style:find -- "<mô tả>"`. LÀM ĐƯỢC NGAY thì dùng, CẦN BỔ SUNG thì nêu thứ thiếu và hỏi tôi.
+  - CHƯA CÓ: tìm GitHub theo B8, đưa tối đa 3 ứng viên bằng nút.
+  - Hai nơi đều không có mới tự thiết kế từ phong cách gần nhất.
+6. Skill khác của hướng (`tracks.<huong>.skills` trong `pipeline.config.json`) chỉ mở khi việc đang làm cần tới.
 
 BƯỚC 1 — KIỂM KÊ + KẾ HOẠCH DỰNG
 - Nguyên liệu nằm trong `00-intake/`, rồi chạy `npm run pipe:intake -- --project <du-an>`.
 - Có gói bàn giao `00-intake/script/<ID>-*`: đọc `<ID>-video-edit-brief.json` (từng đoạn: lời, chữ lớn, ý đồ hình, cách đọc) và `<ID>-final-script.md`. Trạng thái trong brief phải là `APPROVED_SCRIPT_ONLY`; không phải thì dừng và báo tôi.
+- Gói có `edit_style` thì theo đúng phong cách đó. Intake báo lệch hướng thì tạo lại dự án theo lệnh nó in, không ép lời sang hướng khác.
 - Chỉ có kịch bản thô hoặc ý tưởng: chốt lời với tôi trước, không tự viết lời rồi dựng luôn.
-- Có video mẫu: làm B2. Phong cách chưa có trong bộ: làm B8.
+- Có video mẫu: làm B2. Ghi phong cách đã chọn: `npm run -s style:find -- "<mô tả>" --project <du-an> --chon <mã> --ly-do "…"` (tự thiết kế thì `--tu-thiet-ke`). Dự án mới thiếu bản ghi này thì Cổng 1 không duyệt được.
 - Lưu `01-research-style/phieu-cong-1.md` trong dự án. Trình phiếu một trang, mỗi ý một dòng:
-  - Hướng edit và lý do
+  - Phong cách edit, mức sẵn sàng, lý do
   - Khung, thời lượng dự kiến
   - Giọng từng nhân vật
-  - Phong cách
   - Hình còn thiếu và cách bù
   - Nhạc (2–4 lần đổi không khí, hoặc một bài cho cả tập)
   - Chỗ engine chưa làm được theo BRAND_SYSTEM.md và cách xử lý.
 - Hình còn thiếu (trang phục, đạo cụ, bối cảnh) thì liệt kê đủ và cho tôi chọn: dùng ảnh gần nhất đang có | tôi gửi ảnh | tạo ảnh mới. Phiên không có công cụ tạo ảnh thì nói thẳng, đưa mô tả ảnh cần tạo theo chuẩn trong SKILL.md của hướng.
 
-CỔNG 1 — DỪNG bằng nút: Duyệt kế hoạch (Recommended) | Đổi hướng edit | Sửa theo góp ý.
+CỔNG 1 — DỪNG bằng nút: Duyệt kế hoạch (Recommended) | Đổi phong cách | Sửa theo góp ý.
 Chỉ khi được duyệt, ghi `npm run pipe:approve -- --project <du-an> --gate plan --note "<lời duyệt>"`.
 
 BƯỚC 2 — GIỌNG + BẢNG CẢNH (làm đúng thứ tự 2a → 2g)
@@ -175,7 +179,7 @@ BƯỚC 4 — DEMO
 - Gửi demo, storyboard và danh sách điểm còn yếu, nói thật.
 
 CỔNG 3 — DỪNG bằng nút: Chốt duyệt (Recommended khi QC đạt) | Sửa theo góp ý | Tự chỉnh trong Xưởng Dựng | Đổi phong cách.
-- Sửa: `npm run pipe:revise -- --project <du-an> --note "[00:12] <nguyên văn góp ý>"` TRƯỚC khi sửa, rồi dựng lại ra bản kế tiếp và hỏi lại.
+- Sửa: `npm run pipe:revise -- --project <du-an> --note "[00:12] <nguyên văn góp ý>"` TRƯỚC khi sửa, rồi dựng lại ra bản kế tiếp và hỏi lại. Bản sau không xuất được nếu bản trước chưa ghi góp ý; tự soi lại thì thêm `--khong-gop-y "<lý do>"`.
 - Tự chỉnh: làm theo C2.
 
 BƯỚC 5 — MASTER + BÀN GIAO (chỉ khi tôi bấm Chốt duyệt)
@@ -187,6 +191,8 @@ BƯỚC 5 — MASTER + BÀN GIAO (chỉ khi tôi bấm Chốt duyệt)
 BƯỚC 6 — TỰ HỌC (XUYÊN SUỐT)
 - Góp ý trước khi có demo: `npm run feedback -- --project <du-an> --skill <skill> --note "<nguyên văn>"`. Góp ý trên demo: `pipe:revise` như Bước 4. Luôn ghi TRƯỚC khi sửa.
 - Cuối tập: nêu tối đa 3 điều nên giữ cho tập sau, hỏi bằng nút (Lưu vào BRAND_SYSTEM.md | Lưu thành bài học | Chỉ tập này). Tôi đồng ý mới ghi.
+- Lệnh ghi góp ý báo nghi trùng bài cũ thì hỏi tôi có gộp không.
+- Giao xong, lệnh in dung lượng có thể dọn: báo tôi, làm theo B16. Không tự dọn.
 
 LUẬT CỨNG
 1. Câu hỏi cần tôi chọn: bảng nút, tối đa 4 câu mỗi bảng, (Recommended) đặt đầu, mỗi phương án một dòng giải thích. Không đổ log dài vào chat. Báo việc ngắn gọn, không kể lại các bước, không đọc lại file đã đọc; lệnh dài thì thêm `-s` và chỉ xem phần lỗi.
@@ -255,13 +261,15 @@ Các lệnh chạy bằng `npm run <lệnh> -- …`.
 | B4 | Khớp giọng | `pipe:align -- --project <du-an>`. Giọng thu ngoài thêm `--force`; bản chốt thêm `--model medium`; khớp < 90 % thì nghe lại đoạn lệch, sửa phát âm hoặc thu lại. Giữ nguyên lời đã duyệt và `voiceText`. |
 | B5 | Mascot & Hoạt hình 2D | `cartoon-edutainment` (Na & Mít toàn thân): `mascot:pack` (khi thêm ảnh gốc) → viết `episode.json` → `bgm:gen` → `mascot:poses` → `cartoon:qa -- check` → Cổng 2 → `pipe:run --stage assets,audio,render` → `cartoon:qa -- sheet --project <du-an>`. `editorial-mascot-reel`: 1 dáng chính/cảnh + 1–2 nhịp đúng từ khóa. |
 | B7 | Nhạc, SFX, VFX & Demo | Hoạt hình 2D: `bgm:gen -- --project <du-an> --apply --free`, chạy trước Cổng 2 (đã duyệt rồi thì lệnh dừng; tôi đồng ý duyệt lại mới thêm `--duyet-lai`). Hướng khác: `bgm:gen -- --vibe "<mô tả>" --free --out projects/<du-an>/03-audio-voice/bgm.mp3`; `sfx:find -- "<mô tả>" --pick --out <file>` (kho → Freesound → Openverse); `vfx:find -- "<mô tả>" --pick` (kho → Pixabay); muốn tự chọn trong danh sách thì thay `--pick` bằng `--online`, rồi `--take N`; về -14 LUFS → `pipe:demo -- --project <du-an>` → nút duyệt. |
-| B8 | Phong cách chưa có (`skill-hunter`) **(tùy chọn)** | `skills:hunt -- --project <du-an> --style "<mô tả>" --keywords "<3-6 từ>"`. Đã có thì dùng. Chưa có thì đưa ≤ 3 ứng viên bằng nút (repo, sao, giấy phép, vì sao hợp) + "Dùng skill gần nhất". Mỗi skill tôi chọn: `skills:adopt … --confirmed`. Không chạy file trong `_quarantine/`. |
+| B8 | Phong cách chưa có (`skill-hunter`) **(tùy chọn)** | `skills:hunt -- --project <du-an> --style "<mô tả>" --keywords "<3-6 từ>"`. Đã có thì dùng. Lỗi mạng là chưa tìm được, không phải không có. Chưa có thì đưa ≤ 3 ứng viên bằng nút (repo, sao, giấy phép, vì sao hợp) + "Dùng skill gần nhất". Mỗi skill tôi chọn: `skills:adopt … --confirmed`. Không chạy file trong `_quarantine/`. |
 | B9 | Sửa sau góp ý | TRƯỚC khi sửa: `pipe:revise -- --project <du-an> --note "[00:12] …"` → báo bài học mới, luật [BẮT BUỘC], thông số tự chỉnh (từ → đến) → sửa → `pipe:run -- --project <du-an> --stage render,demo` (đổi giọng, lời, bảng cảnh hoặc nhạc theo cảnh thì trình lại Cổng 2 trước). Ghi nhầm: `node scripts/feedback-learn.mjs remove --id <ma>`. |
 | B10 | Trading Chart (`trading-chart`) | Xem Mục D. |
 | B11 | Reel ưu đãi 15 giây (`reel-uu-dai-15s`) | Hỏi đủ: sản phẩm, 3 lợi ích, giá cũ/mới, hạn, nút kêu gọi, ảnh (nếu có) → JSON theo SKILL.md → `npm run render:offer -- --props=<file> --output=<du-an>/04-build-render/rendered.mp4` → âm thanh → duyệt demo. Giá và hạn đúng như khách đưa. |
 | B12 | Vẽ lô đất flycam (`ve-lo-dat-flycam`) | Ảnh/đoạn flycam ổn định + bảng lô (mã, diện tích, giá, tình trạng) của khách → lấy tọa độ góc lô từ 1 khung hình (tỉ lệ 0–1) → JSON → `npm run render:plot -- --props=<file> --output=…` → so với khung gốc → duyệt demo. Không tự ước lượng số. |
 | B13 | Hoạt hình 3D Cel-Shaded (`cel-story-viet`) | Style độc lập tại `15-community-styles/cel-story-viet/` (Three.js + OutlineEffect, 9:16 & 16:9) cho kể chuyện lịch sử, POV *"Cuộc đời của..."*, không dùng Na & Mít. Tạo dự án: `pipe:new -- --name <du-an> --track 3d-cinematic --style cel-story-3d-viet`. Dựng bằng CLI của skill (`node 15-community-styles/cel-story-viet/bin/cel-story.mjs doctor --vi`, `new`, `voice`, `still`, `export`), chép giọng đã ghép vào `03-audio-voice/voice.wav` trước Cổng 2, dựng xong thì `pipe:run -- --project <du-an> --stage render,demo --input-render <mp4>`. Ba cổng giữ nguyên. |
 | B14 | Làm sạch tiếng | `npm run voice:clean -- --in <file>` lọc ồn bằng ffmpeg, giữ nguyên thời lượng, ra file mới và `bao-cao.json`; video thì thêm `--ghep-video`. Tách giọng khỏi nhạc: thêm `--tach-nhac` (cần VoiceStudio và mô hình 84 MB, thiếu thì lệnh dừng, hỏi tôi trước khi tải). Video của người khác: thêm `--video-mau`, chỉ để phân tích. Nghe lại rồi mới dùng. |
+| B15 | Tìm phong cách edit | `style:find -- "<mô tả>"` tìm trong bộ, báo LÀM ĐƯỢC NGAY, CẦN BỔ SUNG hoặc CHƯA CÓ; thêm `--ratio 9:16`, `--cast 0\|1\|2\|quay`. `style:find -- --id <mã>` xem luật viết, thứ cần, việc không làm được. Không tham số thì in cả danh mục. |
+| B16 | Dọn dữ liệu thừa | `clean` chỉ liệt kê; `clean -- --project <du-an>` xem một dự án. Gửi tôi danh sách và dung lượng. Tôi đồng ý mới chạy `clean -- --project <du-an> --apply` (hoặc `--tat-ca`): file vào `_thung-cho/<ngày>/`, chưa xóa. Lấy lại: `clean -- --khoi-phuc <ngày>`. Xóa hẳn lô quá 30 ngày: `clean -- --xoa-han`, hỏi riêng từng lần rồi mới thêm `--xac-nhan`. |
 
 ---
 

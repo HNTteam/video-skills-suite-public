@@ -18,12 +18,14 @@
  *   npm run feedback -- --skill <ten> --rule "Luật cần nhớ"   (không cần dự án)
  *   npm run feedback:list -- [--skill <ten>]
  *   npm run feedback:reapply                          (ghi lại lessons.md + khối SKILL.md từ CSDL — tự chạy sau skills:sync)
+ *   node scripts/feedback-learn.mjs gop --id <ma> --vao <ma>   (gộp hai bài nghi trùng sau khi người dùng đồng ý)
  *   node scripts/feedback-learn.mjs remove --id <ma-bai-hoc>   (gỡ 1 bài học + hoàn tác thông số nó đã đổi)
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { loadConfig } from './lib/config.mjs';
+import { findSame, idsOf, lessonId, mergePair, normalizeLesson, skillsOf, upgradeDb } from './lib/lessons.mjs';
+import { classify } from './lib/feedback-kinds.mjs';
 
 const config = loadConfig();
 const { suiteRoot } = config;
@@ -52,38 +54,7 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 // ---------------------------------------------------------------------------
 // Bảng phân loại feedback → skill phụ trách + thông số đo được
 // ---------------------------------------------------------------------------
-const CATEGORIES = [
-  { id: 'pacing', label: 'Nhịp dựng', re: /\b(nhip|cham|nhanh qua|gap|canh dai|cat (som|muon|tre)|pace|pacing|slow|too fast|lag|lê thê|le the|dai dong)\b/, skills: ['beat-sync-editing', 'reference-clone'] },
-  { id: 'caption', label: 'Phụ đề / chữ', re: /\b(phu de|sub|subtitle|caption|karaoke|chu (nho|to|be)|co chu|font)\b/, skills: ['caption-animation', 'auto-subtitle'] },
-  { id: 'text-density', label: 'Mật độ chữ (chống slide)', re: /\b(nhieu chu|qua nhieu chu|doan van|slide|powerpoint|chu dai|wall of text|nhoi chu)\b/, skills: ['video-pipeline-router'] },
-  { id: 'sfx', label: 'SFX', re: /\b(sfx|hieu ung am|whoosh|pop|ting|ding|tieng dong|sound effect|on ao)\b/, skills: ['auto-sound-design', 'add-sfx'] },
-  { id: 'bgm', label: 'Nhạc nền', re: /\b(nhac nen|nhac|bgm|music|beat)\b/, skills: ['auto-sound-design'] },
-  { id: 'loudness', label: 'Âm lượng tổng / LUFS', re: /\b(lufs|am luong tong|nho tieng|to tieng|ro tieng|clip|meo tieng|re tieng|loudness|ve am)\b/, skills: ['ffmpeg-render-export'] },
-  { id: 'transition', label: 'Chuyển cảnh', re: /\b(chuyen canh|transition|dissolve|hoa tan|match cut|cat cung|giat|cut on action|pop swap)\b/, skills: ['cross-dissolve-opacity', 'match-cut', 'cut-on-action', 'scale-pop-swap'] },
-  { id: 'motion', label: 'Chuyển động / animation', re: /\b(chuyen dong|animation|anim|muot|giat lag|easing|spring|bat nay|khung hinh dung|tinh qua|dung hinh)\b/, skills: ['motion-animate', 'gsap-timeline'] },
-  { id: 'color', label: 'Màu sắc', re: /(#[0-9a-f]{6}\b|\bmau (nen|nhan|chu)|\bcolor\b|\btong mau|\bmau sac)/, skills: ['video-pipeline-router'] },
-  { id: 'mascot', label: 'Mascot / nhân vật', re: /\b(mascot|linh vat|nhan vat|chibi|nhep mieng|khop xuong|pose)\b/, skills: ['editorial-mascot-reel'] },
-  { id: 'voice', label: 'Giọng đọc', re: /\b(giong (doc |noi )?(nhanh|cham|meo|robot|may|kho nghe|khong tu nhien|re|vap|ngat)|voice (robot|meo)|phat am|tts|doc sai|doc vap)\b/, skills: ['vieneu-tts-voice'] },
-  { id: 'emoji', label: 'Emoji / icon rẻ tiền', re: /\b(emoji|icon re tien|sticker)\b/, skills: ['video-pipeline-router'] },
-  { id: 'clone', label: 'Độ giống video gốc', re: /\b(khong giong|giong goc|video goc|video mau|clone|remake)\b/, skills: ['reference-clone'] },
-];
-
-const TRANSITION_SKILL = [[/dissolve|hoa tan/, 'cross-dissolve-opacity'], [/match cut/, 'match-cut'], [/cut on action|theo hanh dong/, 'cut-on-action'], [/pop|bat ra|thu nho/, 'scale-pop-swap']];
-
-function classify(note) {
-  const f = fold(note);
-  let cats = CATEGORIES.filter((c) => c.re.test(f));
-  // "giọng đọc nhanh quá" là lỗi giọng, không phải nhịp cắt cảnh
-  if (cats.some((c) => c.id === 'voice') && /\bgiong\b/.test(f)) cats = cats.filter((c) => c.id !== 'pacing');
-  // Chuyển cảnh: nêu đúng kiểu → chỉ giao cho skill của kiểu đó
-  cats = cats.map((c) => {
-    if (c.id !== 'transition') return c;
-    const hit = TRANSITION_SKILL.filter(([re]) => re.test(f)).map(([, s]) => s);
-    return hit.length ? { ...c, skills: hit } : c;
-  });
-  return cats.length ? cats : [{ id: 'general', label: 'Chung', skills: [] }];
-}
-
+// Bảng phân loại nằm ở lib/feedback-kinds.mjs (lịch sử phong cách dùng chung).
 // ---------------------------------------------------------------------------
 // Thông số đo được → chỉnh style/dự án (có lịch sử)
 // ---------------------------------------------------------------------------
@@ -167,20 +138,15 @@ function applyChanges(obj, changes) {
 // CSDL bài học
 // ---------------------------------------------------------------------------
 function loadDb() {
-  return readJson(dbPath, { schemaVersion: 1, lessons: [] });
+  return upgradeDb(readJson(dbPath, { schemaVersion: 2, lessons: [] }));
 }
-function normalizeLesson(t) {
-  return fold(t).replace(/\[\d{1,2}:\d{2}(:\d{2})?\]/g, ' ').replace(/[^a-z0-9#]+/g, ' ').trim();
+/** Ghi sổ. Lần đầu đổi từ dạng cũ thì giữ nguyên bản cũ ở lessons.v1.json. */
+function saveDb(db) {
+  const old = readJson(dbPath, null);
+  const bak = path.join(learnedDir, 'lessons.v1.json');
+  if (old && (old.schemaVersion || 1) < 2 && !fs.existsSync(bak)) fs.copyFileSync(dbPath, bak);
+  writeJson(dbPath, db);
 }
-function similar(a, b) {
-  const A = new Set(a.split(' ').filter((w) => w.length > 1));
-  const B = new Set(b.split(' ').filter((w) => w.length > 1));
-  if (!A.size || !B.size) return a === b;
-  let inter = 0;
-  for (const w of A) if (B.has(w)) inter++;
-  return inter / (A.size + B.size - inter) >= 0.75;
-}
-
 function skillDirs() {
   const map = new Map();
   for (const g of config.skillGroups) {
@@ -211,14 +177,14 @@ function renderGlobal(db) {
   }
   const bySkill = new Map();
   for (const l of db.lessons) {
-    const key = l.skill || '(chung)';
+    const key = skillsOf(l).join(', ') || '(chung)';
     if (!bySkill.has(key)) bySkill.set(key, []);
     bySkill.get(key).push(l);
   }
   for (const [skill, items] of [...bySkill.entries()].sort()) {
     lines.push(`## ${skill}`, '');
     for (const l of items.sort((a, b) => b.hits - a.hits)) {
-      lines.push(`- ${l.hits >= PROMOTE_AT ? '**[BẮT BUỘC]** ' : ''}${l.text} _(×${l.hits} · ${l.category} · lần cuối ${l.lastSeen}${l.sources?.length ? ' · ' + l.sources.slice(-3).map((s) => `${s.project || '-'} ${s.version || ''}`.trim()).join(', ') : ''} · id \`${l.id}\`)_`);
+      lines.push(`- ${l.hits >= PROMOTE_AT ? '**[BẮT BUỘC]** ' : ''}${l.text} _(×${l.hits} · ${l.category} · lần cuối ${l.lastSeen}${l.sources?.length ? ' · ' + l.sources.slice(-3).map((s) => `${s.project || '-'} ${s.version || ''}`.trim()).join(', ') : ''} · id \`${l.id}\`${l.nghiTrung ? ` · nghi trùng \`${l.nghiTrung.id}\`` : ''})_`);
     }
     lines.push('');
   }
@@ -261,9 +227,9 @@ function renderAll(db, onlySkills = null) {
   fs.writeFileSync(globalMd, renderGlobal(db) + '\n', 'utf8');
   const dirs = skillDirs();
   const bySkill = new Map();
-  for (const l of db.lessons) if (l.skill) {
-    if (!bySkill.has(l.skill)) bySkill.set(l.skill, []);
-    bySkill.get(l.skill).push(l);
+  for (const l of db.lessons) for (const s of skillsOf(l)) {
+    if (!bySkill.has(s)) bySkill.set(s, []);
+    bySkill.get(s).push(l);
   }
   const targets = onlySkills ? new Set(onlySkills) : new Set([...bySkill.keys(), ...[...dirs.keys()].filter((n) => fs.existsSync(path.join(dirs.get(n), 'references', 'lessons.md')))]);
   for (const skill of targets) {
@@ -350,7 +316,6 @@ function add() {
       const inTrack = fromCats.filter((s) => trackSkills.includes(s));
       targets = inTrack.length ? inTrack : fromCats.slice(0, 2);
     }
-    if (!targets.length) targets = [null];
     const text = note.replace(/^\s*\[\d{1,2}:\d{2}(:\d{2})?\]\s*/, '').replace(/\s+/g, ' ').trim() || note.trim();
     const norm = normalizeLesson(text);
 
@@ -361,26 +326,31 @@ function add() {
       changes = paramChanges(text, cats, specs);
     }
 
-    for (const skill of targets) {
-      const existing = db.lessons.find((l) => (l.skill || null) === skill && similar(l.norm, norm));
+    {
+      const category = cats.map((c) => c.id).join('+');
+      const { same, suspect } = findSame(db.lessons, { text, norm, category });
+      const existing = same?.lesson;
       const source = { date: today(), project: project || null, version: version || null, note: note.trim() };
       let lesson;
       if (existing) {
-        existing.hits += 1;
+        // Nhắc lại trong cùng một bản demo (hoặc chạy lệnh hai lần) vẫn là một lần góp ý.
+        if (!project || !(existing.sources || []).some((s) => s.project === project && s.version === source.version)) existing.hits += 1;
+        existing.skill = [...new Set([...skillsOf(existing), ...targets])];
         existing.lastSeen = today();
         existing.sources = [...(existing.sources || []), source].slice(-10);
         lesson = existing;
       } else {
         lesson = {
-          id: crypto.createHash('sha1').update(`${skill}|${norm}`).digest('hex').slice(0, 10),
-          skill, category: cats.map((c) => c.id).join('+'), text, norm, hits: 1,
+          id: lessonId(norm),
+          skill: targets, category, text, norm, hits: 1,
           firstSeen: today(), lastSeen: today(), sources: [source], paramChanges: [],
+          ...(suspect ? { nghiTrung: { id: suspect.lesson.id, diem: Number(suspect.score.toFixed(2)) } } : {}),
         };
         db.lessons.push(lesson);
       }
-      if (changes.length && skill === targets[0]) lesson.paramChanges = [...(lesson.paramChanges || []), ...changes.map((c) => ({ ...c, date: today(), styleId, project: project || null }))];
-      if (skill) touched.add(skill);
-      report.push({ id: lesson.id, skill: skill || '(chung)', hits: lesson.hits, cat: lesson.category, text, promoted: lesson.hits >= PROMOTE_AT });
+      if (changes.length) lesson.paramChanges = [...(lesson.paramChanges || []), ...changes.map((c) => ({ ...c, date: today(), styleId, project: project || null }))];
+      for (const s of skillsOf(lesson)) touched.add(s);
+      report.push({ id: lesson.id, skill: skillsOf(lesson).join(', ') || '(chung)', hits: lesson.hits, cat: lesson.category, text, promoted: lesson.hits >= PROMOTE_AT, suspect: !existing && lesson.nghiTrung ? lesson.nghiTrung.id : null });
     }
 
     // Áp thông số vào style + dự án (có lịch sử)
@@ -396,11 +366,11 @@ function add() {
     // Luật dạng chữ cho phong cách (tương thích library:feedback cũ)
     if (style) {
       style.clientFeedbackRules = style.clientFeedbackRules || [];
-      if (!style.clientFeedbackRules.some((r) => similar(normalizeLesson(r.rule), norm))) style.clientFeedbackRules.push({ date: today(), rule: text, project: project || null });
+      if (!style.clientFeedbackRules.some((r) => normalizeLesson(r.rule) === norm)) style.clientFeedbackRules.push({ date: today(), rule: text, project: project || null });
     }
   }
 
-  writeJson(dbPath, db);
+  saveDb(db);
   if (style) { style.updatedAt = new Date().toISOString(); writeJson(stylePath, style); }
   if (state) {
     state.feedbackLog = [...(state.feedbackLog || []), { date: new Date().toISOString(), version, notes }];
@@ -412,6 +382,7 @@ function add() {
   for (const r of report) {
     if (r.param) console.log(`  ⚙  ${r.param}: ${JSON.stringify(r.from)} → ${JSON.stringify(r.to)}${styleId ? ` (style ${styleId})` : ''}`);
     else console.log(`  ${r.promoted ? '★ BẮT BUỘC' : '+ bài học '} [${r.skill}] ×${r.hits} (${r.cat}) ${r.text}  · id ${r.id}`);
+    if (r.suspect) console.log(`     Nghi trùng với bài ${r.suspect}. Hỏi người dùng; đúng là một ý thì: node scripts/feedback-learn.mjs gop --id ${r.id} --vao ${r.suspect}`);
   }
   console.log(`\nSổ chung: ${path.relative(suiteRoot, globalMd)} · Skill đã cập nhật: ${[...touched].join(', ') || '(chỉ sổ chung)'}`);
   console.log(JSON.stringify({ lessons: report.filter((r) => !r.param).map((r) => ({ id: r.id, skill: r.skill, hits: r.hits, promoted: r.promoted })), params: report.filter((r) => r.param) }));
@@ -423,13 +394,14 @@ function add() {
 function list() {
   const db = loadDb();
   const skill = getArg('--skill');
-  const items = db.lessons.filter((l) => !skill || l.skill === skill).sort((a, b) => b.hits - a.hits);
+  const items = db.lessons.filter((l) => !skill || skillsOf(l).includes(skill)).sort((a, b) => b.hits - a.hits);
   console.log(`=== BÀI HỌC TỰ HỌC (${items.length}) ===`);
-  for (const l of items) console.log(`  ${l.hits >= PROMOTE_AT ? '★' : '·'} ×${l.hits} [${l.skill || 'chung'}] ${l.text} (id ${l.id})`);
+  for (const l of items) console.log(`  ${l.hits >= PROMOTE_AT ? '★' : '·'} ×${l.hits} [${skillsOf(l).join(', ') || 'chung'}] ${l.text} (id ${l.id})${l.nghiTrung ? ` · nghi trùng ${l.nghiTrung.id}` : ''}`);
 }
 
 function reapply() {
   const db = loadDb();
+  saveDb(db);
   renderAll(db);
   console.log(`Đã ghi lại ${db.lessons.length} bài học vào LESSONS.md, references/lessons.md và khối "Bài học bắt buộc" trong SKILL.md.`);
 }
@@ -437,7 +409,7 @@ function reapply() {
 function remove() {
   const id = getArg('--id');
   const db = loadDb();
-  const l = db.lessons.find((x) => x.id === id);
+  const l = db.lessons.find((x) => idsOf(x).includes(id));
   if (!l) { console.error(`Không thấy bài học id ${id}`); process.exit(1); }
   // Hoàn tác thông số mà bài học này đã đổi (ngược thứ tự)
   for (const c of [...(l.paramChanges || [])].reverse()) {
@@ -449,14 +421,24 @@ function remove() {
     s.paramHistory = [...(s.paramHistory || []), { date: new Date().toISOString(), key: c.key, from: c.to, to: c.from, reason: `hoàn tác bài học ${id}` }];
     writeJson(sp, s);
   }
-  db.lessons = db.lessons.filter((x) => x.id !== id);
-  writeJson(dbPath, db);
-  renderAll(db, l.skill ? [l.skill] : []);
-  console.log(`Đã gỡ bài học ${id} [${l.skill || 'chung'}] và hoàn tác ${l.paramChanges?.length || 0} thông số.`);
+  db.lessons = db.lessons.filter((x) => x !== l);
+  for (const x of db.lessons) if (x.nghiTrung && idsOf(l).includes(x.nghiTrung.id)) delete x.nghiTrung;
+  saveDb(db);
+  renderAll(db, skillsOf(l));
+  console.log(`Đã gỡ bài học ${id} [${skillsOf(l).join(', ') || 'chung'}] và hoàn tác ${l.paramChanges?.length || 0} thông số.`);
+}
+
+function gop() {
+  const db = loadDb();
+  const b = mergePair(db, getArg('--id'), getArg('--vao'));
+  saveDb(db);
+  renderAll(db);
+  console.log(`Đã gộp vào bài ${b.id} (×${b.hits}): ${b.text}`);
 }
 
 if (command === 'add') add();
+else if (command === 'gop') { try { gop(); } catch (e) { console.error(e.message); process.exit(1); } }
 else if (command === 'list') list();
 else if (command === 'reapply') reapply();
 else if (command === 'remove') remove();
-else { console.error('Lệnh: add | list | reapply | remove'); process.exit(1); }
+else { console.error('Lệnh: add | list | reapply | gop | remove'); process.exit(1); }

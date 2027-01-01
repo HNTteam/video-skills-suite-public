@@ -16,6 +16,7 @@
  * An toàn: chỉ fast-forward; file skill máy này tự đổi được cất bằng `git stash` (không xoá);
  * file trùng tên với file mới được chép vào _cap-nhat-sao-luu/ trước khi ghi đè.
  */
+import { mergeDb } from './lib/lessons.mjs';
 import {approvedOrigin,fetchMain,scanRevision} from './lib/safe-github.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,15 +57,11 @@ function mergeEdit([oldLessons, oldCatalog]) {
   let added = 0;
   const db = readJson(editFiles[0]);
   if (db && oldLessons?.lessons) {
-    const byId = new Map(db.lessons.map((l) => [l.id, l]));
-    let changed = false;
-    for (const mine of oldLessons.lessons) {
-      const theirs = byId.get(mine.id);
-      if (!theirs) { db.lessons.push(mine); added += 1; changed = true; }
-      else if (mine.hits > theirs.hits) { Object.assign(theirs, mine); changed = true; }
-    }
-    if (changed) {
-      fs.writeFileSync(editFiles[0], JSON.stringify(db, null, 2) + '\n', 'utf8');
+    const r0 = mergeDb(db, oldLessons);
+    added += r0.added;
+    const next = JSON.stringify(r0.db, null, 2) + '\n';
+    if (next !== JSON.stringify(db, null, 2) + '\n') {
+      fs.writeFileSync(editFiles[0], next, 'utf8');
       const r = spawnSync(process.execPath, [path.join(editRoot, 'scripts', 'feedback-learn.mjs'), 'reapply'], { cwd: editRoot, encoding: 'utf8' });
       if (r.status !== 0) throw new Error(`feedback:reapply lỗi: ${r.stderr}`);
     }

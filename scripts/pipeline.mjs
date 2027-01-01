@@ -19,7 +19,7 @@
  *   pipe:run --stage render --rebuild dựng lại Motion Canvas hoặc HyperFrames khi đã có MP4.
  *   pipe:run --stage demo --clean <video.mp4> so phụ đề với hình cùng timeline trước khi chèn chữ.
  *   npm run pipe:status  -- --project <du-an>
- *   npm run pipe:demo    -- --project <du-an>
+ *   npm run pipe:demo    -- --project <du-an> [--khong-gop-y "<lý do>"]   (bản sau cần góp ý của bản trước)
  *   npm run pipe:revise  -- --project <du-an> --note "[00:12] ...; [01:05] ..." [--skill <ten>]   (ghi feedback + tự học + mở vòng vN+1)
  *   npm run pipe:approve -- --project <du-an> --gate demo --version N --note "..." [--learn-rule "..."] [--skill <ten>]
  *   npm run pipe:run     -- --project <du-an> [--stage all|intake|assets|audio|render|demo|master|deliver]
@@ -39,6 +39,12 @@ import { prepareCartoon } from './lib/cartoon.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { pythonBin, readLocalConfig } from './lib/env.mjs';
 import { spawnCmd } from './lib/run-cmd.mjs';
+import { skillsOf } from './lib/lessons.mjs';
+import { findStyle, loadCatalog, readiness, resolveStyleAlias, styleOfProject } from './lib/style-catalog.mjs';
+import { LEVELS } from './lib/style-match.mjs';
+import { recordDelivery } from './lib/style-history.mjs';
+import { cleanHint } from './lib/cleanup.mjs';
+import { readSearch, searchProblem, updateSearch } from './lib/style-search.mjs';
 
 const config = loadConfig();
 const { suiteRoot } = config;
@@ -101,14 +107,54 @@ function runCmd(cmd, args, cwd = suiteRoot) {
   return res.status ?? 1;
 }
 
-// Tên phong cách cũ trên máy riêng: style-library/aliases.json {"tên-mới": "tên-cũ"} (dữ liệu riêng, không vào bản công khai).
-function resolveStyleAlias(id) {
-  if (!id || fs.existsSync(path.join(styleLibDir, `${id}.style.json`))) return id;
-  try {
-    const old = JSON.parse(fs.readFileSync(path.join(styleLibDir, 'aliases.json'), 'utf8'))[id];
-    if (old && fs.existsSync(path.join(styleLibDir, `${old}.style.json`))) return old;
-  } catch { /* không có bảng tên cũ */ }
-  return id;
+// Phong cách đã chọn rõ ràng (lúc tạo dự án hoặc ở bộ Content): ghi luôn nhật ký tìm phong cách.
+function noteStyleChoice(projectDir, entry, moTa, lyDo) {
+  const r = readiness(entry);
+  updateSearch(projectDir, { moTa, tang: { coSan: { ketQua: entry.id, muc: r.level, ungVien: [{ id: entry.id, diem: 1 }] } },
+    chon: { loai: entry.source === 'community' ? 'cong-dong' : 'co-san', id: entry.id, label: entry.label, muc: r.level, thieu: r.missing, lyDo } });
+  return r;
+}
+
+/** Phong cách ghi trong gói bàn giao của bộ Content so với dự án này. */
+function checkContentStyle(projectDir, state) {
+  const dir = path.join(projectDir, STAGE_DIRS.intake, 'script');
+  const file = listFiles(dir).find((f) => f.endsWith('-video-edit-brief.json'));
+  if (!file) return;
+  let es;
+  try { es = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8').replace(/^\uFEFF/, '')).edit_style; } catch { return; }
+  if (!es?.style) { console.log('\n[Phong cách] Gói Content chưa ghi phong cách edit. Tìm: npm run -s style:find -- "<mô tả>" --project ' + state.projectName); return; }
+  const catalog = loadCatalog();
+  const want = findStyle(catalog, es.style);
+  const mine = styleOfProject(catalog, state);
+  const track = want?.track || es.track;
+  if (state.track !== track && state.track !== 'reference-remake') {
+    console.warn(`\n[LỆCH PHONG CÁCH] Lời viết cho "${es.label || es.style}" (hướng ${track}), dự án đang ở hướng ${state.track}.`);
+    console.warn(`  Tạo dự án đúng hướng: npm run pipe:new -- --name <tên> --track ${track} --style ${es.style}`);
+    return;
+  }
+  if (!want) { console.warn(`\n[Phong cách] Danh mục trên máy này không có "${es.style}". Tìm lại: npm run -s style:find -- "${es.label || es.style}" --project ${state.projectName}`); return; }
+  if (mine && mine.id !== want.id && (state.styleKey || state.styleId)) console.warn(`\n[Phong cách] Gói Content chọn "${want.label}", dự án ghi "${mine.label}". Hỏi người dùng giữ bên nào.`);
+  const r = readiness(want);
+  if (r.level !== LEVELS.ready) { console.warn(`\n[Phong cách] ${want.label}: ${r.level}: ${r.missing.join('; ')}`); return; }
+  if (!readSearch(projectDir)?.chon) noteStyleChoice(projectDir, want, es.label || want.label, `Đã chọn ở bộ Content${es.note ? `: ${es.note}` : ''}`);
+  console.log(`\n[Phong cách] ${want.label}: ${r.level}. ${es.ratio ? `Khung ${es.ratio}. ` : ''}Lời đã viết theo phong cách này.`);
+}
+
+// Bản demo sau phải nói được bản trước bị góp ý gì, nếu không thì sổ bài học bị hở.
+function requireFeedback(projectDir, state) {
+  const n = state.demoVersion || 0;
+  if (!n) return;
+  const v = `v${n}`;
+  const why = getArg('--khong-gop-y');
+  if (hasFlag('--khong-gop-y') && !why?.trim()) { console.error('--khong-gop-y cần lý do, ví dụ: --khong-gop-y "Tự soi lại, chưa gửi người xem"'); process.exit(2); }
+  const qc = state.videoQc?.[v];
+  if (['CHƯA ĐẠT', 'LỖI ĐO'].includes(qc) || state.stages?.demo?.status === 'UNCHECKED') return;
+  if ((state.feedbackLog || []).some((f) => f.version === v) || state.noFeedback?.[v]) return;
+  if (why) { state.noFeedback = { ...(state.noFeedback || {}), [v]: { lyDo: why.trim(), at: new Date().toISOString() } }; saveState(projectDir, state); return; }
+  console.error(`[Góp ý] Demo ${v} chưa có góp ý nào được ghi, chưa xuất v${n + 1}.`);
+  console.error(`  Có góp ý : npm run pipe:revise -- --project "${state.projectName}" --note "[00:12] ...; [01:05] ..."`);
+  console.error(`  Không có : thêm --khong-gop-y "<lý do>" vào lệnh đang chạy`);
+  process.exit(2);
 }
 
 function maybeAutoUpdateSkills() {
@@ -126,12 +172,12 @@ function printLessons(state) {
   try { db = JSON.parse(fs.readFileSync(dbPath, 'utf8')); } catch { return; }
   const trackSkills = new Set(((config.tracks[state.track] || {}).skills || []).map((s) => s.split('/').pop()));
   const rel = (db.lessons || [])
-    .filter((l) => !l.skill || trackSkills.has(l.skill) || (state.styleId && (l.sources || []).some((x) => x.project === state.projectName)))
+    .filter((l) => !skillsOf(l).length || skillsOf(l).some((s) => trackSkills.has(s)) || (state.styleId && (l.sources || []).some((x) => x.project === state.projectName)))
     .sort((a, b) => b.hits - a.hits)
     .slice(0, 12);
   if (!rel.length) return;
   console.log('\n[Bài học cần nhớ — từ feedback các dự án trước (studio-library/LESSONS.md)]');
-  for (const l of rel) console.log(`  ${l.hits >= 2 ? '★ BẮT BUỘC' : '·'} [${l.skill || 'chung'}] ${l.text}`);
+  for (const l of rel) console.log(`  ${l.hits >= 2 ? '★ BẮT BUỘC' : '·'} [${skillsOf(l).join(', ') || 'chung'}] ${l.text}`);
 }
 
 function listFiles(dir) {
@@ -625,14 +671,22 @@ function prepareEngineAudio(projectDir, engineDir, propsPath, state) {
 if (command === 'new') {
   maybeAutoUpdateSkills();
   const rawName = getArg('--name');
-  const trackId = getArg('--track', 'editorial-mascot');
-  const styleId = resolveStyleAlias(getArg('--style', trackId === 'editorial-mascot' ? 'editorial-mascot-paper' : null));
+  const wantStyle = getArg('--style');
+  const styleEntry = wantStyle ? findStyle(loadCatalog(), wantStyle) : null;
+  const trackId = getArg('--track', styleEntry?.track || 'editorial-mascot');
+  const styleId = resolveStyleAlias(styleEntry?.styleId || wantStyle || (trackId === 'editorial-mascot' ? 'editorial-mascot-paper' : null));
   const title = getArg('--title', rawName || 'Dự án Video Mới');
   const refVideo = getArg('--ref');
 
   if (!rawName || !config.tracks[trackId]) {
     console.error('Cách dùng: npm run pipe:new -- --name <ten-du-an> --track <huong-edit> [--style <style-id>] [--title "..."] [--ref <video.mp4>]');
     console.error('Các hướng edit:', Object.keys(config.tracks).join(', '));
+    process.exit(1);
+  }
+
+  if (styleEntry && styleEntry.track !== trackId && trackId !== 'reference-remake') {
+    console.error(`Phong cách ${styleEntry.id} (${styleEntry.label}) thuộc hướng ${styleEntry.track}, không phải ${trackId}.`);
+    console.error(`Dùng: npm run pipe:new -- --name ${rawName} --track ${styleEntry.track} --style ${styleEntry.id}`);
     process.exit(1);
   }
 
@@ -816,6 +870,8 @@ if (command === 'new') {
     track: trackId,
     trackLabel: track.label,
     styleId: styleId || null,
+    ...(styleEntry ? { styleKey: styleEntry.id } : {}),
+    styleSearchRequired: true,
     editorMode: null,
     demoVersion: 0,
     approved: false,
@@ -835,11 +891,13 @@ if (command === 'new') {
     },
   };
   saveState(projectDir, state);
+  const ready = styleEntry ? noteStyleChoice(projectDir, styleEntry, styleEntry.label, 'Chỉ định phong cách khi tạo dự án') : null;
 
   console.log('=== ĐÃ KHỞI TẠO DỰ ÁN TRÊN DÂY CHUYỀN 8 CÔNG ĐOẠN ===');
   console.log(`Dự án      : ${projectDir}`);
   console.log(`Hướng Edit : ${trackId} — ${track.label}`);
-  console.log(`Phong cách : ${styleId || '(chưa gắn)'}`);
+  console.log(`Phong cách : ${styleEntry?.label || styleId || '(chưa gắn)'}${ready ? ` · ${ready.level}${ready.missing.length ? `: ${ready.missing.join('; ')}` : ''}` : ''}`);
+  if (!styleEntry) console.log(`  Trước Cổng 1: npm run -s style:find -- "<mô tả phong cách>" --project ${safeName}`);
   printLessons(state);
   console.log('\nBước tiếp theo:');
   console.log(`  1. Kiểm kê 8 đầu vào : npm run pipe:intake -- --project ${safeName}`);
@@ -859,6 +917,7 @@ if (command === 'intake') {
   const projectDir = path.join(projectsBase, name);
   const state = loadState(projectDir);
   runIntakeScan(projectDir, state);
+  checkContentStyle(projectDir, state);
   printLessons(state);
   process.exit(0);
 }
@@ -899,6 +958,7 @@ if (command === 'demo') {
   }
   const projectDir = path.join(projectsBase, name);
   const state = loadState(projectDir);
+  requireFeedback(projectDir, state);
   generateClientDemo(projectDir, state);
   process.exit(0);
 }
@@ -1022,6 +1082,11 @@ if (command === 'approve') {
   const state = loadState(projectDir);
 
   if (gate !== 'demo') {
+    if (gate === 'plan') {
+      const miss = searchProblem(projectDir, name);
+      if (miss && state.styleSearchRequired) { console.error(`[Phong cách] ${miss}`); process.exit(2); }
+      if (miss) console.warn('[Phong cách] Dự án cũ chưa có nhật ký tìm phong cách, vẫn cho duyệt.');
+    }
     guard(() => review.approveInput(projectDir,state,gate,note,findVoice(projectDir)));
     if (gate === 'plan') setStage(state,'research','PENDING','Chờ duyệt giọng và bảng cảnh.');
     if (gate === 'voice') setStage(state,'research','DONE','Đã duyệt kế hoạch, giọng và bảng cảnh.');
@@ -1131,8 +1196,10 @@ if (command === 'run') {
       review.requireGate(state,'demo');
     }
   });
+  if (requested.includes('demo')) requireFeedback(projectDir, state);
   if (requested.includes('intake')) {
     runIntakeScan(projectDir, state);
+    checkContentStyle(projectDir, state);
     if (review.refresh(projectDir,state)) {
       saveState(projectDir,state);
       if (requested.length > 1) guard(() => review.requireGate(state,'plan'));
@@ -1458,6 +1525,9 @@ if (command === 'run') {
     setStage(state, 'deliver', 'DONE', `Đã bàn giao -> ${finalDeliver}`);
     saveState(projectDir, state);
     console.log(`ĐÃ BÀN GIAO: ${finalDeliver}`);
+    // Ghi nhớ và gợi ý dọn là việc phụ: lỗi ở đây không làm hỏng bản đã giao.
+    try { recordDelivery(projectDir, state); } catch (e) { console.warn(`[Ghi nhớ] Chưa ghi được lịch sử phong cách: ${e.message}`); }
+    try { const line = cleanHint(projectDir); if (line) console.log(line); } catch { /* không tính được thì thôi */ }
   }
 
   console.log('\n=== HOÀN TẤT LƯỢT CHẠY DÂY CHUYỀN ===');

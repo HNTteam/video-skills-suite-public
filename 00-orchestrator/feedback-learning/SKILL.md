@@ -44,9 +44,13 @@ npm run pipe:approve -- --project <du-an> --gate demo --version N --note "<lời
 Mọi thay đổi thông số đều ghi `paramHistory` (từ → đến, lý do, dự án) và `pipeline.state.json › paramOverrides`.
 
 ## 3. Bài học lặp lại → luật bắt buộc
-- Bài học giống nhau (khử trùng lặp theo nội dung, bỏ timecode) được cộng `×N`.
+- Một ý là một bài học, `skill` là danh sách. Ý gần như trùng thì gộp và cộng `×N`; nhắc lại trong cùng một bản demo không cộng thêm.
+- Giống vừa phải thì lệnh báo `Nghi trùng`. Hỏi người dùng, đúng một ý mới chạy `node scripts/feedback-learn.mjs gop --id <mã> --vao <mã>`.
 - `×2` trở lên → tự chép vào khối **"Bài học bắt buộc"** trong `SKILL.md` của skill phụ trách (chỉ sửa giữa 2 marker, phần còn lại giữ nguyên) và đánh dấu `**[BẮT BUỘC]**` trong `LESSONS.md`.
 - CSDL gốc: `studio-library/learned/lessons.json` (không bị `skills:sync` xóa). Sau khi đồng bộ GitHub, `sync-upstream` tự chạy `npm run feedback:reapply` để chép lại bài học vào các skill vừa được cập nhật.
+
+- Bản demo sau không xuất được khi bản trước chưa ghi góp ý nào. Tự soi, chưa gửi ai xem thì thêm `--khong-gop-y "<lý do>"`. Bản chưa đạt kiểm tra tự động được cho qua.
+- Giao phim xong, `learned/style-history.json` ghi phong cách, số bản demo, loại góp ý. `style:find` dùng để ưu tiên phong cách đã giao được.
 
 ## 4. Sau khi ghi feedback → dựng lại
 1. Đọc lại bài học + `paramOverrides` vừa in ra.

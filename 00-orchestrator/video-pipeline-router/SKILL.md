@@ -15,6 +15,8 @@ Dùng bảng dưới để chọn hướng cho dự án mới, rồi chỉ mở 
 
 ## Bước 1 — Nhận diện yêu cầu → chọn hướng edit + skill bổ trợ bắt buộc
 
+**Tìm trước, nghĩ sau.** Gói Content có `edit_style` thì dùng đúng phong cách đó. Chưa có thì chạy `npm run -s style:find -- "<mô tả>"`: lệnh trả hướng, skill, mức LÀM ĐƯỢC NGAY / CẦN BỔ SUNG / CHƯA CÓ, luật viết và việc không làm được. CHƯA CÓ mới sang `skill-hunter`; cả hai đều không có mới tự thiết kế. Bảng dưới để tra skill đọc thêm.
+
 | Người dùng nói / gửi | Hướng (`--track`) | Skill bổ trợ BẮT BUỘC đọc thêm |
 |---|---|---|
 | "làm giống video này", "clone", "remake", gửi link/file mẫu | `reference-remake` (hoặc hướng của phong cách gốc) | `reference-clone`, `rea-video`, `reanimate` (đo chuyển động) |
@@ -45,7 +47,7 @@ Phong cách → hướng → engine → preset chuyển động/SFX: xem `styleM
 
 ## Bước 2 — Hỏi bằng nút click (`ask_question` / `AskUserQuestion`), đề xuất đặt đầu
 Tối đa 2–4 câu/bảng, mỗi câu 1 dòng. Ví dụ sau `pipe:intake`:
-1. Hướng edit: `<hướng đề xuất> (Đề xuất)` | 2–3 hướng gần nhất
+1. Phong cách: `<kết quả style:find> (Đề xuất)` | 2 phong cách gần kề
 2. Tỉ lệ: `9:16 (Đề xuất)` | `16:9`
 3. Thiếu nguyên liệu: `Tự sáng tạo + lấy bù studio-library (Đề xuất)` | `Dừng để tôi bổ sung`
 4. (có video gốc) Mức giống gốc: `Giống nhịp + bố cục, nội dung mới (Đề xuất)` | `Gần như y hệt, đổi thương hiệu` | `Chỉ lấy cảm hứng`

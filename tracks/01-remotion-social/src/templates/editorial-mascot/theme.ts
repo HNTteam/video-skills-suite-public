@@ -20,7 +20,8 @@ export const EDITORIAL_THEME = {
     pillBg: '#FFFDF8',
   },
   fonts: {
-    serif: 'Georgia, "Times New Roman", "Noto Serif", serif',
+    // Georgia trên Windows thiếu ắ, ế, ộ… nên dấu bị rời khỏi chữ.
+    serif: '"Palatino Linotype", "Noto Serif", "Times New Roman", serif',
     sans: '"Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif',
     mono: '"JetBrains Mono", Consolas, "Courier New", monospace',
   },

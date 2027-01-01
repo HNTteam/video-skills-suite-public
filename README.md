@@ -27,6 +27,9 @@ Research & Script (12) + Reverse-Engineer (08) -> Assets (01) / Editing & Talkin
 - **Ba cổng duyệt có kiểm trong mã:** `pipe:approve --gate plan | voice | demo --version N`, luôn kèm `--note`. Đổi giọng hoặc bảng cảnh sau khi duyệt thì phải trình lại; QC demo chưa đạt thì không chốt được.
 - **Hoạt hình 2D (`cartoon-edutainment`):** nhân vật toàn thân, động tác theo nhịp (`cungBeats`, `cauBeats`), kho dáng trung gian `mascot:poses`, kiểm dữ liệu và xuất lưới ảnh `cartoon:qa`.
 - **Ít tốn token hơn:** `npm run -s pipe:next -- --project <du-an>` in đúng bước đang dở, luật, bài học của hướng và vài file cần đọc, thay cho việc nạp cả bộ tài liệu. `MASTER_PROMPT_VI.md` có bản ngắn để dán; `AGENTS.md` và hai skill điều phối được rút gọn, phần chi tiết nằm trong `references/`.
+- **Chung một bảng phong cách với bộ Content:** `npm run -s style:find -- "<mô tả>"` báo phong cách làm được ngay, cần bổ sung hay chưa có. Chưa có thì tìm GitHub, không có nữa mới tự thiết kế; dự án mới phải ghi lại kết quả tìm mới qua Cổng 1.
+- **Nhớ tốt hơn:** mỗi ý góp ý là một bài học, ý trùng được gộp; demo sau đòi góp ý của demo trước; phong cách đã giao được ghi lại để ưu tiên lần sau.
+- **Dọn dữ liệu thừa:** `npm run clean` liệt kê file có thể bỏ của phim đã giao; đồng ý thì `--apply` chuyển vào thùng chờ, lấy lại được.
 - **Làm sạch tiếng:** `npm run voice:clean -- --in <file>` lọc ồn mà không đổi thời lượng; `--tach-nhac` tách giọng khỏi nhạc nền bằng Demucs trong VoiceStudio (tùy chọn).
 - **Âm thanh và hiệu ứng:** `bgm:gen` tìm nhạc theo kịch bản; `sfx:find -- "<mô tả>" --pick` và `vfx:find -- "<mô tả>" --pick` dùng kho trước, thiếu mới tìm Freesound, Openverse, Pixabay, tự chọn một kết quả kèm giấy phép. Khóa API đặt trong `.env.local` và không bao giờ in ra màn hình.
 - **Chuyển động 2D:** đổi tranh có nhún nhẹ che chỗ giật, tay nhân vật ra từ cổ tay áo đúng thứ tự lớp, phụ đề khung dọc cách đáy 456 px, `vfxOverlays` nhận Lottie `.json` (chạy lại `npm install` trong `tracks/01-remotion-social` một lần).
@@ -295,6 +298,8 @@ npm run pipe:run -- --project du-an-moi --stage assets,master,deliver
 
 # Tiện ích hệ thống
 npm run doctor                                                    # Kiểm tra môi trường (Node, FFmpeg, Python, ~100 skill)
+npm run -s style:find -- "<mô tả phong cách>"                     # Tìm phong cách trong bộ trước
+npm run clean                                                    # Liệt kê dữ liệu thừa (chưa dọn)
 npm run skills:hunt -- --project <du-an> --style "<phong cách>"   # Phong cách đã có? Chưa có → ứng viên GitHub
 npm run pipe:revise -- --project <du-an> --note "[00:12] ..."     # Khách sửa → tự học → dựng vòng kế tiếp
 npm run library:motion -- --ref <goc.mp4> --video <ban-dung.mp4>  # So chuyển động với gốc (sai số ms, đoạn lệch nhất)

@@ -9,7 +9,7 @@ Mục tiêu: **phong cách nào đã có thì dùng ngay, chưa có thì tự t�
 
 ## Khi nào chạy
 - Ngay sau bước 2 của `reference-clone` (đã có `style-library/<ma>.clone.json` + mô tả phong cách từ `rea-video`/contact-sheet).
-- Khi người dùng gọi tên một phong cách mà `video-pipeline-router` không thấy trong bảng hướng edit.
+- Khi `npm run -s style:find -- "<mô tả>"` báo CHƯA CÓ. Lệnh đó tìm trong bộ, không cần mạng, luôn chạy trước.
 
 ## Quy trình 4 bước (bắt buộc đúng thứ tự)
 
@@ -19,7 +19,8 @@ Mục tiêu: **phong cách nào đã có thì dùng ngay, chưa có thì tự t�
      --keywords "<3-6 từ khóa tiếng Anh: anime, cel-shading, speed-lines>" --from style-library/<ma>.clone.json
    ```
    - Dòng JSON cuối: `{"verdict":"HAVE", "skill": "...", "track": "..."}` → **dùng luôn skill đó**, quay lại bước 3 của `reference-clone`. Dừng tại đây.
-   - `{"verdict":"MISSING"}` → script đã tìm GitHub và ghi `projects/<du-an>/skill-candidates.md`.
+   - `{"verdict":"MISSING"}` → script đã tìm GitHub và ghi `projects/<du-an>/skill-candidates.md`. `githubSearched: false` nghĩa là chưa tìm được (mất mạng, hết lượt): báo người dùng và tìm lại, không kết luận là không có.
+   - Có `--project` thì mỗi tầng tìm được ghi vào `01-research-style/style-search.json`. Dự án mới thiếu lựa chọn trong file này không qua được Cổng 1.
    - Tên riêng của phong cách (Kurzgesagt, Minecraft, Sims...) khớp tên skill → luôn tính là ĐÃ CÓ.
 
 2. **Hiện ứng viên cho người dùng bằng nút click (`ask_question`) — BẮT BUỘC:**
@@ -51,5 +52,5 @@ npm run skills:hunt -- --offline --style "..."  # chỉ so kho có sẵn, không
 
 ## Ghi chú
 - Không có `GITHUB_TOKEN`: chỉ tìm theo repository (GitHub bắt đăng nhập cho search/code), giới hạn ~10 lượt/phút; gặp giới hạn → script báo giờ thử lại, không đoán kết quả.
-- Không tìm thấy ứng viên → dựng bằng skill gần nhất ở B1 + `library:learn`, rồi để `feedback-learning` tinh chỉnh dần qua từng vòng Demo.
+- Không tìm thấy ứng viên → ghi `npm run -s style:find -- "<mô tả>" --project <du-an> --tu-thiet-ke --ly-do "…"`, dựng bằng skill gần nhất + `library:learn`, rồi để `feedback-learning` tinh chỉnh dần qua từng vòng Demo.
 - Không đưa tên người dùng, dự án hay dữ liệu riêng vào từ khóa tìm kiếm — chỉ mô tả phong cách.

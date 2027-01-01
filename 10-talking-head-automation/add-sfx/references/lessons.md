@@ -2,5 +2,5 @@
 
 > Tự sinh bởi `npm run feedback`. Đọc trước khi dùng skill này. `×N` = số lần khách nhắc lại.
 
-- chưa có SFX và Nhạc nền phù hợp tươi mới hơn _(×1 · sfx+bgm · 2026-12-22 · id `49ba8678e2`)_
-- Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui _(×1 · sfx+bgm+transition+mascot · 2026-12-22 · id `7d0dff3b52`)_
+- chưa có SFX và Nhạc nền phù hợp tươi mới hơn _(×1 · sfx+bgm · 2026-12-22 · id `f18601b17e`)_
+- Mascot luôn nằm trọn khung, có lề hai bên, không ló góc; mỗi nhân vật một giọng riêng; khoảng 2,5 giây mỗi shot, chuyển cảnh trượt khoảng nửa giây, không giật máy; nhạc nền và SFX tươi vui _(×1 · sfx+bgm+transition+mascot · 2026-12-22 · id `1812e7f4a9`)_

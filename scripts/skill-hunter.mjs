@@ -26,6 +26,9 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadConfig } from './lib/config.mjs';
+import { fold, matchStyles, tokens } from './lib/style-match.mjs';
+import { findStyle, loadCatalog, readiness } from './lib/style-catalog.mjs';
+import { updateSearch } from './lib/style-search.mjs';
 
 const config = loadConfig();
 const { suiteRoot } = config;
@@ -49,36 +52,9 @@ const writeJson = (p, o) => fs.writeFileSync(p, JSON.stringify(o, null, 2) + '\n
 const today = () => new Date().toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------------------
-// Chuẩn hóa từ khóa (bỏ dấu tiếng Việt, từ dừng, dịch vài thuật ngữ Việt → Anh)
+// Từ khóa và cách so phong cách dùng chung với style:find
 // ---------------------------------------------------------------------------
-const STOP = new Set(('a an the and or of to in on for with by from is are be this that it as at video videos style styles phong cach kieu dang ' +
-  'mot cac nhung va la cua cho voi theo trong tren duoi khi de co khong lam dung giong nhu mau goc skill skills use when using make makes reel reels ' +
-  'short shorts clip clips tao dung edit editing creates create shot shots giay phut giây').split(' '));
-const VI_EN = {
-  'hoạt hình': ['animation', 'cartoon'], 'linh vật': ['mascot'], 'giấy': ['paper'], 'phụ đề': ['caption', 'subtitle'],
-  'người nói': ['talking', 'head'], 'bản đồ': ['map'], 'đồ thị': ['graph', 'chart'], 'biểu đồ': ['chart', 'graph'],
-  'chuyển cảnh': ['transition'], 'khối vuông': ['voxel', 'block'], 'người que': ['stick', 'figure'], 'chữ động': ['kinetic', 'typography'],
-  'bình luận': ['comment', 'comments'], 'nấu ăn': ['cooking'], 'trò chơi': ['game', 'gameplay'], 'trộn âm': ['audio', 'mix'],
-  'âm thanh': ['sound', 'sfx'], 'nhạc nền': ['music', 'bgm'], 'giọng đọc': ['voice', 'voiceover'], 'cắt ghép': ['cut', 'editing'],
-  'điện ảnh': ['cinematic'], 'tay vẽ': ['hand', 'drawn', 'sketch'], 'phấn': ['chalk'], 'hài hước': ['meme', 'funny'],
-  'giải thích': ['explainer'], 'sản phẩm': ['product'], 'phỏng vấn': ['interview'], 'tin tức': ['news'], 'du lịch': ['travel', 'vlog'],
-  'thể thao': ['sports'], 'tài chính': ['finance'], 'công nghệ': ['tech'], 'màn hình': ['screen', 'ui'], 'con trỏ': ['cursor'],
-  'vũ trụ': ['space', 'cosmos'], 'phẳng': ['flat'], 'tối giản': ['minimal', 'minimalistic'], 'đen trắng': ['black', 'white'],
-  'hình que': ['stick', 'figure'], 'trò chơi điện tử': ['game'], 'đồ họa': ['graphics'], 'khám phá': ['explore'],
-  'màu nước': ['watercolor'], 'đất sét': ['clay', 'claymation'], 'cắt giấy': ['papercut', 'collage'],
-};
-export function fold(s) {
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-}
-export function tokens(text) {
-  const lower = String(text || '').normalize('NFC').toLowerCase();
-  const extra = [];
-  for (const [vi, en] of Object.entries(VI_EN)) if (lower.includes(vi)) extra.push(...en);
-  let t = fold(text);
-  t = t.replace(/[^a-z0-9#]+/g, ' ');
-  const words = t.split(' ').filter((w) => w.length > 1 && !STOP.has(w));
-  return [...new Set([...words, ...extra])];
-}
+// STOP, VI_EN, fold, tokens ở lib/style-match.mjs
 
 // ---------------------------------------------------------------------------
 // Chỉ mục skill có sẵn
@@ -116,7 +92,8 @@ function allSkillNames() {
 
 function buildLocalIndex() {
   const docs = [];
-  for (const g of config.skillGroups) {
+  // 00-orchestrator là skill công cụ (săn skill, điều phối, tự học), không phải phong cách.
+  for (const g of config.skillGroups.filter((x) => !x.startsWith('00-'))) {
     const gd = path.join(suiteRoot, g);
     if (!fs.existsSync(gd)) continue;
     for (const e of fs.readdirSync(gd, { withFileTypes: true })) {
@@ -132,43 +109,18 @@ function buildLocalIndex() {
       docs.push({ kind: 'skill', id: ref, name: e.name, track: tracks[0], tracks, text: `${e.name} ${fm.description || ''}` });
     }
   }
-  for (const [key, v] of Object.entries(config.styleMatrix || {})) {
-    if (key.startsWith('_')) continue;
-    docs.push({ kind: 'style', id: `styleMatrix.${key}`, name: key, track: v.track, text: `${key} ${v.track} ${v.engine} ${v.motion} ${v.sfx || ''} ${v.keywords || ''}` });
-  }
-  const sl = path.join(suiteRoot, 'style-library');
-  if (fs.existsSync(sl)) {
-    for (const f of fs.readdirSync(sl).filter((x) => x.endsWith('.style.json'))) {
-      try {
-        const s = readJson(path.join(sl, f));
-        docs.push({ kind: 'style-library', id: `style-library/${f}`, name: s.id, track: s.recommendedTrack, text: `${s.id} ${s.name} ${JSON.stringify(s.visualSystem || {})} ${(s.tags || []).join(' ')}` });
-      } catch { /* bỏ qua file hỏng */ }
-    }
-  }
-  for (const d of docs) {
-    d.tokens = new Set(tokens(d.text));
-    d.nameTokens = new Set(tokens(d.name.replace(/[-_]/g, ' ')));
-  }
-  // Tần suất token trong TÊN skill → token tên riêng hiếm (vd "kurzgesagt", "minecraft") là tín hiệu mạnh
-  const nameDf = new Map();
-  for (const d of docs) for (const t of d.nameTokens) nameDf.set(t, (nameDf.get(t) || 0) + 1);
-  for (const d of docs) d.rareName = new Set([...d.nameTokens].filter((t) => t.length >= 4 && (nameDf.get(t) || 0) <= 2 && !GENERIC_NAME.has(t)));
   return docs;
 }
 
-const GENERIC_NAME = new Set(['anim', 'video', 'remotion', 'motion', 'talking', 'head', 'effects', 'core', 'docs', 'render', 'create', 'audio', 'media', 'skill', 'comments', 'over', 'edit', 'kit', 'ytb', 'animation', 'animations', 'caption', 'captions', 'styles', 'graphics', 'engine', 'assets', 'scene', 'voice', 'sound', 'design', 'export', 'specs', 'cut', 'tips', 'reel', 'film', 'films']);
 function scoreDoc(q, d) {
   if (!q.length) return 0;
   let hit = 0;
   let nameHit = 0;
-  let rare = false;
   for (const t of q) {
     if (d.tokens.has(t)) hit++;
     if (d.nameTokens.has(t)) nameHit++;
-    if (d.rareName && d.rareName.has(t)) rare = true;
   }
-  const base = Math.min(1, hit / q.length + Math.min(0.2, nameHit * 0.07));
-  return rare ? Math.max(base, 0.6) : base; // gọi đúng tên riêng của phong cách → coi là đã có
+  return Math.min(1, hit / q.length + Math.min(0.2, nameHit * 0.07));
 }
 
 // ---------------------------------------------------------------------------
@@ -201,6 +153,7 @@ async function gh(url, { raw = false } = {}) {
   return raw ? Buffer.from(await res.arrayBuffer()) : res.json();
 }
 
+const licenseOf = (c) => (c.license && c.license !== 'NOASSERTION' ? c.license : 'chưa rõ giấy phép');
 function daysSince(iso) {
   return iso ? (Date.now() - new Date(iso).getTime()) / 86400000 : 9999;
 }
@@ -215,40 +168,60 @@ function rankCandidate(c, q) {
   return c;
 }
 
+// Từ chung chung: có mặt trong vô số skill, không đủ để nói là đúng phong cách.
+const GENERIC = new Set('animation animated animate cartoon motion stop video videos style film movie graphic graphics art effect effects design render 2d 3d'.split(' '));
+const ascii = (t) => /^[\x20-\x7e]+$/.test(t);
+/** Cụm tiếng Anh để tìm: cụm người dùng đưa qua --keywords trước, rồi nghĩa tiếng Anh của mô tả. Chữ Việt bỏ dấu không tìm ra gì. */
+function searchTerms(q) {
+  const given = (getArg('--keywords', '') || '').split(',').map((t) => t.trim().toLowerCase()).filter((t) => t && ascii(t));
+  const style = getArg('--style', '') || '';
+  const english = ascii(style) ? q : q.filter((t) => !fold(style).split(/[^a-z0-9]+/).includes(t) || style.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((w) => w === t && w.length > 3));
+  const core = [...new Set([...given.flatMap((t) => t.split(/\s+/)), ...english])].filter((t) => t.length > 2 && ascii(t) && !GENERIC.has(t));
+  const phrases = given.filter((t) => t.includes(' ') && t.split(/\s+/).every((w) => GENERIC.has(w)));
+  return { core, phrases, query: [...new Set([...core, ...phrases])].slice(0, 2), words: [...new Set([...core, ...english])] };
+}
+const hits = (text, t) => t.core.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[^a-z0-9]/g, '.')}`).test(text)).concat(t.phrases.filter((p) => new RegExp(p.split(/\s+/).join('[ _-]?')).test(text)));
+
 async function searchGithub(q, limit) {
   const notes = [];
   const byKey = new Map();
   const repoMeta = new Map();
-  const kw = q.slice(0, 5).join(' ');
+  const terms = searchTerms(q);
+  let ok = 0, failed = 0;
   const add = (c) => {
     const key = `${c.repo}::${c.path || ''}`;
     if (!byKey.has(key)) byKey.set(key, c);
   };
+  if (!terms.query.length) return { candidates: [], notes: ['Chưa có từ tiếng Anh riêng của phong cách. Thêm --keywords "<2-4 cụm tiếng Anh>".'], searched: false };
+  console.log(`  Từ gửi đi: ${terms.query.join(' | ')}`);
 
   // 1) search/code (cần token)
   if (TOKEN) {
-    try {
-      const r = await gh(`https://api.github.com/search/code?per_page=30&q=${encodeURIComponent(`${kw} filename:SKILL.md`)}`);
-      for (const it of r.items || []) add({ repo: it.repository.full_name, path: path.posix.dirname(it.path), url: it.html_url, via: 'code' });
-    } catch (e) {
-      notes.push(`search/code: ${e.message}`);
-      if (e instanceof RateLimitError) return { candidates: [], notes };
+    for (const t of terms.query) {
+      try {
+        const r = await gh(`https://api.github.com/search/code?per_page=30&q=${encodeURIComponent(`${t} filename:SKILL.md`)}`);
+        for (const it of r.items || []) add({ repo: it.repository.full_name, path: path.posix.dirname(it.path), url: it.html_url, via: 'code' });
+      } catch (e) {
+        failed++; notes.push(`search/code: ${e.message}`);
+        if (e instanceof RateLimitError) break;
+      }
     }
   } else {
     notes.push('Không có GITHUB_TOKEN → bỏ qua search/code (GitHub bắt buộc đăng nhập), chỉ tìm theo repository.');
   }
 
-  // 2) search/repositories theo topic
-  for (const qq of [`${kw} topic:claude-skills`, `${kw} topic:agent-skills`, `${q.slice(0, 3).join(' ')} SKILL.md in:readme,description`]) {
+  // 2) search/repositories: mỗi cụm một lượt riêng (ghép nhiều từ thì GitHub đòi khớp đủ, gần như luôn rỗng)
+  for (const qq of terms.query.flatMap((t) => [`${t} topic:claude-skills`, `${t} topic:agent-skills`, `${t} skill in:name,description`, `${t} "SKILL.md" in:readme`])) {
     try {
       const r = await gh(`https://api.github.com/search/repositories?per_page=15&sort=stars&q=${encodeURIComponent(qq)}`);
+      ok++;
       for (const it of r.items || []) {
         if (it.archived || it.fork) continue;
         repoMeta.set(it.full_name, it);
         add({ repo: it.full_name, path: null, url: it.html_url, via: 'repo' });
       }
     } catch (e) {
-      notes.push(`search/repositories "${qq}": ${e.message}`);
+      failed++; notes.push(`search/repositories "${qq}": ${e.message}`);
       if (e instanceof RateLimitError) break;
     }
   }
@@ -260,7 +233,7 @@ async function searchGithub(q, limit) {
     try {
       if (!repoMeta.has(repo)) repoMeta.set(repo, await gh(`https://api.github.com/repos/${repo}`));
     } catch (e) {
-      notes.push(`repos/${repo}: ${e.message}`);
+      failed++; notes.push(`repos/${repo}: ${e.message}`);
       if (e instanceof RateLimitError) break;
     }
   }
@@ -269,7 +242,7 @@ async function searchGithub(q, limit) {
   for (const c of cands) {
     const m0 = repoMeta.get(c.repo);
     if (m0) Object.assign(c, { stars: m0.stargazers_count, pushedAt: m0.pushed_at, license: m0.license?.spdx_id || null, description: m0.description || '', topics: m0.topics || [] });
-    rankCandidate(c, q);
+    rankCandidate(c, terms.words);
   }
   cands.sort((a, b) => b.score - a.score);
   for (const c of cands) {
@@ -277,7 +250,7 @@ async function searchGithub(q, limit) {
     if (!m || m.archived) continue;
     Object.assign(c, { stars: m.stargazers_count, pushedAt: m.pushed_at, license: m.license?.spdx_id || null, description: m.description || '', topics: m.topics || [], defaultBranch: m.default_branch });
     if (c.path) { expanded.push(c); continue; }
-    if (treeCalls >= 10) { expanded.push(c); continue; }
+    if (treeCalls >= 10) break;
     try {
       treeCalls++;
       const tree = await gh(`https://api.github.com/repos/${c.repo}/git/trees/${encodeURIComponent(c.defaultBranch)}?recursive=1`);
@@ -285,13 +258,34 @@ async function searchGithub(q, limit) {
       if (!dirs.length) continue;
       for (const d of dirs) expanded.push({ ...c, path: d, url: d === '.' ? m.html_url : `${m.html_url}/tree/${c.defaultBranch}/${d}` });
     } catch (e) {
-      notes.push(`trees/${c.repo}: ${e.message}`);
-      expanded.push(c);
+      failed++; notes.push(`trees/${c.repo}: ${e.message}`);
       if (e instanceof RateLimitError) break;
     }
   }
-  const ranked = expanded.map((c) => rankCandidate(c, q)).filter((c) => c.keywordScore > 0).sort((a, b) => b.score - a.score);
-  return { candidates: ranked.slice(0, limit), notes };
+  // 4) Mở SKILL.md (chỉ đọc chữ) để chắc skill đó đúng phong cách, không chỉ nằm chung repo.
+  const named = (c) => hits(`${c.path || ''} ${c.repo}`.toLowerCase(), terms).length;
+  const look = expanded.sort((a, b) => named(b) - named(a)).slice(0, 48);
+  const kept = [];
+  for (let i = 0; i < look.length; i += 8) {
+    await Promise.all(look.slice(i, i + 8).map(async (c) => {
+      try {
+        const md = String(await gh(`https://raw.githubusercontent.com/${c.repo}/${encodeURIComponent(c.defaultBranch)}/${c.path === '.' ? '' : `${c.path.split('/').map(encodeURIComponent).join('/')}/`}SKILL.md`, { raw: true }));
+        const fm = parseFrontmatter(md);
+        const inHead = hits(`${c.path} ${fm.name || ''} ${fm.description || ''}`.toLowerCase(), terms);
+        const inBody = hits(md.toLowerCase(), terms);
+        if (!inBody.length && !inHead.length) return;
+        rankCandidate(c, terms.words);
+        const moves = /animat|video|motion|film/.test(`${c.path} ${fm.name || ''} ${fm.description || ''}`.toLowerCase()); // bộ vẽ ảnh tĩnh xếp sau
+        c.score = Number((0.4 * (inHead.length ? 1 : 0.3) + 0.2 * (moves ? 1 : 0) + 0.4 * c.score).toFixed(3));
+        c.reason = inHead.length ? `Tên hoặc mô tả skill nói tới ${inHead.join(', ')}` : `Chỉ nhắc ${inBody.join(', ')} trong nội dung, cần xem kỹ`;
+        kept.push(c);
+      } catch (e) { failed++; notes.push(`SKILL.md ${c.repo}/${c.path}: ${e.message}`); }
+    }));
+  }
+  // Mỗi repo một ứng viên, lấy skill điểm cao nhất.
+  const ranked = kept.sort((a, b) => b.score - a.score || a.path.length - b.path.length).filter((c, i, l) => l.findIndex((x) => x.repo === c.repo) === i);
+  // Có lượt hỏng mà chưa thấy ứng viên nào thì chưa được kết luận là "không có".
+  return { candidates: ranked.slice(0, limit), notes, searched: ok > 0 && (!failed || ranked.length > 0) };
 }
 
 // ---------------------------------------------------------------------------
@@ -309,7 +303,8 @@ function queryFromInputs() {
       console.warn(`Không thấy file --from: ${p}`);
     }
   }
-  return { text: parts.filter(Boolean).join(' ').trim(), q: tokens(parts.join(' ')).slice(0, 14) };
+  const text = parts.filter(Boolean).join(' ').trim();
+  return { text, match: text.replace(/\{.*\}/g, ' ').slice(0, 300), q: tokens(parts.join(' ')).slice(0, 14) };
 }
 
 function reportPath(slug) {
@@ -325,39 +320,51 @@ function reportPath(slug) {
 }
 
 async function hunt() {
-  const { text, q } = queryFromInputs();
+  const { text, match, q } = queryFromInputs();
   if (!q.length) {
     console.error('Cách dùng: npm run skills:hunt -- --style "mô tả phong cách video mẫu" [--keywords "a,b"] [--from style-library/<ma>.clone.json] [--project <du-an>]');
     process.exit(1);
   }
-  const threshold = Number(getArg('--threshold', '0.5'));
+  const threshold = getArg('--threshold') ? Number(getArg('--threshold')) : null;
   const limit = Number(getArg('--limit', '8'));
   const slug = fold(text).replace(/[^a-z0-9]+/g, '-').slice(0, 48).replace(/^-|-$/g, '') || 'style';
   console.log(`=== SKILL HUNTER — Phong cách: "${text}" ===`);
   console.log(`Từ khóa: ${q.join(', ')}\n`);
 
-  const local = buildLocalIndex().map((d) => ({ ...d, score: scoreDoc(q, d) })).sort((a, b) => b.score - a.score);
-  const top = local.slice(0, 5);
+  // Tầng 1: danh mục phong cách chung. Gọi đúng tên một skill thì dùng skill đó.
+  const catalog = loadCatalog();
+  const named = buildLocalIndex().find((d) => d.kind === 'skill' && d.name === fold(text).trim());
+  const byId = findStyle(catalog, fold(text).trim());
+  const local = matchStyles(match, catalog);
+  const styles = (byId ? [{ id: byId.id, score: 1 }, ...local.results.filter((r) => r.id !== byId.id)] : local.results).map((r) => {
+    const e = catalog.find((x) => x.id === r.id);
+    return { kind: 'style', id: e.skill || e.id, style: e.id, label: e.label, track: e.track, tracks: [e.track], score: r.score, ok: byId ? r.id === byId.id : r.id === local.match };
+  });
+  const top = [...(named ? [{ ...named, score: 1, ok: true }] : []), ...styles].slice(0, 5);
   console.log('[B1] So với kho skill có sẵn:');
-  for (const d of top) console.log(`  ${d.score.toFixed(2)}  ${d.kind.padEnd(13)} ${d.id}${d.track ? ` (hướng ${d.tracks?.join(', ') || d.track})` : ''}`);
+  for (const d of top) console.log(`  ${d.score.toFixed(2)}  ${d.kind.padEnd(13)} ${d.label ? `${d.label} · ` : ''}${d.id}${d.track ? ` (hướng ${d.tracks?.join(', ') || d.track})` : ''}`);
 
   const best = top[0];
-  const lines = [`# Săn skill phong cách — ${text}`, '', `- Ngày: ${today()}`, `- Từ khóa: ${q.join(', ')}`, `- Ngưỡng "đã có": ${threshold}`, '', '## B1. Khớp với kho skill có sẵn', '', '| Điểm | Loại | Skill / Phong cách | Hướng |', '|---|---|---|---|'];
+  const lines = [`# Săn skill phong cách — ${text}`, '', `- Ngày: ${today()}`, `- Từ khóa: ${q.join(', ')}`, `- Ngưỡng "đã có": ${threshold ?? "mặc định"}`, '', '## B1. Khớp với kho skill có sẵn', '', '| Điểm | Loại | Skill / Phong cách | Hướng |', '|---|---|---|---|'];
   for (const d of top) lines.push(`| ${d.score.toFixed(2)} | ${d.kind} | \`${d.id}\` | ${d.track || ''} |`);
 
-  if (best && best.score >= threshold) {
+  const found = best && best.ok && (threshold === null || best.score >= threshold);
+  const search = (tang) => { const p = getArg('--project'); if (p && fs.existsSync(path.join(projectsBase, p, 'pipeline.state.json'))) updateSearch(path.join(projectsBase, p), { moTa: text, tang }); };
+  search({ coSan: { ketQua: found ? best.style || best.id : null, ungVien: top.slice(0, 3).map((d) => ({ id: d.style || d.id, diem: d.score })), chuaKhop: local.missing } });
+  if (found) {
     console.log(`\nKẾT LUẬN: ĐÃ CÓ phong cách phù hợp → dùng luôn "${best.id}"${best.track ? ` (hướng ${best.track})` : ''}. Không cần tìm trên GitHub.`);
     lines.push('', `## Kết luận: ĐÃ CÓ → dùng luôn \`${best.id}\`${best.track ? ` (hướng \`${best.track}\`)` : ''}`, '', 'Không tìm GitHub. Tiếp tục bước 3 của `reference-clone` với skill này.');
     const rp = reportPath(slug);
     fs.writeFileSync(rp, lines.join('\n') + '\n', 'utf8');
     console.log(`Báo cáo: ${rp}`);
-    console.log(JSON.stringify({ verdict: 'HAVE', skill: best.id, track: best.track || null, tracks: best.tracks || (best.track ? [best.track] : []), score: Number(best.score.toFixed(2)) }));
+    console.log(JSON.stringify({ verdict: 'HAVE', skill: best.id, ...(best.style ? { style: best.style, level: readiness(catalog.find((e) => e.id === best.style)).level } : {}), track: best.track || null, tracks: best.tracks || (best.track ? [best.track] : []), score: Number(best.score.toFixed(2)) }));
     return;
   }
 
-  console.log(`\nChưa có skill đủ khớp (cao nhất ${best ? best.score.toFixed(2) : 0} < ${threshold}).`);
+  console.log(`\nChưa có skill đủ khớp (cao nhất ${best ? best.score.toFixed(2) : 0}${local.missing.length ? `, từ chưa khớp: ${local.missing.join(', ')}` : ''}).`);
   if (hasFlag('--offline')) {
     console.log('--offline: không tìm GitHub.');
+    search({ github: { daTim: false, ghiChu: ['Chạy với --offline'], ungVien: [] } });
     lines.push('', '## Kết luận: CHƯA CÓ (chế độ --offline, không tìm GitHub)');
     fs.writeFileSync(reportPath(slug), lines.join('\n') + '\n', 'utf8');
     console.log(JSON.stringify({ verdict: 'MISSING', offline: true }));
@@ -372,26 +379,32 @@ async function hunt() {
     res = { candidates: [], notes: [`Lỗi mạng: ${e.message}`] };
   }
   for (const n of res.notes) console.log(`  ! ${n}`);
+  // "Chưa tìm được" (mạng, giới hạn lượt) khác hẳn "tìm rồi mà không có".
+  const searched = res.searched === true;
+  search({ github: { daTim: searched, ghiChu: res.notes.slice(0, 5), ungVien: res.candidates.slice(0, 3).map((c) => ({ repo: c.repo, path: c.path, diem: c.score, sao: c.stars ?? null, license: licenseOf(c), link: c.url, lyDo: c.reason || null })) } });
+  if (!searched) console.log('  CHƯA TÌM ĐƯỢC TRÊN GITHUB. Hỏi người dùng: thử lại sau, hay tự thiết kế. Không coi là "không có".');
   lines.push('', '## B2. Ứng viên trên GitHub công khai (CHƯA cài — chờ người dùng xác nhận)', '');
-  if (!res.candidates.length) {
-    console.log('  Không tìm thấy ứng viên phù hợp. Gợi ý: đổi từ khóa tiếng Anh (--keywords) hoặc tự dựng phong cách mới từ skill gần nhất ở B1.');
+  if (!res.candidates.length && !searched) {
+    lines.push('Chưa tìm được trên GitHub: ' + (res.notes.join('; ') || 'lỗi mạng') + '. Thử lại khi có mạng.');
+  } else if (!res.candidates.length) {
+    console.log('  Đã tìm, không có ứng viên đúng phong cách. Gợi ý: đổi từ khóa tiếng Anh (--keywords) hoặc tự dựng phong cách mới từ skill gần nhất ở B1.');
     lines.push('Không có ứng viên. Dùng skill gần nhất ở B1 làm nền rồi học thêm bằng `library:learn` + `npm run feedback`.');
   } else {
-    lines.push('| # | Điểm | Repo / thư mục skill | ★ | License | Cập nhật | Khớp từ khóa |', '|---|---|---|---|---|---|---|');
+    lines.push('| # | Điểm | Repo / thư mục skill | ★ | License | Cập nhật | Lý do |', '|---|---|---|---|---|---|---|');
     res.candidates.forEach((c, i) => {
-      lines.push(`| ${i + 1} | ${c.score} | [${c.repo}${c.path && c.path !== '.' ? '/' + c.path : ''}](${c.url}) | ${c.stars ?? '?'} | ${c.license || '**chưa rõ**'} | ${(c.pushedAt || '').slice(0, 10)} | ${c.keywordScore} |`);
-      console.log(`  ${String(i + 1).padStart(2)}. ${c.score.toFixed(3)}  ${c.repo}${c.path === '.' ? ' (SKILL.md ở gốc repo)' : c.path ? '/' + c.path : ' (chưa xác định thư mục SKILL.md)'}  ★${c.stars ?? '?'}  ${c.license || 'license?'}`);
+      lines.push(`| ${i + 1} | ${c.score} | [${c.repo}${c.path && c.path !== '.' ? '/' + c.path : ''}](${c.url}) | ${c.stars ?? '?'} | ${licenseOf(c)} | ${(c.pushedAt || '').slice(0, 10)} | ${c.reason || ''} |`);
+      console.log(`  ${String(i + 1).padStart(2)}. ${c.score.toFixed(3)}  ${c.repo}${c.path === '.' ? ' (SKILL.md ở gốc repo)' : c.path ? '/' + c.path : ' (chưa xác định thư mục SKILL.md)'}  ★${c.stars ?? '?'}  ${licenseOf(c)}\n      ${c.reason || ''}\n      ${c.url}`);
     });
     lines.push('', '### Lệnh nhận skill (CHỈ chạy sau khi người dùng chọn & đồng ý từng skill)', '');
-    res.candidates.filter((c) => c.path).slice(0, 5).forEach((c, i) => {
+    res.candidates.filter((c) => c.path).slice(0, 3).forEach((c, i) => {
       lines.push(`${i + 1}. \`npm run skills:adopt -- --repo ${c.repo} --path ${c.path} --style-id ${slug} --track reference-remake --confirmed\``);
     });
-    lines.push('', '> Luật: Agent phải hiện bảng này bằng nút chọn (ask_question) và chờ người dùng xác nhận **từng** skill. Không tự adopt.');
+    lines.push('', '> Luật: Agent hiện tối đa 3 ứng viên đầu bằng nút chọn (ask_question) và chờ người dùng xác nhận **từng** skill. Không tự adopt.');
   }
   const rp = reportPath(slug);
   fs.writeFileSync(rp, lines.join('\n') + '\n', 'utf8');
   console.log(`\nBáo cáo ứng viên: ${rp}`);
-  console.log(JSON.stringify({ verdict: 'MISSING', candidates: res.candidates.length, report: rp }));
+  console.log(JSON.stringify({ verdict: 'MISSING', githubSearched: searched, candidates: res.candidates.length, report: rp }));
 }
 
 // ---------------------------------------------------------------------------
@@ -588,7 +601,10 @@ async function adopt() {
     bgm: '0.06–0.16 duck dưới giọng',
     source: 'community',
     skill: skillRef,
-    keywords: tokens(`${fm.description || ''} ${getArg('--style-id', '')}`).slice(0, 12).join(' '),
+    label: fm.name || name,
+    needs: ['ffmpeg'],
+    bestFor: (fm.description || '').slice(0, 160),
+    keywords: tokens(`${fm.description || ''} ${getArg('--style-id', '')}`).slice(0, 12),
   };
   writeJson(configPath, cfg);
 
